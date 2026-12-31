@@ -21,6 +21,14 @@
       --gold: #ffd166; --good: #34d399; --bad: #f87171; --dis-bg: #2f2b52; --dis-fg: #827ead; --toggle-off: #45406e; --sel: #6d7dff40; --faint: #ffffff30; }
     :root[data-theme="light"] { --bg: #f2f1fa; --card: #ffffff; --card2: #e8e6f5; --sheet: #fbfaff; --line: #1d1a381f; --text: #1d1a38; --dim: #6b6890;
       --gold: #8f6100; --good: #047857; --bad: #dc2626; --dis-bg: #e2e0ee; --dis-fg: #a19eb8; --toggle-off: #d2cfe3; --sel: #4f5dff22; --faint: #1d1a3833; }
+    :root { --pick: #ffd16626; }
+    :root[data-theme="light"] { --pick: #ffd16659; }
+    /* Nachts immer dunkel und gedämpft, auch im hellen Design: der Spielleiter sitzt im Dunkeln */
+    :root[data-nacht][data-theme] { --bg: #0a0918; --card: #15132a; --card2: #1e1b38; --sheet: #12102a; --line: #ffffff1c; --text: #e9e3d3; --dim: #a5a1c4;
+      --gold: #e3b755; --good: #4fc296; --bad: #ee8585; --dis-bg: #211e3b; --dis-fg: #8a86ad; --toggle-off: #3a3660; --sel: #6d7dff33; --faint: #ffffff26; --pick: #e3b75522; }
+    :root[data-nacht] .glow { opacity: .35; }
+    /* kleine Handys: mehr Platz für die Namen */
+    @media (max-height: 700px) { .urteil { height: 50px !important; } .urteil2 { height: 44px !important; } .leben { display: none; } .fakten { padding: 6px 12px !important; gap: 2px !important; } }
     html, body { background: var(--bg); }
     body { color: var(--text); font-family: 'Fredoka', 'Trebuchet MS', sans-serif; -webkit-tap-highlight-color: transparent; min-height: 100vh; }
     button, input { font-family: inherit; }
@@ -34,6 +42,7 @@
     .flip { animation: flip 0.35s ease; }
     .bar { height: 5px; border-radius: 3px; background: var(--faint); overflow: hidden; }
     .bar i { display: block; height: 100%; border-radius: 3px; background: #e0a11b; }
+    .kachel { transition: transform .1s; } .kachel:enabled:active { transform: scale(.98); }
     button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
     @media (prefers-reduced-motion: reduce) { .pop, .flip { animation: none; } }
   </style>
@@ -47,7 +56,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
 <script type="text/babel">
 
-const { useState, useEffect } = React;
+const { useState, useEffect, useRef, useContext } = React;
 
 const STORAGE_KEY = "werwolf-v2"; // v2: erweiterte Rollen, alte Spiele sind nicht kompatibel
 
@@ -332,6 +341,32 @@ function saveState(s) {
 }
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
 
+// ── Einstellungen ─────────────────────────────────────────────────────────────
+// Eigener Speicher, damit der Spielstand unverändert bleibt.
+// players: Standardspieler, kids: Kinder-Modus, last: letzte Runde mit Leser
+const PREFS_KEY = "werwolf-einstellungen";
+function loadPrefs(names) {
+  const base = { players: names, kids: false, last: null };
+  try { return { ...base, ...JSON.parse(localStorage.getItem(PREFS_KEY)) }; } catch (e) { return base; }
+}
+function savePrefs(p) {
+  try { localStorage.setItem(PREFS_KEY, JSON.stringify(p)); } catch (e) {}
+}
+// Wer liest vor? Nur wenn die gemerkte Runde wirklich zum laufenden Spiel gehört
+const readerOf = (prefs, g) => (prefs.last && prefs.last.created === g.created ? prefs.last.reader : null);
+const Kids = React.createContext(false);
+
+// Das Handy liest den Satz selbst vor
+const canSpeak = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+function speak(text) {
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text.replace(/[„“]/g, ""));
+  u.lang = "de-DE"; u.rate = 0.9;
+  const v = speechSynthesis.getVoices().find((x) => /^de/i.test(x.lang));
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+
 // ── UI-Bausteine ──────────────────────────────────────────────────────────────
 const page = { maxWidth: 560, margin: "0 auto", padding: "calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 110px)" };
 
@@ -355,7 +390,7 @@ const ICONS = {
   check: <path d="M5 13l5 5 9-11" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
 };
-const Icon = ({ name }) => <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[name]}</svg>;
+const Icon = ({ name, size = 21 }) => <svg viewBox="0 0 24 24" width={size} height={size} style={{ flexShrink: 0 }} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[name]}</svg>;
 
 function IconBtn({ children, onClick, label }) {
   return (
@@ -387,9 +422,9 @@ function Row({ children, onClick, last }) {
   );
 }
 
-function BigButton({ children, onClick, disabled, color = C.accent, style }) {
+function BigButton({ children, onClick, disabled, color = C.accent, style, className }) {
   return (
-    <button onClick={disabled ? undefined : onClick} disabled={disabled}
+    <button className={className} onClick={disabled ? undefined : onClick} disabled={disabled}
       style={{ flex: 1, minWidth: 0, height: 50, borderRadius: 14, border: "none", background: disabled ? "var(--dis-bg)" : color, color: disabled ? "var(--dis-fg)" : color === C.card2 ? C.text : "#fff", fontSize: 17, fontWeight: 600, cursor: disabled ? "default" : "pointer", padding: "0 6px", ...style }}>
       {children}
     </button>
@@ -466,22 +501,6 @@ function RoleCard({ role, small }) {
   );
 }
 
-// Verdeckte Karte: Mond über dem Wald, antippen zum Aufdecken
-function CardBack({ onClick, label }) {
-  return (
-    <button aria-label={label} onClick={onClick} style={{ display: "block", margin: "0 auto", padding: 0, width: "min(66vw, 260px)", aspectRatio: "5 / 7", borderRadius: 22, border: "3px solid #ffd166", background: "none", overflow: "hidden", boxShadow: "0 12px 40px #0007", cursor: "pointer" }}>
-      <svg viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style={{ display: "block", width: "100%", height: "100%" }}>
-        <defs><linearGradient id="nacht" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1a1b4b" /><stop offset="1" stopColor="#4a4fb0" /></linearGradient></defs>
-        <rect width="100" height="140" fill="url(#nacht)" />
-        <circle cx="50" cy="48" r="23" fill="#ffd166" /><circle cx="42" cy="42" r="4" fill="#e9b84a" /><circle cx="57" cy="54" r="5.5" fill="#e9b84a" /><circle cx="55" cy="38" r="2.5" fill="#e9b84a" />
-        <g fill="#fff"><circle cx="14" cy="20" r="1" /><circle cx="84" cy="16" r="1.2" /><circle cx="88" cy="62" r=".9" /><circle cx="11" cy="66" r="1.1" /><circle cx="27" cy="10" r=".8" /></g>
-        <path d="M0 140 V104 L9 88 L17 102 L26 80 L36 104 L44 92 L52 106 L62 82 L72 104 L80 90 L89 106 L100 86 V140 Z" fill="#12112e" />
-        <path d="M0 140 V122 L12 108 L22 122 L34 106 L46 124 L58 110 L70 124 L84 108 L100 124 V140 Z" fill="#0a091d" />
-      </svg>
-    </button>
-  );
-}
-
 // Spieler antippen (einer oder mehrere)
 function PlayerPicker({ g, value, onChange, max = 1, filter = () => true, mark = () => null, onlyMatching }) {
   const sel = Array.isArray(value) ? value : value == null ? [] : [value];
@@ -491,7 +510,7 @@ function PlayerPicker({ g, value, onChange, max = 1, filter = () => true, mark =
     else if (sel.length < max) onChange([...sel, i]);
   };
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: 8 }}>
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(136px, 1fr))", gap: 8 }}>
       {g.players.map((p, i) => {
         if (!p.alive) return null;
         const ok = filter(i);
@@ -499,12 +518,15 @@ function PlayerPicker({ g, value, onChange, max = 1, filter = () => true, mark =
         const on = sel.includes(i);
         const m = mark(i);
         return (
-          <button key={i} onClick={() => ok && tap(i)} disabled={!ok}
-            style={{ minHeight: 58, padding: "6px 14px", borderRadius: 16, border: `2px solid ${on ? C.accent : C.line}`, background: on ? "var(--sel)" : C.card,
-              color: ok ? C.text : "var(--dis-fg)", fontSize: 18, fontWeight: on ? 600 : 500, cursor: ok ? "pointer" : "default", textAlign: "left", display: "flex", alignItems: "center", gap: 6 }}>
-            <span style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.name}</span>
-            {m && <span style={{ fontSize: 14, color: C.dim }}>{m}</span>}
-            {on && <Icon name="check" />}
+          <button key={i} onClick={() => ok && tap(i)} disabled={!ok} aria-pressed={on}
+            style={{ minHeight: 60, padding: "7px 8px", borderRadius: 16, border: `2px ${ok ? "solid" : "dashed"} ${on ? C.gold : C.line}`, background: on ? "var(--pick)" : ok ? C.card : "transparent",
+              color: ok ? C.text : "var(--dis-fg)", fontSize: "clamp(15px, 4.4vw, 17px)", fontWeight: on ? 600 : 500, lineHeight: 1.18, cursor: ok ? "pointer" : "default", textAlign: "left", display: "flex", alignItems: "center", gap: 8 }}>
+            {/* Platznummer in Sitzreihenfolge, bei Auswahl ein Haken an derselben Stelle */}
+            <span aria-hidden="true" style={{ flexShrink: 0, width: 26, height: 26, borderRadius: 13, display: "grid", placeItems: "center", fontSize: 14, fontWeight: 600, background: on ? C.gold : ok ? C.card2 : "transparent", color: on ? "var(--bg)" : ok ? C.dim : "inherit" }}>{on ? <Icon name="check" size={16} /> : i + 1}</span>
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span style={{ display: "block", overflowWrap: "anywhere" }}>{p.name}</span>
+              {m && <span style={{ display: "block", fontSize: 14, fontWeight: 500, color: ok ? C.dim : "inherit", marginTop: 2 }}>{m}</span>}
+            </span>
           </button>
         );
       })}
@@ -513,11 +535,22 @@ function PlayerPicker({ g, value, onChange, max = 1, filter = () => true, mark =
 }
 const candidates = (g, filter) => alive(g).filter(filter);
 
+// Regieanweisung: was der Spielleiter gerade tun soll
+function Cue({ icon, children }) {
+  return <div style={{ color: C.gold, fontSize: 16, fontWeight: 600, margin: "0 4px 8px", lineHeight: 1.3 }}><span aria-hidden="true">{icon}</span> {children}</div>;
+}
+
 function Say({ children }) {
+  const kids = useContext(Kids);
+  const box = useRef(null);
+  useEffect(() => () => { if (canSpeak) speechSynthesis.cancel(); }, []);
   return (
-    <div style={{ background: C.card2, borderRadius: 14, padding: "12px 16px 14px", lineHeight: 1.4, marginBottom: 16 }}>
-      <div style={{ fontSize: 14, color: C.dim, marginBottom: 3 }}>🗣️ Lies laut vor</div>
-      <div style={{ fontSize: 18, fontWeight: 500 }}>„{children}“</div>
+    <div style={{ background: C.card2, borderRadius: 16, padding: "12px 12px 14px", marginBottom: 18 }}>
+      <Cue icon="🗣️">Laut vorlesen</Cue>
+      <div ref={box} style={{ fontSize: kids ? "clamp(22px, 6.6vw, 27px)" : "clamp(17px, 5.1vw, 20px)", fontWeight: 500, lineHeight: 1.35, padding: "0 4px" }}>„{children}“</div>
+      {kids && canSpeak && (
+        <button onClick={() => speak(box.current.textContent)} style={{ width: "100%", minHeight: 56, marginTop: 14, borderRadius: 14, border: `2px solid ${C.gold}`, background: "transparent", color: C.text, fontSize: 18, fontWeight: 600, cursor: "pointer" }}>🔊 Handy liest vor</button>
+      )}
     </div>
   );
 }
@@ -527,40 +560,68 @@ function Note({ children, color }) {
 }
 
 // ── Startseite ────────────────────────────────────────────────────────────────
-function Home({ state, onContinue, onNew }) {
-  const g = state.game;
+// Mond über Düsterwald – gleiche Zeichnung wie auf den Kartenrücken, dazu das Dorf
+function Village({ dawn }) {
+  const house = (x, y, w, h) => (
+    <g key={x}><path d={`M${x} ${y} h${w} v${h} h${-w} Z M${x - 3} ${y} L${x + w / 2} ${y - w * 0.55} L${x + w + 3} ${y} Z`} fill="#07061a" />
+      <rect x={x + w / 2 - 2.5} y={y + h * 0.3} width="5" height="6" rx="1" fill="#ffd166" /></g>
+  );
   return (
-    <div style={page} className="pop">
-      <TopBar left={<IconBtn label="Startmenü" onClick={() => { location.href = "../"; }}><Icon name="home" /></IconBtn>} title="🐺 Werwolf" />
-      <div style={{ textAlign: "center", padding: "8px 10px 24px" }}>
-        <div style={{ fontSize: 64, lineHeight: 1.2 }}>🌕</div>
-        <div style={{ fontSize: 24, fontWeight: 600, marginTop: 8 }}>Die Werwölfe von Düsterwald</div>
-        <div style={{ color: C.dim, marginTop: 8, lineHeight: 1.45 }}>Karten verteilen, durch die Nacht führen, Abstimmungen festhalten – das Handy ist euer Spielleiter-Helfer. Mit über 25 Rollen aus Grundspiel, Neumond, Charaktere und mehr.</div>
+    <svg viewBox="0 0 360 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style={{ display: "block", width: "100%", height: "min(190px, 23vh)", borderRadius: 22, border: "3px solid #ffd166" }}>
+      <defs><linearGradient id="himmel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={dawn ? "#5a4a9c" : "#1a1b4b"} /><stop offset="1" stopColor={dawn ? "#f2a65a" : "#4a4fb0"} /></linearGradient></defs>
+      <rect width="360" height="190" fill="url(#himmel)" />
+      {dawn ? <><circle cx="180" cy="112" r="58" fill="#ffd16644" /><circle cx="180" cy="112" r="40" fill="#ffd166" /></> : <>
+      <circle cx="180" cy="66" r="42" fill="#ffd166" /><circle cx="165" cy="55" r="7" fill="#e9b84a" /><circle cx="193" cy="77" r="10" fill="#e9b84a" /><circle cx="190" cy="47" r="4.5" fill="#e9b84a" />
+      <g fill="#fff">{[[36, 30, 1.6], [84, 58, 1.2], [112, 22, 1.4], [262, 26, 1.7], [308, 52, 1.3], [334, 22, 1.2], [246, 74, 1.1], [58, 84, 1.1]].map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} />)}</g>
+      </>}
+      <path d="M0 190 V126 L18 98 L34 124 L52 88 L72 126 L90 104 L108 130 L128 112 L146 134 L214 134 L232 110 L250 130 L270 92 L290 126 L306 102 L324 124 L342 90 L360 122 V190 Z" fill="#12112e" />
+      <path d="M0 190 V152 L20 128 L38 150 L58 130 L80 158 H280 L302 130 L322 152 L342 128 L360 148 V190 Z" fill="#0a091d" />
+      {house(116, 150, 22, 26)}{house(150, 142, 26, 34)}{house(190, 152, 20, 24)}{house(222, 146, 24, 30)}
+      <path d="M0 190 V174 Q180 164 360 174 V190 Z" fill="#07061a" />
+    </svg>
+  );
+}
+
+const HOW = [["🃏", "Handy reihum weitergeben – jeder schaut heimlich seine Karte an."],
+  ["🌙", "Nachts ruft der Leser die Rollen nacheinander auf und tippt ihre Wahl ein."],
+  ["☀️", "Morgens verkündet die App die Toten, tagsüber stimmt das Dorf ab."],
+  ["🏆", "Die App prüft nach jedem Tod, ob Dorf, Werwölfe oder ein Einzelgänger gewonnen haben."]];
+
+function Home({ state, onContinue, onNew, onSettings }) {
+  const g = state.game && !state.game.winner ? state.game : null;
+  const where = g && (g.phase === "reveal" ? "Karten verteilen" : g.phase === "night" ? `Nacht ${g.night}` : g.phase === "announce" && g.announce.next === "day" ? `Morgen nach Nacht ${g.night}` : `Tag ${g.night}`);
+  return (
+    <div style={{ ...page, paddingBottom: `calc(env(safe-area-inset-bottom) + ${g ? 160 : 110}px)` }} className="pop">
+      <TopBar left={<IconBtn label="Startmenü" onClick={() => { location.href = "../"; }}><Icon name="home" /></IconBtn>} title="Werwolf" right={<IconBtn label="Einstellungen" onClick={onSettings}><Icon name="gear" /></IconBtn>} />
+      <Village />
+      <div style={{ textAlign: "center", padding: "16px 6px 20px" }}>
+        <div style={{ fontSize: "clamp(20px, 6.4vw, 25px)", fontWeight: 700, lineHeight: 1.2 }}>Die Werwölfe von Düsterwald</div>
+        {!g && <div style={{ color: C.dim, marginTop: 8, lineHeight: 1.45 }}>Das Handy ist euer Spielhelfer: Es verteilt die Karten, führt durch die Nacht und hält die Abstimmungen fest. Mit über 25 Rollen.</div>}
       </div>
-      {g && !g.winner && (
-        <Section title="Laufendes Spiel">
-          <Row onClick={onContinue} last>
-            <span style={{ fontSize: 26 }}>{g.phase === "night" ? "🌙" : g.phase === "reveal" ? "🃏" : "☀️"}</span>
-            <div style={{ flex: 1 }}>
-              <div style={{ fontWeight: 600 }}>{g.players.length} Spieler · {g.phase === "reveal" ? "Karten verteilen" : `Runde ${Math.max(1, g.night)}`}</div>
-              <div style={{ color: C.dim, fontSize: 14 }}>{alive(g).length} von {g.players.length} leben noch</div>
+      {g && (
+        <Section title="Euer laufendes Spiel">
+          <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "16px 16px 12px" }}>
+            <span style={{ fontSize: 38, lineHeight: 1 }}>{g.phase === "night" ? "🌙" : g.phase === "reveal" ? "🃏" : "☀️"}</span>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontWeight: 600, fontSize: 21, lineHeight: 1.2 }}>{where}</div>
+              <div style={{ color: C.dim, fontSize: 16, marginTop: 2 }}>{g.phase === "reveal" ? `${Math.min(g.revealIdx, g.players.length)} von ${g.players.length} kennen ihre Karte` : `${alive(g).length} von ${g.players.length} Spielern leben noch`}</div>
             </div>
-            <span style={{ color: C.dim, transform: "scaleX(-1)", display: "grid" }}><Icon name="back" /></span>
-          </Row>
-          <div className="bar" style={{ margin: "0 14px 14px" }}><i style={{ width: `${(alive(g).length / g.players.length) * 100}%` }} /></div>
+          </div>
+          <div className="bar" style={{ margin: "0 16px 16px" }}><i style={{ width: `${((g.phase === "reveal" ? g.revealIdx : alive(g).length) / g.players.length) * 100}%` }} /></div>
         </Section>
       )}
-      <Section title="So geht's" footer="Ein Spieler (oder jemand ohne Karte) ist Spielleiter und behält nachts das Handy. Gespielt werden kann mit beliebig vielen Spielern.">
-        {[["🃏", "Handy reihum weitergeben – jeder schaut heimlich seine Karte an."],
-          ["🌙", "Nachts ruft der Spielleiter die Rollen nacheinander auf und tippt ihre Wahl ein."],
-          ["☀️", "Morgens verkündet die App die Toten, tagsüber stimmt das Dorf ab."],
-          ["🏆", "Die App prüft nach jedem Tod, ob Dorf, Werwölfe oder ein Einzelgänger gewonnen haben."]].map(([e, t], i, a) => (
+      <Section title="So geht's" footer="Ein Spieler (oder jemand ohne Karte) ist Leser und behält nachts das Handy. Gespielt werden kann mit beliebig vielen Spielern.">
+        {HOW.map(([e, t], i, a) => (
           <Row key={i} last={i === a.length - 1}><span style={{ fontSize: 22 }}>{e}</span><span style={{ lineHeight: 1.4 }}>{t}</span></Row>
         ))}
       </Section>
       <BottomBar>
-        {g && !g.winner && <BigButton color={C.card2} onClick={onContinue}>Weiterspielen</BigButton>}
-        <BigButton onClick={onNew}>Neues Spiel</BigButton>
+        {g ? (
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <BigButton style={{ width: "100%", height: 58, fontSize: 20 }} onClick={onContinue}>Weiterspielen</BigButton>
+            <button onClick={onNew} style={{ display: "block", width: "100%", height: 46, marginTop: 4, border: "none", background: "transparent", color: C.dim, fontSize: 16, fontWeight: 500, cursor: "pointer" }}>Neues Spiel</button>
+          </div>
+        ) : <BigButton style={{ height: 58, fontSize: 20 }} onClick={onNew}>Neues Spiel</BigButton>}
       </BottomBar>
     </div>
   );
@@ -569,11 +630,94 @@ function Home({ state, onContinue, onNew }) {
 // Rollenname als Knopf für die Beschreibung
 const infoBtn = { flex: 1, minWidth: 0, minHeight: 44, display: "flex", alignItems: "center", gap: 8, textAlign: "left", background: "transparent", border: "none", padding: 0, color: C.text, fontSize: 16, cursor: "pointer" };
 
+// Spielerliste wie im Wizard Block: entfernen, umbenennen, am Griff ⠿ verschieben, Leser festlegen
+let rowNr = 0;
+const toRow = (name) => ({ id: ++rowNr, name });
+const cleanNames = (rows) => rows.map((x) => x.name.trim()).filter(Boolean);
+function PlayerRows({ rows, setRows, reader, setReader }) {
+  const refs = useRef({});
+  const [drag, setDrag] = useState(null);
+  const [added, setAdded] = useState(null);
+  const startDrag = (id) => (e) => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); setDrag(id); };
+  const moveDrag = (e) => {
+    if (drag === null) return;
+    const to = rows.findIndex((x) => { const el = refs.current[x.id]; if (!el) return false; const r = el.getBoundingClientRect(); return e.clientY >= r.top && e.clientY <= r.bottom; });
+    const from = rows.findIndex((x) => x.id === drag);
+    if (to < 0 || to === from) return;
+    const next = [...rows];
+    next.splice(to, 0, next.splice(from, 1)[0]);
+    setRows(next);
+  };
+  const endDrag = () => setDrag(null);
+  const add = () => { const x = toRow(""); setAdded(x.id); setRows([...rows, x]); };
+  return (
+    <>
+      {rows.map((x, i) => {
+        const on = reader === x.id;
+        return (
+          <div key={x.id} ref={(el) => { refs.current[x.id] = el; }} style={{ background: drag === x.id ? "var(--sel)" : "transparent" }}>
+            <Row>
+              <button aria-label={`${x.name || "Spieler"} entfernen`} onClick={() => setRows(rows.filter((y) => y.id !== x.id))} style={{ width: 44, height: 44, margin: "0 -8px 0 -12px", border: "none", background: "transparent", color: C.dim, display: "grid", placeItems: "center", cursor: "pointer", flexShrink: 0 }}><Icon name="close" /></button>
+              <input value={x.name} autoFocus={added === x.id} autoComplete="off" placeholder={`Spieler ${i + 1}`} aria-label={`Name von Spieler ${i + 1}`} onChange={(e) => setRows(rows.map((y) => (y.id === x.id ? { ...y, name: e.target.value } : y)))}
+                style={{ flex: 1, minWidth: 0, height: 44, background: "transparent", border: "none", outline: "none", color: C.text, fontSize: 17, textOverflow: "ellipsis" }} />
+              {setReader && x.name.trim() && (
+                <button aria-pressed={on} aria-label={`${x.name} als Leser`} onClick={() => setReader(on ? null : x.id)}
+                  style={{ height: 44, padding: 0, border: "none", background: "transparent", cursor: "pointer", flexShrink: 0 }}>
+                  <span style={{ display: "block", fontSize: 14, lineHeight: "34px", fontWeight: on ? 600 : 500, color: on ? "#1b1c3a" : C.dim, background: on ? "#ffcc4d" : "transparent", border: `1px solid ${on ? "#ffcc4d" : C.line}`, borderRadius: 18, padding: "0 12px" }}>Leser</span>
+                </button>
+              )}
+              <span aria-label="Verschieben" role="button" onPointerDown={startDrag(x.id)} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}
+                style={{ touchAction: "none", cursor: drag === null ? "grab" : "grabbing", color: drag === x.id ? C.text : C.dim, fontSize: 24, lineHeight: 1, padding: "10px 4px", userSelect: "none", WebkitUserSelect: "none" }}>⠿</span>
+            </Row>
+          </div>
+        );
+      })}
+      <button onClick={add} style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 52, padding: "8px 14px", border: "none", background: "transparent", color: C.good, fontSize: 16, textAlign: "left", cursor: "pointer" }}>
+        <span aria-hidden="true" style={{ width: 26, height: 26, borderRadius: 13, border: `2px solid ${C.good}`, display: "grid", placeItems: "center" }}><Icon name="plus" size={14} /></span>
+        Neuen Spieler hinzufügen
+      </button>
+    </>
+  );
+}
+
+const KidsRow = ({ prefs, setPrefs, last }) => (
+  <Row last={last}>
+    <span style={{ fontSize: 22, width: 28, textAlign: "center" }}>🧸</span>
+    <div style={{ flex: 1 }}><div>Kinder-Modus</div><div style={{ color: C.dim, fontSize: 14, lineHeight: 1.35 }}>Auch Kinder können Leser sein: kurze Sätze, große Schrift, eins nach dem anderen – und das Handy kann vorlesen</div></div>
+    <Toggle on={prefs.kids} onChange={(kids) => setPrefs({ ...prefs, kids })} />
+  </Row>
+);
+
+// ── Einstellungen (Ansicht) ───────────────────────────────────────────────────
+function Settings({ prefs, setPrefs, onBack }) {
+  const [rows, setRows] = useState(() => prefs.players.map(toRow));
+  const change = (next) => { setRows(next); setPrefs({ ...prefs, players: [...new Set(cleanNames(next))] }); };
+  return (
+    <div style={page} className="pop">
+      <TopBar left={<IconBtn label="Zurück" onClick={onBack}><Icon name="back" /></IconBtn>} title="Einstellungen" />
+      <Section title="Standardspieler" footer="Sie erscheinen bei „Neues Spiel“ zum Antippen. Änderungen werden sofort gespeichert.">
+        <PlayerRows rows={rows} setRows={change} />
+      </Section>
+      <Section title="Vorlesen"><KidsRow prefs={prefs} setPrefs={setPrefs} last /></Section>
+    </div>
+  );
+}
+
 // ── Neues Spiel ───────────────────────────────────────────────────────────────
-function Setup({ state, onCancel, onStart }) {
-  const [names, setNames] = useState(() => (state.names.length ? [...state.names, ""] : ["", "", "", "", ""]));
-  const players = names.map((n) => n.trim()).filter(Boolean);
+function Setup({ state, prefs, setPrefs, onCancel, onStart }) {
+  const [rows, setRows] = useState(() => {
+    const l = prefs.last, same = l && JSON.stringify(l.list.filter((x) => x !== l.reader)) === JSON.stringify(state.names);
+    const list = same ? l.list : state.names;
+    return (list.length || prefs.players.length ? list : ["", "", "", ""]).map(toRow);
+  });
+  const [reader, setReader] = useState(() => { const l = prefs.last, r = l && l.reader && rows.find((x) => x.name === l.reader); return r ? r.id : null; });
+  const everyone = cleanNames(rows);
+  const readerName = (rows.find((x) => x.id === reader) || { name: "" }).name.trim() || null;
+  // der Leser wird übersprungen: er bekommt keine Karte
+  const players = cleanNames(rows.filter((x) => x.id !== reader));
   const n = players.length;
+  const isIn = (f) => everyone.some((p) => p.toLowerCase() === f.toLowerCase());
+  const toggleName = (f) => setRows(isIn(f) ? rows.filter((x) => x.name.trim().toLowerCase() !== f.toLowerCase()) : [...rows.filter((x) => x.name.trim()), toRow(f)]);
   const [picked, setPicked] = useState(() => state.roles || { wolf: 2 });
   const [auto, setAuto] = useState(state.auto);
   const [showRoles, setShowRoles] = useState(state.showRoles);
@@ -583,21 +727,15 @@ function Setup({ state, onCancel, onStart }) {
   const r = auto ? { ...picked, ...autoRoles(Math.max(MIN_PLAYERS, n)), wolf: autoWolves(Math.max(MIN_PLAYERS, n), picked) } : picked;
   const villagers = n - cardCount(r);
   const wolves = wolfTeam(r);
-  const dupes = new Set(players.map((p) => p.toLowerCase())).size !== n;
+  const dupes = new Set(everyone.map((p) => p.toLowerCase())).size !== everyone.length;
 
-  const setName = (i, v) => {
-    const next = names.map((x, j) => (j === i ? v : x));
-    if (i === next.length - 1 && v.trim()) next.push("");
-    setNames(next);
-  };
-  const removeName = (i) => setNames(names.filter((_, j) => j !== i));
   const setRole = (k, v) => {
     setPicked({ ...r, [k]: v });
     if (k === "wolf" || AUTO_ROLES.includes(k)) setAuto(false);
   };
 
   let problem = null;
-  if (n < MIN_PLAYERS) problem = `Mindestens ${MIN_PLAYERS} Spieler`;
+  if (n < MIN_PLAYERS) problem = `Mindestens ${MIN_PLAYERS} Spieler${readerName ? " ohne den Leser" : ""}`;
   else if (dupes) problem = "Jeder Name nur einmal";
   else if (villagers < 0) problem = `${-villagers} Rolle${villagers < -1 ? "n" : ""} zu viel für ${n} Spieler`;
   else if (wolves < 1) problem = "Mindestens ein Werwolf";
@@ -614,16 +752,21 @@ function Setup({ state, onCancel, onStart }) {
   return (
     <div style={page} className="pop">
       <TopBar left={<IconBtn label="Zurück" onClick={onCancel}><Icon name="back" /></IconBtn>} title="Neues Spiel" />
-      <Section title={`Spieler (${n})`} footer="In Sitzreihenfolge (im Uhrzeigersinn) eintragen – wichtig für Fuchs, Bärenführer und Ritter. Die Namen werden fürs nächste Spiel gemerkt.">
-        {names.map((v, i) => (
-          <Row key={i} last={i === names.length - 1}>
-            <span style={{ color: C.dim, width: 26, textAlign: "right" }}>{i + 1}.</span>
-            <input value={v} onChange={(e) => setName(i, e.target.value)} placeholder={i === names.length - 1 ? "Spieler hinzufügen …" : "Name"}
-              style={{ flex: 1, minWidth: 0, background: "transparent", border: "none", outline: "none", color: C.text, fontSize: 17 }} />
-            {v && i !== names.length - 1 && <button aria-label="Entfernen" onClick={() => removeName(i)} style={{ width: 44, height: 44, marginRight: -10, border: "none", background: "transparent", color: C.dim, display: "grid", placeItems: "center", cursor: "pointer" }}><Icon name="close" /></button>}
-          </Row>
-        ))}
+      {prefs.players.length > 0 && (
+        <div style={{ marginBottom: 20 }}>
+          <Label>Wer spielt mit?</Label>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            {prefs.players.map((f) => {
+              const on = isIn(f);
+              return <button key={f} aria-pressed={on} onClick={() => toggleName(f)} style={{ minHeight: 44, maxWidth: "100%", padding: "8px 16px", borderRadius: 22, fontSize: 16, cursor: "pointer", border: `1px solid ${on ? C.accent : C.line}`, background: on ? C.accent : C.card, color: on ? "#fff" : C.text, overflowWrap: "anywhere" }}>{on ? "✓ " : "+ "}{f}</button>;
+            })}
+          </div>
+        </div>
+      )}
+      <Section title={`Spieler (${n}${readerName ? " + Leser" : ""})`} footer="Tippe auf „Leser“, wer das Handy bekommt und vorliest. Er bekommt keine Karte. Reihenfolge = Sitzreihenfolge im Uhrzeigersinn (wichtig für Fuchs, Bärenführer und Ritter), mit ⠿ verschiebst du sie.">
+        <PlayerRows rows={rows} setRows={setRows} reader={reader} setReader={setReader} />
       </Section>
+      <Section title="Vorlesen"><KidsRow prefs={prefs} setPrefs={setPrefs} last /></Section>
 
       <Section title="Werwölfe & Dorf" footer={auto ? "Werwölfe, Seherin, Hexe, Jäger und Amor werden automatisch passend zur Spielerzahl gewählt. Tippe auf eine Rolle für ihre Beschreibung." : "Tippe auf eine Rolle für ihre Beschreibung."}>
         <Row>
@@ -661,7 +804,7 @@ function Setup({ state, onCancel, onStart }) {
       </Section>
 
       <BottomBar hint={problem || `${n} Spieler · ${wolves} im Werwolf-Team · ${villagers} Dorfbewohner`} hintColor={problem ? C.bad : C.dim}>
-        <BigButton disabled={!!problem} onClick={() => onStart(players, r, { showRoles, captain, auto })}>Karten mischen</BigButton>
+        <BigButton disabled={!!problem} onClick={() => onStart(players, r, { showRoles, captain, auto }, { list: everyone, reader: readerName })}>Karten mischen</BigButton>
       </BottomBar>
 
       {info && (
@@ -673,24 +816,132 @@ function Setup({ state, onCancel, onStart }) {
   );
 }
 
-// ── Karten ansehen ────────────────────────────────────────────────────────────
-function Reveal({ g, update }) {
-  const [shown, setShown] = useState(false);
-  const p = g.players[g.revealIdx];
-  const last = g.revealIdx === g.players.length - 1;
+// Wer seine Karte schon gesehen hat. Extra gespeichert, damit der Spielstand unverändert bleibt.
+const SEEN_KEY = "werwolf-gesehen";
+function loadSeen(g) {
+  try {
+    const s = JSON.parse(localStorage.getItem(SEEN_KEY));
+    if (s && s.created === g.created && s.seen.length === g.revealIdx) return s.seen;
+  } catch (e) {}
+  return g.players.map((_, i) => i).slice(0, g.revealIdx); // ältere Spiele: der Reihe nach
+}
+function saveSeen(g, seen) {
+  try {
+    if (seen.length >= g.players.length) localStorage.removeItem(SEEN_KEY);
+    else localStorage.setItem(SEEN_KEY, JSON.stringify({ created: g.created, seen }));
+  } catch (e) {}
+}
 
-  if (!p) {
+// Kacheln wie im Startmenü. Farbe und Bild hängen nur vom Sitzplatz ab, nie von der Rolle.
+const TILE = ["#5038c4", "#a8481c", "#1c6c9f", "#3d4283", "#9c2f63", "#1f7355"];
+const PICS = [
+  <><circle cx="32" cy="29" r="15" fill="#ffd166" /><circle cx="27" cy="25" r="3" fill="#e9b84a" /><circle cx="37" cy="33" r="4" fill="#e9b84a" /></>,
+  <><path d="M18 34 H46 V54 H18 Z" fill="#6b3f24" /><path d="M13 35 L32 17 L51 35 Z" fill="#c4553a" /><rect x="27" y="39" width="10" height="10" rx="1.5" fill="#ffd166" /></>,
+  <><rect x="29" y="42" width="6" height="12" fill="#6b4a2f" /><path d="M32 10 L45 29 H38 L49 45 H15 L26 29 H19 Z" fill="#2f9e6e" /></>,
+  <><path d="M27 17 a5 5 0 0 1 10 0" fill="none" stroke="#c9c5e8" strokeWidth="2.5" /><path d="M23 19 H41 L44 47 H20 Z" fill="#8d88bb" /><path d="M26 24 H38 L40 42 H24 Z" fill="#ffd166" /><path d="M32 28 q6 7 0 11 q-6 -4 0 -11" fill="#e07b1a" /></>,
+  <><path d="M27 34 H37 L39 54 H25 Z" fill="#f3e6d0" /><path d="M12 36 Q14 15 32 15 Q50 15 52 36 Z" fill="#d6455a" /><g fill="#fff"><circle cx="24" cy="27" r="3" /><circle cx="36" cy="22" r="2.5" /><circle cx="42" cy="31" r="2.8" /></g></>,
+  <><path d="M42 12 A19 19 0 1 0 50 42 A16 16 0 0 1 42 12" fill="#ffd166" /><g fill="#fff"><circle cx="46" cy="22" r="1.8" /><circle cx="50" cy="31" r="1.2" /></g></>,
+];
+const TilePic = ({ i }) => (
+  <svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true" style={{ display: "block", borderRadius: 15 }}>
+    <rect width="64" height="64" fill="#17143a" /><g fill="#fff"><circle cx="9" cy="13" r="1.1" /><circle cx="55" cy="9" r="1.2" /><circle cx="8" cy="42" r=".9" /></g>
+    {PICS[i % PICS.length]}<path d="M0 64 V55 Q32 48 64 55 V64 Z" fill="#0a091d" />
+  </svg>
+);
+
+const full = { position: "fixed", inset: 0, zIndex: 10 };
+const HOLD_MS = 900;
+
+// Gedrückt halten, bis der Mond aufgegangen ist – kurzes oder doppeltes Tippen zeigt nichts
+function HoldToSee({ name, note = "Nur du darfst jetzt aufs Display schauen.", backLabel = "Zurück zu den Kacheln", onBack, onShow }) {
+  const [holding, setHolding] = useState(false);
+  useEffect(() => {
+    if (!holding) return;
+    const t = setTimeout(onShow, HOLD_MS);
+    return () => clearTimeout(t);
+  }, [holding]);
+  const start = (e) => { if (e.isPrimary !== false) setHolding(true); };
+  const stop = () => setHolding(false);
+  const key = (on) => (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); setHolding(on); } };
+  const move = `transform ${holding ? HOLD_MS : 250}ms ${holding ? "linear" : "ease-out"}`;
+  return (
+    <div style={{ ...full, overflow: "hidden", background: "linear-gradient(#0d0c26, #2b2a6b)", color: "#fff" }} className="pop">
+      <svg viewBox="0 0 100 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}>
+        <g fill="#fff">{[[12, 24, .5], [30, 12, .4], [52, 30, .35], [78, 16, .5], [90, 40, .4], [20, 60, .4], [84, 74, .35], [8, 92, .4], [66, 52, .3]].map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} />)}</g>
+        <g style={{ transform: holding ? "translateY(0)" : "translateY(112px)", transition: move }}>
+          <circle cx="50" cy="48" r="26" fill="#ffd16622" /><circle cx="50" cy="48" r="18" fill="#ffd166" /><circle cx="44" cy="43" r="3" fill="#e9b84a" /><circle cx="56" cy="53" r="4.2" fill="#e9b84a" /><circle cx="54" cy="40" r="2" fill="#e9b84a" />
+        </g>
+        <path d="M0 200 V152 L9 138 L17 150 L26 130 L36 152 L44 141 L52 154 L62 132 L72 152 L80 139 L89 154 L100 136 V200 Z" fill="#12112e" />
+        <path d="M0 200 V170 L12 157 L22 170 L34 155 L46 172 L58 159 L70 172 L84 157 L100 172 V200 Z" fill="#0a091d" />
+      </svg>
+      <button aria-label={`${name}: zum Ansehen gedrückt halten`} onPointerDown={start} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onKeyDown={key(true)} onKeyUp={key(false)} onBlur={stop} onContextMenu={(e) => e.preventDefault()}
+        style={{ position: "absolute", inset: 0, width: "100%", border: "none", background: "transparent", color: "#fff", padding: "0 20px", cursor: "pointer", touchAction: "none", userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", paddingTop: "12vh" }}>
+        <span style={{ display: "block", maxWidth: "100%", fontSize: name.length > 12 ? "clamp(28px, 9vw, 40px)" : 52, fontWeight: 700, lineHeight: 1.1, overflowWrap: "anywhere", textShadow: "0 2px 14px #0d0c26" }}>{name}</span>
+        <span style={{ display: "block", fontSize: 20, fontWeight: 500, marginTop: 14, textShadow: "0 1px 10px #0d0c26" }}>{holding ? "Weiter halten …" : "Zum Ansehen halten"}</span>
+        <span style={{ display: "block", fontSize: 16, marginTop: 8, color: "#cfcdf0", textShadow: "0 1px 10px #0d0c26" }}>{note}</span>
+      </button>
+      <button aria-label={backLabel} onClick={onBack} style={{ position: "absolute", left: 16, top: "calc(env(safe-area-inset-top) + 12px)", width: 48, height: 48, borderRadius: 24, border: "none", background: "#ffffff1f", color: "#fff", display: "grid", placeItems: "center", cursor: "pointer" }}><Icon name="back" /></button>
+    </div>
+  );
+}
+
+// ── Karten ansehen ────────────────────────────────────────────────────────────
+function Reveal({ g, reader, update }) {
+  const [seen, setSeen] = useState(() => loadSeen(g));
+  const [who, setWho] = useState(null); // angetippte Kachel
+  const [shown, setShown] = useState(false);
+  const p = g.players[who];
+  const close = () => { setShown(false); setWho(null); };
+  // App weggelegt oder gewechselt: Karte sofort verdecken
+  useEffect(() => {
+    const hide = () => { if (document.hidden) close(); };
+    document.addEventListener("visibilitychange", hide);
+    return () => document.removeEventListener("visibilitychange", hide);
+  }, []);
+  const done = () => {
+    const next = [...seen, who];
+    saveSeen(g, next);
+    setSeen(next);
+    close();
+    update({ ...g, revealIdx: g.revealIdx + 1 });
+  };
+
+  if (g.revealIdx >= g.players.length) {
     return (
       <div style={{ ...page, textAlign: "center" }} className="pop">
         <div style={{ fontSize: 72, marginTop: 60 }}>🌙</div>
         <div style={{ fontSize: 24, fontWeight: 600, margin: "12px 0 8px" }}>Alle kennen ihre Rolle</div>
-        <div style={{ color: C.dim, lineHeight: 1.45 }}>Gebt das Handy dem Spielleiter. Dann schließt alle die Augen – die erste Nacht beginnt.</div>
+        <div style={{ color: C.dim, lineHeight: 1.45 }}>Gebt das Handy {reader || "dem Leser"}. Dann schließt alle die Augen – die erste Nacht beginnt.</div>
         <BottomBar><BigButton onClick={() => update(startNight(g))}>Nacht beginnen</BigButton></BottomBar>
       </div>
     );
   }
 
-  const others = (pred) => g.players.filter((q, i) => i !== g.revealIdx && pred(q)).map((q) => q.name);
+  if (!p) {
+    return (
+      <div style={page} className="pop">
+        <div style={{ textAlign: "center", margin: "8px 4px 16px" }}>
+          <div style={{ fontSize: "clamp(20px, 6.4vw, 26px)", fontWeight: 700, lineHeight: 1.15 }}>Wer schaut seine Karte an?</div>
+          <div style={{ color: C.dim, fontSize: 16, marginTop: 6, lineHeight: 1.35 }}>Tippe auf deinen Namen und gib das Handy danach weiter.</div>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+          {g.players.map((q, i) => {
+            const ok = !seen.includes(i);
+            return (
+              <button key={i} className="kachel" disabled={!ok} onClick={() => setWho(i)}
+                style={{ minHeight: 138, minWidth: 0, padding: 14, borderRadius: 22, border: ok ? "none" : `2px dashed ${C.line}`, background: ok ? TILE[i % TILE.length] : "transparent", color: ok ? "#fff" : C.dim, textAlign: "left", display: "flex", flexDirection: "column", cursor: ok ? "pointer" : "default" }}>
+                <span style={{ marginBottom: "auto", display: "block", opacity: ok ? 1 : 0.45 }}><TilePic i={i} /></span>
+                <span style={{ display: "block", fontSize: "clamp(16px, 4.8vw, 19px)", fontWeight: 600, lineHeight: 1.15, marginTop: 12, overflowWrap: "anywhere" }}>{q.name}</span>
+                <span style={{ display: "block", fontSize: 14, marginTop: 3 }}>{ok ? "Karte ansehen" : "✓ Gesehen"}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  const others = (pred) => g.players.filter((q, i) => i !== who && pred(q)).map((q) => q.name);
   let extra = null;
   if (WOLF_ROLES.includes(p.role)) {
     const pack = others((q) => WOLF_ROLES.includes(q.role));
@@ -699,26 +950,13 @@ function Reveal({ g, update }) {
     extra = `Deine Geschwister: ${others((q) => q.role === p.role).join(", ")}`;
   }
 
+  if (!shown) return <HoldToSee name={p.name} onBack={close} onShow={() => setShown(true)} />;
   return (
-    <div style={{ ...page, textAlign: "center" }} className="pop">
-      {!shown ? (
-        <>
-          <div style={{ fontSize: 18, color: C.dim, marginTop: 14 }}>Gib das Handy an</div>
-          <div style={{ fontSize: 36, fontWeight: 700, lineHeight: 1.2, margin: "2px 0 20px", overflowWrap: "anywhere" }}>{p.name}</div>
-          <CardBack label="Verdeckte Karte aufdecken" onClick={() => setShown(true)} />
-          <div style={{ color: C.dim, lineHeight: 1.45, marginTop: 18 }}>Nur {p.name} darf jetzt aufs Display schauen!</div>
-          <BottomBar><BigButton onClick={() => setShown(true)}>Ich bin {p.name} – Karte zeigen</BigButton></BottomBar>
-        </>
-      ) : (
-        <>
-          <div style={{ fontSize: 20, fontWeight: 600, margin: "6px 0 14px" }}>{p.name}, du bist …</div>
-          <RoleCard role={p.role} />
-          {extra && <div style={{ marginTop: 14, fontSize: 18, fontWeight: 500 }}>{extra}</div>}
-          <BottomBar hint="Merk dir deine Rolle und verdecke sie wieder.">
-            <BigButton onClick={() => { setShown(false); update({ ...g, revealIdx: g.revealIdx + 1 }); }}>{last ? "Verdecken – fertig" : "Verdecken & weitergeben"}</BigButton>
-          </BottomBar>
-        </>
-      )}
+    <div style={{ ...full, background: "var(--bg)", overflowY: "auto", padding: "calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 130px)", textAlign: "center" }}>
+      <div style={{ fontSize: 22, fontWeight: 600, margin: "0 0 14px", overflowWrap: "anywhere" }}>{p.name}, du bist&nbsp;…</div>
+      <RoleCard role={p.role} />
+      {extra && <div style={{ marginTop: 14, fontSize: 18, fontWeight: 500, overflowWrap: "anywhere" }}>{extra}</div>}
+      <BottomBar hint="Merk dir deine Rolle. Danach ist sie gesperrt."><BigButton style={{ height: 60, fontSize: 20 }} onClick={done}>Verstanden!</BigButton></BottomBar>
     </div>
   );
 }
@@ -741,10 +979,50 @@ const STEP = {
   raven: { title: "Rabe", say: "Der Rabe erwacht und zeigt auf einen Spieler, den er verdächtigt." },
 };
 
+// Kurze Sätze für junge Leser
+const KID_SAY = {
+  amor: "Amor, wach auf! Zeig auf zwei Spieler, die sich verlieben.", wildchild: "Wildes Kind, wach auf! Zeig auf dein Vorbild.",
+  wolfdog: "Wolfshund, wach auf! Willst du Mensch oder Wolf sein?", sister: "Schwestern, wacht auf! Schaut euch an.", brother: "Brüder, wacht auf! Schaut euch an.",
+  guard: "Beschützer, wach auf! Wen willst du beschützen?", seer: "Seherin, wach auf! Wessen Karte willst du sehen?", fox: "Fuchs, wach auf! Zeig auf einen Spieler.",
+  wolf: "Werwölfe, wacht auf! Zeigt leise auf ein Opfer.", whitewolf: "Weißer Werwolf, wach auf! Willst du einen Werwolf fangen?", bigwolf: "Großer böser Wolf, wach auf! Zeig auf noch ein Opfer.",
+  witch: "Hexe, wach auf! Willst du jemanden retten oder vergiften?", piper: "Flötenspieler, wach auf! Zeig auf zwei Spieler.", raven: "Rabe, wach auf! Zeig auf einen Spieler.",
+};
+
+// Was der Spielleiter antippen soll und womit er den Schritt vorliest und beendet
+const CUE = {
+  amor: { tap: "Tippe die zwei Verliebten an", end: "Amor schläft wieder ein." },
+  wildchild: { tap: "Tippe das Vorbild an", end: "Das Wilde Kind schläft wieder ein." },
+  wolfdog: { tap: "Tippe an, was der Wolfshund sein will", end: "Der Wolfshund schläft wieder ein." },
+  sister: { end: "Die beiden Schwestern schlafen wieder ein." },
+  brother: { end: "Die drei Brüder schlafen wieder ein." },
+  guard: { tap: "Tippe an, wen er beschützt", end: "Der Beschützer schläft wieder ein." },
+  seer: { tap: "Tippe an, auf wen sie zeigt", end: "Die Seherin schläft wieder ein." },
+  fox: { tap: "Tippe an, auf wen er zeigt", end: "Der Fuchs schläft wieder ein." },
+  wolf: { tap: "Tippe das Opfer an", end: "Die Werwölfe schlafen wieder ein." },
+  whitewolf: { tap: "Tippe einen Werwolf an – oder niemanden", end: "Der Weiße Werwolf schläft wieder ein." },
+  bigwolf: { tap: "Tippe das zweite Opfer an", end: "Der Große böse Wolf schläft wieder ein." },
+  witch: { tap: "Tippe nur an, was sie benutzen will", end: "Die Hexe schläft wieder ein." },
+  piper: { tap: "Tippe an, wen er verzaubert", end: "Der Flötenspieler schläft wieder ein." },
+  raven: { tap: "Tippe an, wen er markiert – oder niemanden", end: "Der Rabe schläft wieder ein." },
+};
+
 function Night({ g, update }) {
+  const kids = useContext(Kids);
+  // Kinder-Modus: 0 = vorlesen, 1 = antippen, 2 = einschlafen lassen
+  const [part, setPart] = useState({ step: g.step, at: 0 });
+  const at = part.step === g.step ? part.at : 0;
+  const go = (n) => { setPart({ step: g.step, at: n }); window.scrollTo(0, 0); };
+  const [card, setCard] = useState(null); // Karte für die Seherin: { key, open }
   const kind = g.steps[g.step];
   const nd = g.nd;
   const setNd = (patch) => update({ ...g, nd: { ...nd, ...patch } });
+  // Ändert der Leser nachträglich das Opfer, muss die Hexe neu wählen
+  const setVictim = (patch) => {
+    const { heal, poison, ...rest } = nd;
+    const n = { ...rest, ...patch };
+    if (n.victim != null && n.bigVictim === n.victim) delete n.bigVictim;
+    update({ ...g, nd: n });
+  };
   const who = actor(g, kind);
   const r = ROLES[kind];
   const s = STEP[kind];
@@ -754,7 +1032,12 @@ function Night({ g, update }) {
   if (who == null) {
     const why = kind === "wolf" ? "Es lebt kein Werwolf mehr" : g.powersLost && r.team === "village" ? `${s.title}: Die Dorfbewohner haben ihre Kräfte verloren` :
       kind === "fox" && g.foxLost ? "Der Fuchs hat seine Kraft verloren" : kind === "bigwolf" && g.wolfDied ? "Seit ein Werwolf gestorben ist, frisst der Große böse Wolf nicht mehr extra" : `${s.title}: tot`;
-    body = <div style={{ color: C.dim, lineHeight: 1.45 }}>{why}. Trotzdem kurz aufrufen und ein paar Sekunden warten, damit niemand etwas merkt.</div>;
+    body = (
+      <div style={{ border: `2px dashed ${C.line}`, borderRadius: 16, padding: "14px 16px", lineHeight: 1.45, fontSize: 17 }}>
+        <Cue icon="🤫">Nur so tun als ob</Cue>
+        <div style={{ padding: "0 4px" }}>{why}. Trotzdem vorlesen und ein paar Sekunden warten, damit niemand etwas merkt.</div>
+      </div>
+    );
   } else if (kind === "amor") {
     ready = (nd.lovers || []).length === 2;
     body = (
@@ -786,9 +1069,8 @@ function Night({ g, update }) {
     body = (
       <>
         {g.players[who].role === "apprentice" && <Note color={C.gold}>Die Seherin ist tot – der Seher-Lehrling ({g.players[who].name}) übernimmt.</Note>}
-        <div style={{ height: 10 }} />
+        {g.players[who].role === "apprentice" && <div style={{ height: 12 }} />}
         <PlayerPicker g={g} value={nd.seen} onChange={(v) => setNd({ seen: v })} filter={(i) => i !== who} />
-        {ready && <div style={{ marginTop: 16 }}><div style={{ color: C.dim, textAlign: "center", marginBottom: 8 }}>Zeig die Karte: {g.players[nd.seen].name} ist …</div><RoleCard role={seenAs(g.players[nd.seen])} small /></div>}
       </>
     );
   } else if (kind === "fox") {
@@ -806,16 +1088,15 @@ function Night({ g, update }) {
     const ur = firstAlive(g, "urwolf");
     body = (
       <>
-        <div style={{ color: C.dim, marginBottom: 10 }}>Rudel: {nameList(g, alive(g).filter((i) => isP(i, isWolf)))}</div>
-        <PlayerPicker g={g} value={nd.victim} onChange={(v) => setNd({ victim: v, infect: false })} filter={prey} />
+        <PlayerPicker g={g} value={nd.victim} onChange={(v) => setVictim({ victim: v, infect: false })} filter={prey} mark={(i) => (prey(i) ? null : "🐺 Rudel")} />
         {ur != null && !g.infectUsed && nd.victim != null && (
-          <Section>
+          <div style={{ marginTop: 16 }}><Section>
             <Row last>
               <span style={{ fontSize: 22 }}>🧛</span>
               <div style={{ flex: 1 }}><div>Urwolf infiziert {g.players[nd.victim].name}</div><div style={{ color: C.dim, fontSize: 13 }}>Statt zu sterben wird das Opfer heimlich zum Werwolf (einmal pro Spiel)</div></div>
-              <Toggle on={!!nd.infect} onChange={(on) => setNd({ infect: on })} />
+              <Toggle on={!!nd.infect} onChange={(on) => setVictim({ infect: on })} />
             </Row>
-          </Section>
+          </Section></div>
         )}
         {nd.infect && <Note>Sag dem Opfer später heimlich (Schulter antippen), dass es ab jetzt mit den Werwölfen aufwacht.</Note>}
         {hasRole(g, "girl") && <Note>👧 Das Mädchen darf jetzt heimlich blinzeln.</Note>}
@@ -826,7 +1107,7 @@ function Night({ g, update }) {
   } else if (kind === "bigwolf") {
     const prey = (i) => !isP(i, isWolf) && i !== nd.victim;
     ready = nd.bigVictim != null || candidates(g, prey).length === 0;
-    body = <PlayerPicker g={g} value={nd.bigVictim} onChange={(v) => setNd({ bigVictim: v })} filter={prey} />;
+    body = <PlayerPicker g={g} value={nd.bigVictim} onChange={(v) => setVictim({ bigVictim: v })} filter={prey} />;
   } else if (kind === "witch") {
     const victims = [nd.victim, nd.bigVictim].filter((v) => v != null && !(nd.infect && v === nd.victim));
     body = (
@@ -834,13 +1115,12 @@ function Night({ g, update }) {
         <Label>Heiltrank</Label>
         {!g.potions.heal ? <div style={{ color: C.dim, margin: "0 6px 18px" }}>Schon verbraucht</div>
           : victims.length === 0 ? <div style={{ color: C.dim, margin: "0 6px 18px" }}>Kein Opfer heute Nacht</div>
-          : <div style={{ marginBottom: 18 }}><div style={{ color: C.dim, margin: "0 6px 8px" }}>Opfer: {nameList(g, victims)} – antippen zum Retten</div>
+          : <div style={{ marginBottom: 18 }}><div style={{ color: C.dim, margin: "0 6px 8px" }}>Opfer heute Nacht – antippen zum Retten</div>
               <PlayerPicker g={g} value={nd.heal} onChange={(v) => setNd({ heal: v })} filter={(i) => victims.includes(i)} onlyMatching /></div>}
         <Label>Gifttrank</Label>
         {g.potions.poison
           ? <PlayerPicker g={g} value={nd.poison} onChange={(x) => setNd({ poison: x })} filter={(i) => i !== who} />
           : <div style={{ color: C.dim, margin: "0 6px" }}>Schon verbraucht</div>}
-        <Note>Nichts antippen = Trank nicht benutzen.</Note>
       </>
     );
   } else if (kind === "piper") {
@@ -869,20 +1149,85 @@ function Night({ g, update }) {
   };
   const back = () => update({ ...g, step: g.step - 1 });
   const lastStep = g.step === g.steps.length - 1;
+  const cue = CUE[kind];
+  // Auswahl noch einmal unten zeigen: bei vielen Spielern ist der Knopf oft weggescrollt
+  const names = (ids) => nameList(g, ids.filter((i) => i != null));
+  const chosen = who == null ? "" : kind === "witch"
+    ? [nd.heal != null && `Rettet ${names([nd.heal])}`, nd.poison != null && `Vergiftet ${names([nd.poison])}`].filter(Boolean).join(" · ")
+    : names({ amor: nd.lovers || [], wildchild: [nd.model], guard: [nd.protect], seer: [nd.seen], fox: [nd.fox], wolf: [nd.victim], whitewolf: [nd.whiteVictim], bigwolf: [nd.bigVictim], piper: nd.charm || [], raven: [nd.raven] }[kind] || []);
+  // Die Seherin sieht die Karte bildschirmfüllend, ohne die Liste des Spielleiters
+  const cardKey = `${g.night}-${g.step}-${nd.seen}`;
+  const mustShow = kind === "seer" && who != null && ready && !(card && card.key === cardKey);
+  if (kind === "seer" && who != null && ready && card && card.key === cardKey && card.open) {
+    const p = g.players[nd.seen];
+    return (
+      <div style={{ position: "fixed", inset: 0, zIndex: 10, overflowY: "auto", background: "var(--bg)", textAlign: "center", padding: "calc(env(safe-area-inset-top) + 24px) 16px calc(env(safe-area-inset-bottom) + 120px)" }}>
+        <Cue icon="🔮">Nur der Seherin zeigen</Cue>
+        <div style={{ fontSize: 24, fontWeight: 700, lineHeight: 1.2, margin: "0 0 16px", overflowWrap: "anywhere" }}>{p.name} ist&nbsp;…</div>
+        <RoleCard role={p.role === "lycan" ? "wolf" : p.role} />
+        <BottomBar><BigButton style={{ height: 60, fontSize: 19 }} onClick={() => setCard({ key: cardKey, open: false })}>Karte verdecken</BigButton></BottomBar>
+      </div>
+    );
+  }
+
+  if (kids) {
+    const title = (
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 12, margin: "10px 0 16px" }}>
+        <div style={{ fontSize: 44, lineHeight: 1 }}>{r.emoji}</div>
+        <div style={{ fontSize: 28, fontWeight: 700, lineHeight: 1.1 }}>{s.title}</div>
+      </div>
+    );
+    const goBack = at > 0 ? () => go(at - 1) : g.step > 0 ? back : null;
+    const main = at === 0 ? ["Fertig gelesen", () => go(1)] : at === 1 ? (mustShow ? ["Karte zeigen", () => setCard({ key: cardKey, open: true })] : ["Weiter", () => go(2)]) : [lastStep ? "Es wird Morgen" : "Weiter", next];
+    return (
+      <div style={{ ...page, paddingBottom: "calc(env(safe-area-inset-bottom) + 160px)" }} className="pop" key={`${g.step}-${at}`}>
+        {title}
+        {at === 0 && <Say>{g.step === 0 && <>Es wird Nacht. Alle machen die Augen zu.<span style={{ display: "block", height: 10 }}> </span></>}{KID_SAY[kind]}</Say>}
+        {at === 1 && (
+          <>
+            <div style={{ fontSize: 22, fontWeight: 600, lineHeight: 1.3, margin: "0 4px 6px" }}>{who == null ? "🤫 Diese Karte macht nicht mehr mit" : cue.tap ? `👆 ${cue.tap}` : "👀 Sie schauen sich jetzt an"}</div>
+            <div style={{ fontSize: 17, color: C.dim, margin: "0 4px 16px", lineHeight: 1.35 }}>{who == null ? "Psst! Sag es niemandem. Zähle leise bis 5 und tippe dann auf Weiter." : "Psst! Sag keinen Namen laut."}</div>
+            {who != null && body}
+          </>
+        )}
+        {at === 2 && <Say>{cue.end}</Say>}
+        <div style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 5, background: "var(--sheet)", borderTop: `1px solid ${C.line}`, padding: "12px 16px calc(env(safe-area-inset-bottom) + 14px)" }}>
+          <div style={{ maxWidth: 528, margin: "0 auto" }}>
+            {at === 1 && chosen && <div style={{ fontSize: 17, fontWeight: 600, marginBottom: 8, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>✓ {chosen}</div>}
+            <div style={{ display: "flex", gap: 10 }}>
+              {goBack && <BigButton color={C.card2} style={{ flex: "0 0 64px", height: 64, display: "grid", placeItems: "center" }} onClick={goBack}><span aria-label="Schritt zurück" style={{ display: "grid" }}><Icon name="back" /></span></BigButton>}
+              <BigButton style={{ height: 64, fontSize: 21 }} disabled={at === 1 && !ready} onClick={main[1]}>{main[0]}</BigButton>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div style={page} className="pop" key={g.step}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 12, margin: "14px 0 16px" }}>
-        <div style={{ fontSize: 44, lineHeight: 1 }}>{r.emoji}</div>
-        <div style={{ fontSize: 28, fontWeight: 700 }}>{s.title}</div>
+    <div style={{ ...page, paddingBottom: "calc(env(safe-area-inset-bottom) + 190px)" }} className="pop" key={g.step}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 12, margin: "10px 0 14px" }}>
+        <div style={{ fontSize: 40, lineHeight: 1 }}>{r.emoji}</div>
+        <div style={{ fontSize: 28, fontWeight: 700, lineHeight: 1.1 }}>{s.title}</div>
       </div>
-      {g.step === 0 && <Say>Es wird Nacht im Dorf. Alle schließen die Augen.</Say>}
-      <Say>{s.say}</Say>
+      <Say>{g.step === 0 && <>Es wird Nacht im Dorf. Alle schließen die Augen.<span style={{ display: "block", height: 8 }} /></>}{s.say}</Say>
+      {who != null && cue.tap && <Cue icon="👆">{cue.tap}</Cue>}
       {body}
-      <BottomBar hint={!ready ? "Bitte erst auswählen" : null}>
-        {g.step > 0 && <BigButton color={C.card2} style={{ flex: "0 0 64px", display: "grid", placeItems: "center" }} onClick={back}><span aria-label="Schritt zurück" style={{ display: "grid" }}><Icon name="back" /></span></BigButton>}
-        <BigButton disabled={!ready} onClick={next}>{lastStep ? "Morgen werden lassen" : "Einschlafen lassen"}</BigButton>
-      </BottomBar>
+      <div style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 5, background: "var(--sheet)", borderTop: `1px solid ${C.line}`, padding: "10px 16px calc(env(safe-area-inset-bottom) + 14px)" }}>
+        <div style={{ maxWidth: 528, margin: "0 auto" }}>
+          {chosen && <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>✓ {chosen}</div>}
+          <div style={{ fontSize: 16, lineHeight: 1.35, marginBottom: 10, color: C.dim }}>
+            {!ready ? `${cue.tap}.` : mustShow ? "Zeig ihr jetzt heimlich die Karte." : <><span style={{ color: C.gold, fontWeight: 600 }}>🗣️ Vorlesen:</span> <span style={{ color: C.text }}>„{cue.end}“</span></>}
+          </div>
+          <div style={{ display: "flex", gap: 10 }}>
+            {g.step > 0 && <BigButton color={C.card2} style={{ flex: "0 0 60px", height: 60, display: "grid", placeItems: "center" }} onClick={back}><span aria-label="Schritt zurück" style={{ display: "grid" }}><Icon name="back" /></span></BigButton>}
+            {mustShow
+              ? <BigButton style={{ height: 60, fontSize: 19 }} onClick={() => setCard({ key: cardKey, open: true })}>Karte zeigen</BigButton>
+              : <BigButton style={{ height: 60, fontSize: 19, lineHeight: 1.15 }} disabled={!ready} onClick={next}>{lastStep ? "Es wird Morgen" : "Weiter"}
+                  {!lastStep && <span style={{ display: "block", fontSize: 14, fontWeight: 500, marginTop: 2 }}>dann: {STEP[g.steps[g.step + 1]].title}</span>}</BigButton>}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -896,6 +1241,7 @@ function roleText(p) {
 }
 
 function Announce({ g, update }) {
+  const kids = useContext(Kids);
   const [target, setTarget] = useState(null);
   const a = g.announce;
   const hunter = g.pendingHunters[0];
@@ -942,25 +1288,28 @@ function Announce({ g, update }) {
   } else {
     action = (
       <BottomBar>
-        {canJudge && <BigButton color={C.card2} onClick={() => update({ ...g, phase: "day", judgeUsed: true, announce: null, secondVote: true })}>2. Abstimmung</BigButton>}
-        <BigButton onClick={proceed}>{w ? "Zum Spielende" : a.next === "day" ? "Zur Abstimmung" : "Es wird Nacht"}</BigButton>
+        {canJudge && <BigButton color={C.card2} style={{ height: 58 }} onClick={() => update({ ...g, phase: "day", judgeUsed: true, announce: null, secondVote: true })}>2. Abstimmung</BigButton>}
+        <BigButton style={{ height: 58, fontSize: 19 }} onClick={proceed}>{w ? "Zum Spielende" : a.next === "day" ? "Zur Abstimmung" : "Es wird Nacht"}</BigButton>
       </BottomBar>
     );
   }
 
+  const died = nameList(g, a.dead).replace(/, ([^,]*)$/, " und $1"), many = a.dead.length > 1;
   return (
     <div style={page} className="pop">
-      {a.dead.length === 0 ? (
-        <div style={{ textAlign: "center", padding: "30px 10px", fontSize: 18, lineHeight: 1.45 }}><div style={{ fontSize: 60 }}>🌅</div>{a.empty}</div>
-      ) : (
+      {a.next === "day" && <div style={{ marginBottom: 16 }}><Village dawn /></div>}
+      {hunter == null && !g.pendingCaptain && <Say>{a.next === "day"
+        ? <>{kids ? "Alle wachen auf." : "Das Dorf erwacht."} {died ? `Heute Nacht ${many ? "sind" : "ist"} ${died} gestorben.` : "Heute Nacht ist niemand gestorben."}</>
+        : died ? `Das Dorf hat entschieden. ${died} ${many ? "sind" : "ist"} tot.` : kids ? "Heute stirbt niemand." : a.notes.length ? "Das Dorf hat entschieden. Niemand stirbt." : a.empty}</Say>}
+      {a.dead.length > 0 && (
         <Section title="Gestorben">
           {a.dead.map((i, k) => {
             const p = g.players[i];
             return (
               <Row key={i} last={k === a.dead.length - 1}>
                 <span style={{ fontSize: 24 }}>🪦</span>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 20, fontWeight: 600 }}>{p.name}{p.lover ? " 💘" : ""}{i === g.captain ? " 🎖️" : ""}</div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 21, fontWeight: 600, lineHeight: 1.2, overflowWrap: "anywhere" }}>{p.name}{p.lover ? " 💘" : ""}{i === g.captain ? " 🎖️" : ""}</div>
                   {g.showRoles && <div style={{ color: isWolf(p) ? C.bad : C.dim, fontSize: 16 }}>war {roleText(p)}</div>}
                 </div>
               </Row>
@@ -980,8 +1329,9 @@ function Announce({ g, update }) {
 
 // ── Tag ───────────────────────────────────────────────────────────────────────
 function Day({ g, update }) {
+  const kids = useContext(Kids);
   const [pick, setPick] = useState(null);
-  const [confirm, setConfirm] = useState(false);
+  const [confirm, setConfirm] = useState(null); // "pick", "none" oder "tie"
   const goat = firstAlive(g, "scapegoat");
   const needCaptain = g.captainOn && g.captain == null;
   const mark = (i) => [i === g.captain && "🎖️", i === g.raven && "🐦‍⬛ +2", g.players[i].revealed && g.players[i].role === "idiot" && "🤪"].filter(Boolean).join(" ") || null;
@@ -1017,27 +1367,47 @@ function Day({ g, update }) {
   }
 
   const idiots = alive(g).filter((i) => g.players[i].revealed && g.players[i].role === "idiot");
+  const facts = [
+    g.captain != null && g.players[g.captain].alive && ["🎖️", `${g.players[g.captain].name} zählt doppelt`],
+    g.raven != null && g.players[g.raven].alive && ["🐦‍⬛", `${g.players[g.raven].name} hat 2 Stimmen mehr`],
+    idiots.length > 0 && ["🤪", `${nameList(g, idiots)} darf nicht abstimmen`],
+  ].filter(Boolean);
+  const ask = {
+    pick: { title: "Verurteilen?", text: pick != null && <><b style={{ color: C.text }}>{g.players[pick].name}</b> kommt an den Galgen.</>, ok: "Ja, verurteilen", go: () => vote(pick) },
+    none: { title: "Niemanden verurteilen?", text: "Heute stirbt niemand am Galgen. Danach wird es Nacht.", ok: "Ja, niemand", go: () => vote(null) },
+    tie: { title: "Gleichstand?", text: "Lebt der Sündenbock noch, muss er jetzt sterben. Sonst stirbt niemand.", ok: "Ja, Gleichstand", go: () => vote(null, true) },
+  }[confirm];
+  const tie = hasRole(g, "scapegoat"); // Knopf bleibt auch nach seinem Tod, sonst verrät er ihn
   return (
-    <div style={page} className="pop">
-      <div style={{ textAlign: "center", margin: "6px 0 16px" }}>
-        <div style={{ fontSize: 28, fontWeight: 700 }}>☀️ {g.secondVote ? "2. Abstimmung" : "Abstimmung"}</div>
-        <div style={{ color: C.dim, marginTop: 2 }}>{alive(g).length} von {g.players.length} Spielern leben noch</div>
+    <div style={{ ...page, paddingBottom: "calc(env(safe-area-inset-bottom) + 190px)" }} className="pop">
+      <div style={{ textAlign: "center", margin: "6px 0 14px" }}>
+        <div style={{ fontSize: 28, fontWeight: 700, lineHeight: 1.15 }}>⚖️ {g.secondVote ? "2. Abstimmung" : "Abstimmung"}</div>
+        <div className="leben" style={{ color: C.dim, marginTop: 4, fontSize: 16 }}>{alive(g).length} von {g.players.length} Spielern leben noch</div>
       </div>
-      <Say>Diskutiert, wer ein Werwolf sein könnte – und stimmt dann ab. Wen schickt das Dorf an den Galgen?</Say>
+      <Say>{kids ? "Wer ist ein Werwolf? Redet darüber und zeigt dann alle auf einen Spieler." : "Diskutiert, wer ein Werwolf sein könnte – und stimmt dann ab. Wen schickt das Dorf an den Galgen?"}</Say>
+      {facts.length > 0 && (
+        <div className="fakten" style={{ border: `1px solid ${C.line}`, borderRadius: 16, padding: "10px 14px", margin: "-6px 0 16px", display: "grid", gap: 6 }}>
+          {facts.map(([e, t], i) => <div key={i} style={{ display: "flex", gap: 10, fontSize: 16, lineHeight: 1.3 }}><span aria-hidden="true">{e}</span><span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{t}</span></div>)}
+        </div>
+      )}
+      <Cue icon="👆">Tippe an, wer die meisten Stimmen hat</Cue>
       <PlayerPicker g={g} value={pick} onChange={setPick} mark={mark} />
-      {g.captain != null && g.players[g.captain].alive && <Note>🎖️ Die Stimme von {g.players[g.captain].name} zählt doppelt.</Note>}
-      {g.raven != null && g.players[g.raven].alive && <Note>🐦‍⬛ {g.players[g.raven].name} hat 2 Stimmen mehr gegen sich.</Note>}
-      {idiots.length > 0 && <Note>🤪 {nameList(g, idiots)} darf nicht abstimmen.</Note>}
-      <BottomBar>
-        <BigButton color={C.card2} onClick={() => vote(null)}>Niemand</BigButton>
-        {goat != null && <BigButton color={C.card2} onClick={() => vote(null, true)}>Gleichstand</BigButton>}
-        <BigButton disabled={pick == null} onClick={() => setConfirm(true)}>Verurteilen</BigButton>
-      </BottomBar>
-      {confirm && (
-        <Sheet title={`${g.players[pick].name} verurteilen?`} onClose={() => setConfirm(false)}>
+      <div style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 5, background: "var(--sheet)", borderTop: `1px solid ${C.line}`, padding: "12px 16px calc(env(safe-area-inset-bottom) + 14px)" }}>
+        <div style={{ maxWidth: 528, margin: "0 auto" }}>
+          <BigButton className="urteil" disabled={pick == null} color={C.wolf} style={{ width: "100%", height: 60, fontSize: 19, padding: "0 14px", lineHeight: 1.15 }} onClick={() => setConfirm("pick")}>Verurteilen
+            {pick != null && <span style={{ display: "block", fontSize: 15, fontWeight: 500, marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{g.players[pick].name}</span>}</BigButton>
+          <div style={{ display: "flex", gap: 10, marginTop: 10 }}>
+            {tie && <BigButton className="urteil2" color={C.card2} style={{ height: 48, fontSize: 16, fontWeight: 500 }} onClick={() => setConfirm("tie")}>Gleichstand</BigButton>}
+            <BigButton className="urteil2" color={C.card2} style={{ height: 48, fontSize: 16, fontWeight: 500 }} onClick={() => setConfirm("none")}>Niemand stirbt</BigButton>
+          </div>
+        </div>
+      </div>
+      {ask && (
+        <Sheet title={ask.title} onClose={() => setConfirm(null)}>
+          <div style={{ color: C.dim, textAlign: "center", fontSize: 17, lineHeight: 1.45, margin: "0 6px 16px", overflowWrap: "anywhere" }}>{ask.text}</div>
           <div style={{ display: "flex", gap: 10 }}>
-            <BigButton color={C.card2} onClick={() => setConfirm(false)}>Abbrechen</BigButton>
-            <BigButton color={C.wolf} onClick={() => { setConfirm(false); vote(pick); }}>Ja, verurteilen</BigButton>
+            <BigButton color={C.card2} style={{ height: 56 }} onClick={() => setConfirm(null)}>Abbrechen</BigButton>
+            <BigButton color={confirm === "none" ? C.accent : C.wolf} style={{ height: 56 }} onClick={() => { setConfirm(null); ask.go(); }}>{ask.ok}</BigButton>
           </div>
         </Sheet>
       )}
@@ -1053,15 +1423,18 @@ function End({ g, onNew, onHome }) {
   const w = WIN[g.winner];
   return (
     <div style={page} className="pop">
-      <div style={{ textAlign: "center", margin: "8px 0 22px", padding: "22px 18px", borderRadius: 22, color: "#fff", ...WIN_CARD(g.winner) }}>
-        <div style={{ fontSize: 72, lineHeight: 1.15 }}>{w.emoji}</div>
-        <div style={{ fontSize: 28, fontWeight: 700 }}>{w.title}</div>
-        <div style={{ fontSize: 16, marginTop: 6, lineHeight: 1.4 }}>{w.text}</div>
+      <div className="flip" style={{ position: "relative", overflow: "hidden", textAlign: "center", margin: "8px auto 24px", maxWidth: 340, padding: "28px 18px 104px", borderRadius: 22, color: "#fff", boxShadow: "0 12px 40px #0005", ...WIN_CARD(g.winner) }}>
+        <svg viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, bottom: 0, width: "100%", height: 96 }}>
+          <path d="M0 34 V14 L9 4 L17 14 L26 0 L36 15 L44 8 L52 17 L62 2 L72 15 L80 6 L89 17 L100 3 V34 Z" fill="#12112e" /><path d="M0 34 V24 L12 15 L22 25 L34 13 L46 26 L58 16 L70 26 L84 14 L100 26 V34 Z" fill="#0a091d" />
+        </svg>
+        <div style={{ width: 128, height: 128, margin: "0 auto 16px", borderRadius: 64, background: "#ffd166", boxShadow: "0 0 0 12px #ffd16633", display: "grid", placeItems: "center", fontSize: 76, lineHeight: 1 }}>{w.emoji}</div>
+        <div style={{ fontSize: 29, fontWeight: 700, lineHeight: 1.15, marginTop: 26 }}>{w.title}</div>
+        <div style={{ fontSize: 17, marginTop: 8, lineHeight: 1.4 }}>{w.text}</div>
       </div>
       <Overview g={g} />
       <BottomBar>
-        <BigButton color={C.card2} onClick={onHome}>Fertig</BigButton>
-        <BigButton onClick={onNew}>Nochmal spielen</BigButton>
+        <BigButton color={C.card2} style={{ height: 58 }} onClick={onHome}>Fertig</BigButton>
+        <BigButton style={{ height: 58 }} onClick={onNew}>Nochmal spielen</BigButton>
       </BottomBar>
     </div>
   );
@@ -1133,38 +1506,44 @@ function PlayerInfo({ g, i, onClose }) {
 }
 
 // ── Spiel ─────────────────────────────────────────────────────────────────────
-function Game({ g, update, onHome, onNew }) {
+function Game({ g, reader, update, onHome, onNew }) {
   const [sheet, setSheet] = useState(null);
+  useEffect(() => {
+    const hide = () => { if (document.hidden) setSheet(null); };
+    document.addEventListener("visibilitychange", hide);
+    return () => document.removeEventListener("visibilitychange", hide);
+  }, []);
   if (g.phase === "end") return <End g={g} onNew={onNew} onHome={onHome} />;
 
   let screen;
-  if (g.phase === "reveal") screen = <Reveal g={g} update={update} />;
+  if (g.phase === "reveal") screen = <Reveal g={g} reader={reader} update={update} />;
   else if (g.phase === "night") screen = <Night g={g} update={update} />;
   else if (g.phase === "announce") screen = <Announce g={g} update={update} />;
   else screen = <Day g={g} update={update} />;
 
   let head = `Tag ${g.night}`, part = 0;
-  if (g.phase === "reveal") { const nr = Math.min(g.revealIdx + 1, g.players.length); head = `Karte ${nr} von ${g.players.length}`; part = nr / g.players.length; }
+  if (g.phase === "reveal") { head = `${g.revealIdx} von ${g.players.length} gesehen`; part = g.revealIdx / g.players.length; }
   else if (g.phase === "night") { head = `Nacht ${g.night} · ${g.step + 1} von ${g.steps.length}`; part = (g.step + 1) / g.steps.length; }
   else if (g.phase === "announce") head = g.announce.title;
 
   return (
     <>
-      {/* Kopfzeile: wo sind wir, dazu die Spielleiter-Übersicht (beim Kartenansehen ausgeblendet, damit niemand spickt) */}
+      {/* Kopfzeile: wo sind wir, dazu die Leser-Übersicht (beim Kartenansehen ausgeblendet, damit niemand spickt) */}
       <div style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 4, padding: "calc(env(safe-area-inset-top) + 12px) 16px 14px", background: "linear-gradient(var(--bg) 78%, transparent)" }}>
         <div style={{ maxWidth: 528, margin: "0 auto", display: "grid", gridTemplateColumns: "44px 1fr 44px", alignItems: "center", gap: 10 }}>
           <IconBtn label="Werwolf-Start" onClick={onHome}><Icon name="home" /></IconBtn>
           <div style={{ textAlign: "center", minWidth: 0 }}>
-            <div style={{ fontSize: 17, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{head}</div>
+            <div style={{ fontSize: "clamp(15px, 4.4vw, 17px)", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{head}</div>
             {part > 0 && <div className="bar" style={{ maxWidth: 170, margin: "6px auto 0" }}><i style={{ width: `${part * 100}%` }} /></div>}
           </div>
-          {g.phase !== "reveal" && <IconBtn label="Spielleiter-Übersicht" onClick={() => setSheet("peek")}><Icon name="list" /></IconBtn>}
+          {g.phase !== "reveal" && <IconBtn label="Leser-Übersicht" onClick={() => setSheet("gate")}><Icon name="list" /></IconBtn>}
         </div>
       </div>
       <div style={{ paddingTop: g.phase === "announce" ? 66 : 50 }}>{screen}</div>
+      {sheet === "gate" && <HoldToSee name="Nur für den Leser" note="Hier stehen alle Rollen." backLabel="Zurück zum Spiel" onBack={() => setSheet(null)} onShow={() => setSheet("peek")} />}
       {sheet === "peek" && (
-        <Sheet title="Spielleiter-Übersicht" onClose={() => setSheet(null)}>
-          <div style={{ color: C.bad, fontSize: 14, textAlign: "center", marginBottom: 14 }}>Nur für den Spielleiter – niemand sonst darf hinschauen!</div>
+        <Sheet title="Leser-Übersicht" onClose={() => setSheet(null)}>
+          <div style={{ color: C.bad, fontSize: 14, textAlign: "center", marginBottom: 14 }}>Nur für den Leser – niemand sonst darf hinschauen!</div>
           <Overview g={g} />
           <div style={{ display: "flex", gap: 10 }}>
             <BigButton color={C.wolf} onClick={() => setSheet("quit")}>Spiel beenden</BigButton>
@@ -1189,21 +1568,33 @@ function App() {
   const [view, setView] = useState(() => (state.game && !state.game.winner ? "game" : "home"));
 
   useEffect(() => { saveState(state); }, [state]);
+  const dark = view === "game" && !!state.game && state.game.phase === "night";
+  React.useLayoutEffect(() => {
+    const root = document.documentElement, meta = document.querySelector('meta[name="theme-color"]');
+    root.toggleAttribute("data-nacht", dark);
+    if (meta) meta.setAttribute("content", getComputedStyle(root).getPropertyValue("--bg").trim());
+  }, [dark]);
   useEffect(() => { window.scrollTo(0, 0); }, [view, state.game && state.game.phase, state.game && state.game.step]);
 
+  const [prefs, setPrefsRaw] = useState(() => loadPrefs(state.names));
+  const setPrefs = (p) => { setPrefsRaw(p); savePrefs(p); };
   const update = (g) => setState((s) => ({ ...s, game: g }));
 
   if (view === "setup")
-    return <Setup state={state} onCancel={() => setView("home")}
-      onStart={(names, roles, o) => {
-        setState((s) => ({ ...s, names, showRoles: o.showRoles, captain: o.captain, roles, auto: o.auto, game: newGame(names, roles, o) }));
+    return <Setup state={state} prefs={prefs} setPrefs={setPrefs} onCancel={() => setView("home")}
+      onStart={(names, roles, o, round) => {
+        const game = newGame(names, roles, o);
+        setPrefs({ ...prefs, last: { ...round, created: game.created } });
+        setState((s) => ({ ...s, names, showRoles: o.showRoles, captain: o.captain, roles, auto: o.auto, game }));
         setView("game");
       }} />;
 
   if (view === "game" && state.game)
-    return <Game g={state.game} update={update} onHome={() => setView("home")} onNew={() => setView("setup")} />;
+    return <Kids.Provider value={prefs.kids}><Game g={state.game} reader={readerOf(prefs, state.game)} update={update} onHome={() => setView("home")} onNew={() => setView("setup")} /></Kids.Provider>;
 
-  return <Home state={state} onContinue={() => setView("game")} onNew={() => setView("setup")} />;
+  if (view === "settings") return <Settings prefs={prefs} setPrefs={setPrefs} onBack={() => setView("home")} />;
+
+  return <Home state={state} onContinue={() => setView("game")} onNew={() => setView("setup")} onSettings={() => setView("settings")} />;
 }
 
 ReactDOM.createRoot(document.getElementById("app")).render(<App />);
