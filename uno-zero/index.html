@@ -72,7 +72,8 @@ const START_COLS = 3;
 const newGrid = (n = START_COLS) => Array.from({ length:n }, () => [null, null]);
 const matches = ([a, b]) => !!a && !!b && (a.c === b.c || a.n === b.n);
 const isOpen = v => !!v && !!v.o;
-const canClear = pair => matches(pair) && pair.every(isOpen); // abräumen geht nur mit zwei umgedrehten Karten
+// Abräumen geht nur mit zwei umgedrehten Karten; mit der Hausregel (⚙️) reichen gemerkte
+const canClear = (pair, houseRule) => matches(pair) && (houseRule || pair.every(isOpen));
 const cardName = v => `${COLORS[v.c].name} ${ACTIONS[v.n] ? ACTIONS[v.n].name : v.n}`;
 
 // Wohin neue Spalten gelegt werden (⚙️ Einstellungen)
@@ -273,11 +274,11 @@ function CardModal({ title, value, onSave, onRemoveColumn, onClose }) {
 }
 
 // ── Tipps ─────────────────────────────────────────────────────────────────────
-function Tips({ grid, sum, unknown, highest }) {
+function Tips({ houseRule, grid, sum, unknown, highest }) {
   const lines = [];
   const known = grid.flat().filter(Boolean).length;
   grid.forEach(([a, b], i) => {
-    if (matches([a, b]) && !canClear([a, b])) lines.push(`Spalte ${i+1} passt! Sobald beide Karten umgedreht sind, kannst du sie abräumen.`);
+    if (matches([a, b]) && !canClear([a, b], houseRule)) lines.push(`Spalte ${i+1} passt! Sobald beide Karten umgedreht sind, kannst du sie abräumen.`);
     const one = a && !b ? a : b && !a ? b : null;
     if (one) lines.push(`Spalte ${i+1}: Gesucht ist ${COLORS[one.c].name} oder ${ACTIONS[one.n] ? `„${ACTIONS[one.n].name}“` : `eine ${one.n}`}`);
   });
@@ -380,7 +381,7 @@ function Guide({ onClose }) {
 }
 
 // ── Einstellungen ─────────────────────────────────────────────────────────────
-function SettingsPanel({ layout, onChange, onClose }) {
+function SettingsPanel({ layout, onChange, houseRule, onHouseRule, onClose }) {
   return (
     <>
       <Backdrop onClick={onClose} zIndex={100} />
@@ -398,6 +399,14 @@ function SettingsPanel({ layout, onChange, onClose }) {
             <span style={{ width:18, color:"var(--gold)", fontWeight:700 }}>{layout === key ? "✓" : ""}</span>
           </button>
         ))}
+        <div style={{ fontSize:14, color:"var(--t2)", margin:"14px 0 8px" }}>Hausregel</div>
+        <button role="switch" aria-checked={houseRule} onClick={() => onHouseRule(!houseRule)}
+          style={{ display:"flex", alignItems:"center", gap:14, width:"100%", textAlign:"left", padding:"12px 14px", borderRadius:12, cursor:"pointer", color:"var(--text)", background:"var(--btn)", border:`2px solid ${houseRule ? "#2ecc71" : "var(--border)"}` }}>
+          <span style={{ flex:1 }}><span style={{ display:"block", fontSize:16, fontWeight:600 }}>Verdeckte abräumen</span><span style={{ display:"block", fontSize:13, color:"var(--t2)", marginTop:2 }}>{houseRule ? "Passende Spalten gehen auch weg, wenn du die Karten nur gemerkt hast." : "Aus: Wie in der Anleitung müssen beide Karten umgedreht sein."}</span></span>
+          <span style={{ flexShrink:0, width:52, height:30, borderRadius:15, background:houseRule ? "#2ecc71" : "var(--t4)", position:"relative", transition:"background .2s" }}>
+            <span style={{ position:"absolute", top:3, left:houseRule ? 25 : 3, width:24, height:24, borderRadius:12, background:"#fff", transition:"left .2s" }} />
+          </span>
+        </button>
       </div>
     </>
   );
@@ -405,7 +414,7 @@ function SettingsPanel({ layout, onChange, onClose }) {
 
 // ── App ───────────────────────────────────────────────────────────────────────
 function App() {
-  const [data, setData]   = useState(STORED); // { grid, history, layout }
+  const [data, setData]   = useState(STORED); // { grid, history, layout, clearHidden }
   const [open, setOpen]   = useState(null);   // [Spalte, Reihe]
   const [toast, setToast] = useState(null);
   const [guide, setGuide] = useState(false);
@@ -413,6 +422,7 @@ function App() {
   const [settings, setSettings] = useState(false);
   const { grid, history } = data;
   const layout = LAYOUTS[data.layout] ? data.layout : "beide";
+  const houseRule = !!data.clearHidden;
   const wrap = layout === "reihen";
 
   useEffect(() => { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch {} }, [data]);
@@ -488,7 +498,7 @@ function App() {
           {/* Auslage: zwei Reihen (viele Spalten: kleinere Karten, dann wischen) oder „In Reihen“ mit Umbruch */}
           <div ref={rowRef} style={{ display:"flex", gap:small ? 6 : 12, width:"100%", maxWidth:wrap ? 420 : 560, padding:6, marginBottom:10, flexWrap:wrap ? "wrap" : "nowrap", justifyContent:wrap ? "center" : "flex-start", overflowX:wrap ? "visible" : "auto", WebkitOverflowScrolling:"touch" }}>
             {grid.map((pair, i) => {
-              const hit = canClear(pair);
+              const hit = canClear(pair, houseRule);
               return (
                 <div key={i} style={{ ...(wrap ? { width:grid.length > 3 ? "calc(25% - 9px)" : "calc(33.33% - 8px)", maxWidth:100 } : { flex:"1 0 60px", maxWidth:100, marginLeft:i === 0 ? "auto" : 0, marginRight:i === grid.length-1 ? "auto" : 0 }), display:"flex", flexDirection:"column", gap:10 }}>
                   {pair.map((v, r) => <Card key={r} value={v} label={`Spalte ${i+1} ${r ? "unten" : "oben"}`} glow={hit} highest={!!v && v === highest} onClick={() => { setToast(null); setOpen([i, r]); }} />)}
@@ -512,7 +522,7 @@ function App() {
             <div style={{ fontSize:36, fontWeight:700, color:sum ? "var(--tagline)" : "#2ecc71" }}>{sum}</div>
           </div>
 
-          <Tips grid={grid} sum={sum} unknown={unknown} highest={highest} />
+          <Tips houseRule={houseRule} grid={grid} sum={sum} unknown={unknown} highest={highest} />
 
           <button onClick={() => setDlg("round")} style={{ ...wideBtn, background:"var(--green-bg)", color:"var(--green-ink)", border:"2px solid #2ecc71" }}>💾 Runde speichern</button>
           <button onClick={() => setDlg("reset")} style={{ ...wideBtn, background:"transparent", color:"var(--t2)", border:"1px solid var(--border)", fontWeight:500 }}>↺ Runde neu starten</button>
@@ -522,7 +532,7 @@ function App() {
       <History history={history} onAskNew={() => setDlg("game")} />
       <div style={{ fontSize:12, color:"var(--t3)", textAlign:"center" }}>💾 wird automatisch auf diesem Gerät gespeichert</div>
 
-      {settings && <SettingsPanel layout={layout} onChange={l => setData({ ...data, layout:l })} onClose={() => setSettings(false)} />}
+      {settings && <SettingsPanel layout={layout} onChange={l => setData({ ...data, layout:l })} houseRule={houseRule} onHouseRule={v => setData({ ...data, clearHidden:v })} onClose={() => setSettings(false)} />}
       {guide && <Guide onClose={() => setGuide(false)} />}
       {open && <CardModal title={`Spalte ${open[0]+1}, ${open[1] ? "unten" : "oben"}`} value={grid[open[0]][open[1]]} onSave={saveCard} onRemoveColumn={() => removeColumn(open[0], "Spalte entfernt")} onClose={() => setOpen(null)} />}
       {toast && <Toast key={toast.id} message={toast.msg} type="ok" action={toast.action} onDone={() => setToast(null)} />}
