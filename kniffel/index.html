@@ -19,10 +19,10 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     :root { --bg: #14101f; --card: #221b33; --card2: #2e2545; --sheet: #1b1529; --line: #ffffff1a; --text: #fff; --dim: #b3a9cc;
       --gold: #ffcc4d; --good: #34d399; --bad: #f87171; --dis-bg: #3a3150; --dis-fg: #8a80a6; --toggle-off: #4a4163;
-      --faint: #ffffff30; --tint: #ffffff08; --row: #ffffff14; --err-text: #fecaca; }
+      --faint: #ffffff30; --tint: #ffffff08; --row: #ffffff14; --err-text: #fecaca; --cur: #3d1d33; --open: #f8717199; }
     :root[data-theme="light"] { --bg: #f8f4f2; --card: #ffffff; --card2: #f1eaea; --sheet: #fdfbfa; --line: #2a18301f; --text: #241a2e; --dim: #7a6c86;
       --gold: #b07800; --good: #059669; --bad: #dc2626; --dis-bg: #e6dfe0; --dis-fg: #a89aa8; --toggle-off: #d4cbd3;
-      --faint: #241a2e40; --tint: #241a2e08; --row: #241a2e14; --err-text: #b91c1c; }
+      --faint: #241a2e40; --tint: #241a2e08; --row: #241a2e14; --err-text: #b91c1c; --cur: #fdecec; --open: #dc262680; }
     html, body { background: var(--bg); }
     body { color: var(--text); font-family: 'Fredoka', 'Trebuchet MS', sans-serif; -webkit-tap-highlight-color: transparent; min-height: 100vh; }
     button, input, select { font-family: inherit; }
@@ -35,11 +35,28 @@
     .pop { animation: pop 0.2s ease; }
     @keyframes shake { 0% { transform: rotate(0); } 25% { transform: rotate(-14deg) scale(.92); } 50% { transform: rotate(10deg); } 75% { transform: rotate(-6deg) scale(1.04); } 100% { transform: rotate(0); } }
     .shake { animation: shake 0.45s ease; }
-    .sheet-table { border-collapse: separate; border-spacing: 0; font-size: 15px; width: 100%; }
-    .sheet-table th, .sheet-table td { padding: 0 6px; height: 42px; text-align: center; border-bottom: 1px solid var(--row); white-space: nowrap; }
-    .sheet-table th { position: sticky; top: 0; background: var(--card); font-weight: 600; z-index: 2; }
-    .sheet-table td:first-child, .sheet-table th:first-child { position: sticky; left: 0; background: var(--card); z-index: 1; text-align: left; }
+    /* Block: Kopfzeile (Name + Punkte) und Feldnamen bleiben beim Scrollen stehen */
+    .sheet-table { border-collapse: separate; border-spacing: 0; font-size: 16px; width: 100%; }
+    .sheet-table td, .sheet-table th { padding: 0 5px; text-align: center; white-space: nowrap; background: var(--card); }
+    .sheet-table td { height: 44px; border-bottom: 1px solid var(--row); }
+    .sheet-table tr:last-child td { border-bottom: none; }
+    .sheet-table th { position: sticky; top: 0; z-index: 2; height: 62px; padding: 6px 4px; font-weight: 500; border-bottom: 1px solid var(--line); }
+    .sheet-table td:first-child, .sheet-table th:first-child { position: sticky; left: 0; z-index: 1; text-align: left; padding-left: 12px; }
     .sheet-table th:first-child { z-index: 3; }
+    .sheet-table td.cur { background: var(--cur); }
+    .sheet-table .sum td { background: var(--card2); height: 38px; font-size: 15px; color: var(--dim); }
+    .sheet-table .total td { background: var(--card2); color: var(--gold); font-weight: 700; font-size: 18px; }
+    .head { border-radius: 12px; padding: 5px 6px; }
+    .head b { display: block; font-size: 20px; font-weight: 700; line-height: 1.15; }
+    .head span { display: block; font-size: 14px; max-width: 84px; margin: 0 auto; overflow: hidden; text-overflow: ellipsis; }
+    .head.cur { background: #dc2626; color: #fff; }
+    .slot { width: 100%; min-width: 44px; height: 36px; border: none; background: transparent; color: var(--text); font-size: 17px; font-weight: 600; border-radius: 10px; cursor: pointer; padding: 0; display: grid; place-items: center; }
+    .slot.open { border: 1.5px dashed var(--open); }
+    .slot.zero { color: var(--bad); }
+    .bar { height: 5px; border-radius: 3px; background: var(--faint); overflow: hidden; }
+    .bar i { display: block; height: 100%; border-radius: 3px; background: var(--gold); }
+    button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { .shake, .pop { animation: none; } }
   </style>
   <script src="../theme.js"></script>
 </head>
@@ -51,13 +68,13 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
 <script type="text/babel">
 
-const { useState, useEffect } = React;
+const { useState, useEffect, useRef } = React;
 
 const STORAGE_KEY = "kniffel-block-2-v1"; // eigener Speicher, getrennt vom ursprünglichen Kniffel Block
 
 const C = {
   card: "var(--card)", card2: "var(--card2)", line: "var(--line)", text: "var(--text)", dim: "var(--dim)",
-  accent: "#ef4444", gold: "var(--gold)", good: "var(--good)", bad: "var(--bad)",
+  accent: "#dc2626", gold: "var(--gold)", good: "var(--good)", bad: "var(--bad)",
 };
 
 // ── Kniffel-Regeln ────────────────────────────────────────────────────────────
@@ -154,9 +171,19 @@ function TopBar({ left, title, right }) {
   );
 }
 
+// Gezeichnete Symbole statt Emojis, gleiche Strichstärke wie im Startmenü
+const ICONS = {
+  home: <path d="M4 11l8-7 8 7M6 9.5V20h12V9.5" />,
+  gear: <><path d="M4 7h8M18 7h2M4 17h2M12 17h8" /><circle cx="15" cy="7" r="2.5" /><circle cx="9" cy="17" r="2.5" /></>,
+  plus: <path d="M12 5v14M5 12h14" />,
+  back: <path d="M15 5l-7 7 7 7" />,
+  close: <path d="M6 6l12 12M18 6L6 18" />,
+};
+const Icon = ({ name }) => <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[name]}</svg>;
+
 function IconBtn({ children, onClick, label }) {
   return (
-    <button aria-label={label} onClick={onClick} style={{ minWidth: 40, height: 40, padding: "0 12px", borderRadius: 20, border: `1px solid ${C.line}`, background: C.card, color: C.text, fontSize: 16, cursor: "pointer" }}>
+    <button aria-label={label} onClick={onClick} style={{ minWidth: 44, height: 44, padding: 0, borderRadius: 22, display: "grid", placeItems: "center", border: `1px solid ${C.line}`, background: C.card, color: C.text, fontSize: 16, cursor: "pointer" }}>
       {children}
     </button>
   );
@@ -165,7 +192,7 @@ function IconBtn({ children, onClick, label }) {
 function Section({ title, children, footer }) {
   return (
     <div style={{ marginBottom: 20 }}>
-      {title && <div style={{ color: C.dim, fontSize: 14, fontWeight: 500, textTransform: "uppercase", letterSpacing: 0.6, margin: "0 6px 6px" }}>{title}</div>}
+      {title && <div style={{ color: C.dim, fontSize: 16, fontWeight: 500, margin: "0 6px 6px" }}>{title}</div>}
       <div style={{ background: C.card, borderRadius: 16, border: `1px solid ${C.line}`, overflow: "hidden" }}>{children}</div>
       {footer && <div style={{ color: C.dim, fontSize: 13, margin: "8px 6px 0", lineHeight: 1.4 }}>{footer}</div>}
     </div>
@@ -183,7 +210,7 @@ function Row({ children, onClick, last }) {
 function BigButton({ children, onClick, disabled, color = C.accent, style }) {
   return (
     <button onClick={disabled ? undefined : onClick} disabled={disabled}
-      style={{ flex: 1, height: 50, borderRadius: 14, border: "none", background: disabled ? "var(--dis-bg)" : color, color: disabled ? "var(--dis-fg)" : "#fff", fontSize: 17, fontWeight: 600, cursor: disabled ? "default" : "pointer", ...style }}>
+      style={{ flex: 1, height: 50, borderRadius: 14, border: "none", background: disabled ? "var(--dis-bg)" : color, color: disabled ? "var(--dis-fg)" : color === C.card2 ? C.text : "#fff", fontSize: 17, fontWeight: 600, cursor: disabled ? "default" : "pointer", ...style }}>
       {children}
     </button>
   );
@@ -205,7 +232,7 @@ function Segmented({ options, value, onChange }) {
     <div style={{ display: "flex", gap: 4, background: C.card, border: `1px solid ${C.line}`, borderRadius: 12, padding: 4 }}>
       {options.map((o) => (
         <button key={o.id} onClick={() => onChange(o.id)}
-          style={{ flex: 1, minWidth: 0, height: 36, borderRadius: 9, border: "none", fontSize: 14, fontWeight: 500, cursor: "pointer", padding: "0 4px",
+          style={{ flex: 1, minWidth: 0, height: 40, borderRadius: 9, border: "none", fontSize: 14, fontWeight: 500, cursor: "pointer", padding: "0 4px",
             background: value === o.id ? C.accent : "transparent", color: value === o.id ? "#fff" : C.dim }}>
           {o.name}
         </button>
@@ -217,8 +244,11 @@ function Segmented({ options, value, onChange }) {
 function Sheet({ title, onClose, children }) {
   return (
     <div onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 20, background: "#0008", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
-      <div className="pop" onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 560, background: "var(--sheet)", borderRadius: "20px 20px 0 0", border: `1px solid ${C.line}`, padding: "18px 16px calc(env(safe-area-inset-bottom) + 18px)", maxHeight: "88vh", overflowY: "auto" }}>
-        <div style={{ fontSize: 18, fontWeight: 600, textAlign: "center", marginBottom: 14 }}>{title}</div>
+      <div className="pop" onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 560, background: "var(--sheet)", borderRadius: "20px 20px 0 0", border: `1px solid ${C.line}`, padding: "14px 16px calc(env(safe-area-inset-bottom) + 18px)", maxHeight: "88vh", overflowY: "auto" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "44px 1fr 44px", alignItems: "center", marginBottom: 10 }}>
+          <div style={{ gridColumn: 2, fontSize: 19, fontWeight: 600, textAlign: "center" }}>{title}</div>
+          <button aria-label="Schließen" onClick={onClose} style={{ width: 44, height: 44, borderRadius: 22, border: "none", background: C.card2, color: C.text, display: "grid", placeItems: "center", cursor: "pointer" }}><Icon name="close" /></button>
+        </div>
         {children}
       </div>
     </div>
@@ -249,12 +279,53 @@ function Die({ value, held, size = 54, onClick, rolling }) {
   );
 }
 
+// Laufende Spiele zeigen den Fortschritt, beendete den Endstand
+function GameGroup({ title, games, onOpen }) {
+  if (!games.length) return null;
+  return (
+    <div style={{ marginBottom: 22 }}>
+      <div style={{ fontSize: 16, fontWeight: 500, color: C.dim, margin: "0 6px 8px" }}>{title}</div>
+      <div style={{ display: "grid", gap: 10 }}>
+        {games.map((g) => {
+          const fin = isFinished(g);
+          const rank = ranking(g);
+          const cut = { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };
+          return (
+            <button key={g.id} onClick={() => onOpen(g.id)}
+              style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 18, padding: "13px 16px", color: C.text, cursor: "pointer", textAlign: "left", width: "100%", minWidth: 0 }}>
+              <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
+                <span style={{ flex: 1, minWidth: 0, fontSize: 18, fontWeight: 600, ...cut }}>{g.name}</span>
+                <span style={{ fontSize: 14, color: C.dim }}>{fin ? formatDate(g.created) : `Runde ${roundNo(g)} von 13`}</span>
+              </div>
+              {fin ? (
+                <div style={{ marginTop: 6, display: "grid", gap: 2 }}>
+                  {rank.slice(0, 3).map((r) => (
+                    <div key={r.p} style={{ display: "flex", gap: 8, fontSize: 15, color: r.place === 1 ? C.text : C.dim, fontWeight: r.place === 1 ? 600 : 400 }}>
+                      <span style={{ width: 22 }}>{medal(r.place)}</span><span style={{ flex: 1, minWidth: 0, ...cut }}>{r.name}</span><span>{r.score}</span>
+                    </div>
+                  ))}
+                  {rank.length > 3 && <div style={{ fontSize: 14, color: C.dim, paddingLeft: 30 }}>und {rank.length - 3} weitere</div>}
+                </div>
+              ) : (
+                <>
+                  <div style={{ fontSize: 15, color: C.dim, margin: "3px 0 9px", ...cut }}><span style={{ color: C.text }}>{g.players[currentPlayer(g)]}</span> ist dran · {g.players.length} Spieler</div>
+                  <div className="bar"><i style={{ width: `${(turnsDone(g) / totalTurns(g)) * 100}%`, background: C.accent }} /></div>
+                </>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 // ── Spieleliste ───────────────────────────────────────────────────────────────
 function GameList({ games, onOpen, onNew, onSettings }) {
   const sorted = [...games].sort((a, b) => b.created - a.created);
   return (
     <div style={page}>
-      <TopBar left={<div style={{ display: "flex", gap: 8 }}><IconBtn label="Startmenü" onClick={() => { location.href = "../"; }}>🏠</IconBtn><IconBtn label="Einstellungen" onClick={onSettings}>⚙️</IconBtn></div>} title="🎲 Kniffel Block" right={<IconBtn label="Neues Spiel" onClick={onNew}>＋</IconBtn>} />
+      <TopBar left={<div style={{ display: "flex", gap: 8 }}><IconBtn label="Startmenü" onClick={() => { location.href = "../"; }}><Icon name="home" /></IconBtn><IconBtn label="Einstellungen" onClick={onSettings}><Icon name="gear" /></IconBtn></div>} title="🎲 Kniffel Block" right={<IconBtn label="Neues Spiel" onClick={onNew}><Icon name="plus" /></IconBtn>} />
       {sorted.length === 0 && (
         <div style={{ textAlign: "center", padding: "60px 20px", color: C.dim }}>
           <div style={{ display: "flex", justifyContent: "center", gap: 8, marginBottom: 18 }}>
@@ -265,22 +336,9 @@ function GameList({ games, onOpen, onNew, onSettings }) {
           <BigButton onClick={onNew} style={{ width: "100%", maxWidth: 260 }}>Neues Spiel</BigButton>
         </div>
       )}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 12 }}>
-        {sorted.map((g) => {
-          const fin = isFinished(g);
-          const winners = fin ? ranking(g).filter((r) => r.place === 1).map((r) => r.name) : [];
-          return (
-            <button key={g.id} onClick={() => onOpen(g.id)}
-              style={{ background: C.card, border: `1px solid ${fin ? "#ffcc4d44" : C.line}`, borderRadius: 18, padding: "14px 12px", color: C.text, cursor: "pointer", textAlign: "center", minHeight: 140, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-              <div style={{ fontSize: 15, color: C.dim, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{g.name}</div>
-              <div style={{ fontSize: fin ? 19 : 22, fontWeight: 600, margin: "10px 0", lineHeight: 1.2 }}>
-                {fin ? `🥇 ${winners.join(", ")}` : `Runde ${roundNo(g)} / 13`}
-              </div>
-              <div style={{ fontSize: 13, color: C.dim }}>{g.players.length} Spieler · {formatDate(g.created)}</div>
-            </button>
-          );
-        })}
-      </div>
+      <GameGroup title="Läuft gerade" games={sorted.filter((g) => !isFinished(g))} onOpen={onOpen} />
+      <GameGroup title="Beendet" games={sorted.filter(isFinished)} onOpen={onOpen} />
+      {sorted.length > 0 && <BottomBar><BigButton onClick={onNew}>Neues Spiel</BigButton></BottomBar>}
     </div>
   );
 }
@@ -347,14 +405,14 @@ function NewGame({ defaults, onCancel, onCreate }) {
 
   return (
     <div style={page} className="pop">
-      <TopBar left={<IconBtn label="Spiele" onClick={onCancel}>‹ Spiele</IconBtn>} title="Neues Spiel" />
+      <TopBar left={<IconBtn label="Spiele" onClick={onCancel}><Icon name="back" /></IconBtn>} title="Neues Spiel" />
       <GameOptions opts={opts} setOpts={setOpts}>
         <Row><span style={{ color: C.dim, width: 64 }}>Name</span><input style={textInput} autoComplete="off" placeholder="z. B. Spieleabend" value={name} onChange={(e) => { setName(e.target.value); setError(""); }} /></Row>
       </GameOptions>
 
       {favorites.length > 0 && (
         <div style={{ marginBottom: 20 }}>
-          <div style={{ color: C.dim, fontSize: 14, fontWeight: 500, textTransform: "uppercase", letterSpacing: 0.6, margin: "0 6px 8px" }}>Standardspieler – antippen zum Auswählen</div>
+          <div style={{ color: C.dim, fontSize: 16, fontWeight: 500, margin: "0 6px 8px" }}>Standardspieler – antippen zum Auswählen</div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             {favorites.map((f) => {
               const on = picked(f);
@@ -391,7 +449,7 @@ function Settings({ defaults, setDefaults, onBack }) {
 
   return (
     <div style={page} className="pop">
-      <TopBar left={<IconBtn label="Spiele" onClick={() => (dirty ? setConfirmLeave(true) : onBack())}>‹ Spiele</IconBtn>} title="Einstellungen" />
+      <TopBar left={<IconBtn label="Spiele" onClick={() => (dirty ? setConfirmLeave(true) : onBack())}><Icon name="back" /></IconBtn>} title="Einstellungen" />
       <div style={{ color: C.dim, fontSize: 14, margin: "0 6px 14px", lineHeight: 1.4 }}>Diese Werte sind bei jedem neuen Spiel schon vorausgewählt. Sie bleiben auf diesem Gerät gespeichert, auch in der App auf dem Home-Bildschirm.</div>
       <GameOptions opts={draft} setOpts={edit} />
       <Section title="Standardspieler" footer="Standardspieler erscheinen beim neuen Spiel als Liste zum Antippen.">
@@ -449,19 +507,19 @@ function DiceSheet({ game, p, onClose, onPick }) {
         </BigButton>
       </div>
       {bonusKniffel && <div style={{ background: "#ffcc4d1a", border: "1px solid #ffcc4d55", borderRadius: 14, padding: "10px 14px", marginBottom: 12, fontSize: 14, textAlign: "center" }}>🎉 Zusatz-Kniffel! +50 Bonuspunkte werden gutgeschrieben.</div>}
-      {rolled && (
-        <div style={{ background: C.card, borderRadius: 14, border: `1px solid ${C.line}` }}>
-          {open.map((f, i) => {
+      {rolled && [["Punkte eintragen", open.filter((f) => f.score(dice) > 0)], ["Feld streichen", open.filter((f) => f.score(dice) === 0)]].map(([title, fields]) => fields.length > 0 && (
+        <Section key={title} title={title}>
+          {fields.map((f, i) => {
             const pts = f.score(dice);
             return (
-              <Row key={f.id} onClick={() => onPick(f.id, pts, bonusKniffel)} last={i === open.length - 1}>
-                <span style={{ flex: 1 }}>{f.name}</span>
-                <span style={{ fontWeight: 600, fontSize: 17, color: pts > 0 ? C.good : C.dim }}>{pts > 0 ? `+${pts}` : "streichen"}</span>
+              <Row key={f.id} onClick={() => onPick(f.id, pts, bonusKniffel)} last={i === fields.length - 1}>
+                <span style={{ flex: 1, color: pts > 0 ? C.text : C.dim }}>{f.name}</span>
+                <span style={{ fontWeight: 600, fontSize: pts > 0 ? 20 : 17, color: pts > 0 ? C.good : C.bad }}>{pts > 0 ? `+${pts}` : "✗"}</span>
               </Row>
             );
           })}
-        </div>
-      )}
+        </Section>
+      ))}
     </Sheet>
   );
 }
@@ -501,45 +559,70 @@ function EntrySheet({ game, p, fieldId, onClose, onSet }) {
 function ScoreSheet({ game, onCell }) {
   const cur = isFinished(game) ? -1 : currentPlayer(game);
   const scores = game.sheets.map((s) => playerScore(s, game.extraKniffel));
-  const cell = (p, f) => {
-    const v = game.sheets[p][f.id];
-    return (
-      <td key={p} onClick={() => onCell(p, f.id)} style={{ cursor: "pointer", background: p === cur ? "#ef444414" : "transparent" }}>
-        {v == null ? <span style={{ color: "var(--faint)" }}>·</span> : v === 0 ? <span style={{ color: C.bad }}>✗</span> : <b style={{ fontWeight: 600 }}>{v}</b>}
-      </td>
-    );
-  };
-  const sumRow = (label, get, strong) => (
-    <tr style={{ background: "var(--tint)" }}>
-      <td style={{ color: strong ? C.gold : C.dim, fontWeight: strong ? 600 : 400 }}>{label}</td>
-      {scores.map((s, p) => <td key={p} style={{ color: strong ? C.gold : C.dim, fontWeight: strong ? 700 : 500, background: p === cur ? "#ef444414" : "transparent" }}>{get(s, p)}</td>)}
-    </tr>
+  // Bei vielen Spielern die Spalte zeigen, die gerade dran ist
+  const box = useRef(null);
+  useEffect(() => {
+    const th = cur >= 0 && box.current.querySelectorAll("th")[cur + 1];
+    if (!th) return;
+    const names = box.current.querySelector("th").offsetWidth, view = box.current.clientWidth, x = th.offsetLeft;
+    if (x + th.offsetWidth > box.current.scrollLeft + view || x < box.current.scrollLeft + names) box.current.scrollLeft = x + th.offsetWidth - view;
+  }, [cur]);
+  const cls = (p) => (p === cur ? "cur" : undefined);
+  const slot = (p, id, label, v, text) => (
+    <td key={p} className={cls(p)}>
+      <button className={`slot${v == null && p === cur ? " open" : ""}${v === 0 ? " zero" : ""}`} onClick={() => onCell(p, id)}
+        aria-label={`${label}, ${game.players[p]}: ${v == null ? "offen" : v === 0 ? "gestrichen" : v}`}>{v == null ? "" : v === 0 ? "✗" : text || v}</button>
+    </td>
+  );
+  const row = (f) => <tr key={f.id}><td>{f.name}</td>{game.players.map((_, p) => slot(p, f.id, f.name, game.sheets[p][f.id]))}</tr>;
+  const sumRow = (label, get, name = "sum") => (
+    <tr className={name}><td>{label}</td>{scores.map((s, p) => <td key={p}>{get(s)}</td>)}</tr>
   );
   return (
-    <div style={{ background: C.card, borderRadius: 16, border: `1px solid ${C.line}`, overflow: "auto", marginBottom: 20 }}>
+    <div ref={box} style={{ background: C.card, borderRadius: 18, border: `1px solid ${C.line}`, overflow: "auto", flex: 1, position: "relative", minHeight: 0, overscrollBehavior: "contain" }}>
       <table className="sheet-table">
         <thead>
           <tr>
-            <th style={{ minWidth: 104 }}></th>
-            {game.players.map((n, p) => <th key={p} style={{ color: p === cur ? C.accent : C.text, minWidth: 58, maxWidth: 90, overflow: "hidden", textOverflow: "ellipsis" }}>{p === cur ? "🎲 " : ""}{n}</th>)}
+            <th style={{ minWidth: 112, fontSize: 14, color: C.dim }}>{cur < 0 ? "Endstand" : <>Runde<b style={{ display: "block", fontSize: 18, fontWeight: 600, color: C.text }}>{roundNo(game)} von 13</b></>}</th>
+            {game.players.map((n, p) => <th key={p} style={{ minWidth: 66 }}><div className={`head${p === cur ? " cur" : ""}`}><span>{n}</span><b>{scores[p].total}</b></div></th>)}
           </tr>
         </thead>
         <tbody>
-          {UPPER.map((f) => <tr key={f.id}><td>{f.name}</td>{game.players.map((_, p) => cell(p, f))}</tr>)}
+          {UPPER.map(row)}
           {sumRow("Summe oben", (s) => s.upper)}
-          {sumRow(`Bonus (ab ${BONUS_LIMIT})`, (s) => (s.bonus ? `+${s.bonus}` : s.upper >= BONUS_LIMIT ? "" : <span style={{ fontSize: 12 }}>noch {BONUS_LIMIT - s.upper}</span>))}
-          {LOWER.map((f) => <tr key={f.id}><td>{f.name}</td>{game.players.map((_, p) => cell(p, f))}</tr>)}
-          {game.extraKniffel && (
-            <tr><td>Zusatz-Kniffel</td>{game.players.map((_, p) => (
-              <td key={p} onClick={() => onCell(p, "extra")} style={{ cursor: "pointer", background: p === cur ? "#ef444414" : "transparent" }}>
-                {game.sheets[p].extra ? <b>+{game.sheets[p].extra * 50}</b> : <span style={{ color: "var(--faint)" }}>·</span>}
-              </td>))}
-            </tr>
-          )}
+          {sumRow(`Bonus ab ${BONUS_LIMIT}`, (s) => (s.bonus ? <b style={{ color: C.good }}>+{s.bonus}</b> : (
+            <div style={{ width: 52, margin: "0 auto" }}>
+              <div style={{ fontSize: 13, lineHeight: 1.2, marginBottom: 3 }}>noch {BONUS_LIMIT - s.upper}</div>
+              <div className="bar"><i style={{ width: `${(s.upper / BONUS_LIMIT) * 100}%` }} /></div>
+            </div>)))}
+          {LOWER.map(row)}
+          {game.extraKniffel && <tr><td>Zusatz-Kniffel</td>{game.players.map((_, p) => {
+            const x = game.sheets[p].extra;
+            return <td key={p} className={cls(p)}><button className="slot" aria-label={`Zusatz-Kniffel, ${game.players[p]}: ${x ? x * 50 : "keiner"}`} onClick={() => onCell(p, "extra")}>{x ? `+${x * 50}` : <span style={{ color: C.dim, fontWeight: 400 }}>–</span>}</button></td>;
+          })}</tr>}
           {sumRow("Summe unten", (s) => s.lower)}
-          {sumRow("Gesamt", (s) => s.total, true)}
+          {sumRow("Gesamt", (s) => s.total, "total")}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+// Die ersten drei auf dem Treppchen
+function Podium({ rank }) {
+  const heights = [84, 62, 46];
+  return (
+    <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "center", gap: 8, margin: "4px 0 18px" }}>
+      {[1, 0, 2].map((i) => {
+        const r = rank[i];
+        return (
+          <div key={r.p} style={{ flex: 1, maxWidth: 120, minWidth: 0, textAlign: "center" }}>
+            <div style={{ fontSize: i === 0 ? 34 : 26, lineHeight: 1.2 }}>{medal(r.place)}</div>
+            <div style={{ fontSize: 16, fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", margin: "2px 0 6px" }}>{r.name}</div>
+            <div style={{ height: heights[r.place - 1], borderRadius: "14px 14px 0 0", background: r.place === 1 ? C.accent : C.card2, color: r.place === 1 ? "#fff" : C.text, fontSize: r.place === 1 ? 28 : 22, fontWeight: 700, paddingTop: 7 }}>{r.score}</div>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -568,21 +651,17 @@ function GameView({ game, onBack, onUpdate, onDelete, justFinished, onEndSeen, o
   };
 
   return (
-    <div style={page} className="pop">
-      <TopBar left={<IconBtn label="Spiele" onClick={onBack}>‹ Spiele</IconBtn>} title={game.name} />
-      <div style={{ marginBottom: 16 }}>
+    <div style={tab === "block" ? { ...page, height: "100dvh", display: "flex", flexDirection: "column", paddingBottom: `calc(env(safe-area-inset-bottom) + ${!fin && game.dice ? 78 : 14}px)` } : page} className="pop">
+      <TopBar left={<IconBtn label="Spiele" onClick={onBack}><Icon name="back" /></IconBtn>} title={game.name} />
+      <div style={{ marginBottom: 12 }}>
         <Segmented value={tab} onChange={setTab} options={[{ id: "block", name: "Block" }, { id: "stand", name: "Stand" }, { id: "info", name: "Info" }]} />
       </div>
 
       {tab === "block" && (
-        <>
-          {!fin && <div style={{ textAlign: "center", color: C.dim, marginBottom: 10 }}>
-            Runde {roundNo(game)} von 13 · <span style={{ color: C.text }}>{game.players[cur]}</span> ist dran
-          </div>}
-          <ScoreSheet game={game} onCell={(p, id) => (id === "extra" ? setExtraFor(p) : setEntry({ p, id }))} />
-          <div style={{ color: C.dim, fontSize: 13, margin: "-8px 6px 0", lineHeight: 1.4 }}>Feld antippen, um einen Wert von Hand einzutragen, zu streichen oder zu korrigieren.</div>
-        </>
+        <ScoreSheet game={game} onCell={(p, id) => (id === "extra" ? setExtraFor(p) : setEntry({ p, id }))} />
       )}
+
+      {tab === "stand" && rank.length >= 3 && rank[0].score > 0 && <Podium rank={rank} />}
 
       {tab === "stand" && (
         <Section title={fin ? "Endstand" : "Zwischenstand"}>
@@ -593,7 +672,7 @@ function GameView({ game, onBack, onUpdate, onDelete, justFinished, onEndSeen, o
                 <span style={{ width: 34, fontSize: r.place <= 3 ? 22 : 16, textAlign: "center", color: C.dim }}>{medal(r.place)}</span>
                 <span style={{ flex: 1 }}>
                   <div style={{ fontSize: 17 }}>{r.name}</div>
-                  <div style={{ fontSize: 12, color: C.dim }}>oben {s.upperTotal} · unten {s.lower} · {filledCount(game.sheets[r.p])}/13 Felder</div>
+                  <div style={{ fontSize: 14, color: C.dim }}>oben {s.upperTotal} · unten {s.lower} · {filledCount(game.sheets[r.p])}/13 Felder</div>
                 </span>
                 <span style={{ fontSize: 19, fontWeight: 600 }}>{r.score}</span>
               </Row>
@@ -610,7 +689,7 @@ function GameView({ game, onBack, onUpdate, onDelete, justFinished, onEndSeen, o
             <Row><span style={{ flex: 1 }}>Würfel in der App</span><Toggle on={game.dice} onChange={(v) => onUpdate({ ...game, dice: v })} /></Row>
             <Row last><span style={{ flex: 1 }}>Erstellt</span><span style={{ color: C.dim }}>{formatDate(game.created)}</span></Row>
           </Section>
-          <Section title="Punkte" footer={`Oben zählen nur die Augen der jeweiligen Zahl. Ab ${BONUS_LIMIT} Punkten oben gibt es ${BONUS} Bonuspunkte. Pasche und Chance zählen alle Augen. Full House 25, kleine Straße (4 in Folge) 30, große Straße (5 in Folge) 40, Kniffel (5 gleiche) 50.`}>
+          <Section title="Punkte" footer={`Tippe im Block auf ein Feld, um einen Wert von Hand einzutragen, zu streichen oder zu korrigieren. Oben zählen nur die Augen der jeweiligen Zahl. Ab ${BONUS_LIMIT} Punkten oben gibt es ${BONUS} Bonuspunkte. Pasche und Chance zählen alle Augen. Full House 25, kleine Straße (4 in Folge) 30, große Straße (5 in Folge) 40, Kniffel (5 gleiche) 50.`}>
             <Row last><span style={{ flex: 1 }}>Felder pro Spieler</span><span style={{ color: C.dim }}>13</span></Row>
           </Section>
           <BigButton color="#7f1d1d" onClick={() => setConfirmDelete(true)} style={{ width: "100%" }}>Spiel löschen</BigButton>
@@ -682,7 +761,13 @@ function GameView({ game, onBack, onUpdate, onDelete, justFinished, onEndSeen, o
 // ── App ───────────────────────────────────────────────────────────────────────
 function App() {
   const [state, setState] = useState(loadState);
-  const [view, setView] = useState(() => state.view || { name: "list" });
+  const [view, setView] = useState(() => {
+    // Startmenü → „Weiter“ öffnet genau dieses Spiel (#spiel=…)
+    const id = decodeURIComponent((location.hash.match(/^#spiel=(.+)$/) || [])[1] || "");
+    if (location.hash) history.replaceState(null, "", location.pathname);
+    if (id && state.games.some((g) => g.id === id)) return { name: "game", gameId: id };
+    return state.view || { name: "list" };
+  });
 
   useEffect(() => { saveState({ ...state, view }); }, [state, view]);
 
