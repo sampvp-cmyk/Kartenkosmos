@@ -307,17 +307,12 @@ const BloopsCard = () => (
 const cardBtn = { position:"relative", display:"block", width:"100%", aspectRatio:"2/3", borderRadius:"8% / 5.5%", border:"none", padding:0, background:"transparent", cursor:"pointer", overflow:"hidden", userSelect:"none" };
 const strip = (bg, color) => ({ position:"absolute", left:0, right:0, bottom:0, background:bg, color, fontSize:11, fontWeight:700, lineHeight:"17px" });
 
-function Card({ value, label, onClick, highest, glow, open, aside, moving }) {
+function Card({ value, label, onClick, highest, glow, aside, moving }) {
   if (value === false) return <button aria-label={`${label}: leerer Platz`} onClick={onClick} style={{ ...cardBtn, border:`2px dashed ${moving ? "#2ecc71" : "var(--border)"}`, color:"var(--t3)", fontSize:22 }}>{moving ? "↓" : "+"}</button>;
   return (
-    <button aria-label={`${label}: ${value ? `${value.n}, ${open ? "aufgedeckt" : "verdeckt gemerkt"}` : "unbekannt"}`} onClick={onClick}
+    <button aria-label={`${label}: ${value ? value.n : "unbekannt"}`} onClick={onClick}
       style={{ ...cardBtn, outline:glow ? "3px solid #2ecc71" : highest ? "3px solid #f1c40f" : "none", outlineOffset:2, boxShadow:"0 4px 10px rgba(0,0,0,0.35)" }}>
       {value ? <CardFace n={value.n} /> : <CardBack />}
-      {value && !open && <>
-        {/* nur gemerkt: abgedunkelt, die Karte liegt auf dem Tisch verdeckt */}
-        <span style={{ position:"absolute", inset:0, borderRadius:"8% / 5.5%", background:"rgba(6,14,22,0.42)", border:"4px solid #e2492b" }} />
-        <span style={strip("#e2492b", "#fff")}>verdeckt</span>
-      </>}
       {aside && <span style={strip("#f1c40f", "#1a1000")}>zählt nicht</span>}
     </button>
   );
@@ -341,7 +336,7 @@ function CardModal({ title, value, others, ended, onSave, onDiscard, onMove, onC
       <Backdrop onClick={onClose} zIndex={100} />
       <div role="dialog" aria-label={title} style={sheetBox}>
         <SheetHead title={title} onClose={onClose} />
-        <div style={{ fontSize:14, color:"var(--t2)", marginBottom:10 }}>{ended ? "Welche Karte liegt hier?" : value ? `Du merkst dir hier die ${value.n}. Liegt jetzt eine andere Karte da? Wähle sie aus.` : "Welche Karte ist es? Sie bleibt auf dem Tisch verdeckt, du merkst sie dir nur."}</div>
+        <div style={{ fontSize:14, color:"var(--t2)", marginBottom:10 }}>{ended ? "Welche Karte liegt hier?" : value ? `Du merkst dir hier die ${value.n}. Liegt jetzt eine andere Karte da? Wähle sie aus.` : "Welche Karte ist es?"}</div>
         <div style={{ display:"grid", gridTemplateColumns:"repeat(5,1fr)", gap:8, marginBottom:14 }}>
           {VALUES.map(n => {
             const sel = value && value.n === n, none = !sel && others.filter(x => x === n).length >= COUNT[n];
@@ -601,7 +596,7 @@ function App() {
       <div ref={rowRef} style={{ display:"flex", gap:small ? 6 : 12, width:"100%", maxWidth:wrap ? 420 : 560, padding:6, marginBottom:10, flexWrap:wrap ? "wrap" : "nowrap", justifyContent:wrap ? "center" : "flex-start", overflowX:wrap ? "visible" : "auto", WebkitOverflowScrolling:"touch" }}>
         {grid.map((col, i) => (
           <div key={i} style={{ ...(wrap ? { width:grid.length > 3 ? "calc(25% - 9px)" : "calc(33.33% - 8px)", maxWidth:100 } : { flex:"1 0 60px", maxWidth:100, marginLeft:i === 0 ? "auto" : 0, marginRight:i === grid.length-1 ? "auto" : 0 }), display:"flex", flexDirection:"column", gap:10 }}>
-            {col.map((v, r) => <Card key={r} value={v} label={`Spalte ${i+1} ${r ? "unten" : "oben"}`} open={ended} moving={!!moving} aside={ended && !!v && off && isStar(v.n)}
+            {col.map((v, r) => <Card key={r} value={v} label={`Spalte ${i+1} ${r ? "unten" : "oben"}`} moving={!!moving} aside={ended && !!v && off && isStar(v.n)}
               glow={(moving && moving[0] === i && moving[1] === r) || (!ended && !!v && pairs.some(p => p[0] === v.n))} highest={!ended && !!v && v === highest} onClick={() => tapCard([i, r])} />)}
           </div>
         ))}
