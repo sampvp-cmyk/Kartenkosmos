@@ -343,10 +343,10 @@ try { navigator.storage && navigator.storage.persist && navigator.storage.persis
 
 // ── Einstellungen ─────────────────────────────────────────────────────────────
 // Eigener Speicher, damit der Spielstand unverändert bleibt.
-// players: Standardspieler, kids: Kinder-Modus, last: letzte Runde mit Leser
+// players: Standardspieler, kids: Kinder-Modus, timer: Diskussionszeit in Minuten (0 = aus), last: letzte Runde mit Leser
 const PREFS_KEY = "werwolf-einstellungen";
 function loadPrefs(names) {
-  const base = { players: names, kids: false, last: null };
+  const base = { players: names, kids: false, timer: 0, last: null };
   try { return { ...base, ...JSON.parse(localStorage.getItem(PREFS_KEY)) }; } catch (e) { return base; }
 }
 function savePrefs(p) {
@@ -688,6 +688,65 @@ const KidsRow = ({ prefs, setPrefs, last }) => (
   </Row>
 );
 
+const TimerSection = ({ prefs, setPrefs }) => (
+  <Section title="Zeit zum Diskutieren" footer="Startet jeden Tag vor der Abstimmung mit einem Tipp. Am Ende kommt ein Ton.">
+    <div style={{ display: "flex", gap: 6, padding: 8 }}>
+      {[0, 2, 3, 5].map((m) => {
+        const on = prefs.timer === m;
+        return <button key={m} aria-pressed={on} onClick={() => setPrefs({ ...prefs, timer: m })} style={{ flex: 1, minWidth: 0, height: 46, borderRadius: 11, border: "none", background: on ? C.accent : "transparent", color: on ? "#fff" : C.text, fontSize: 16, fontWeight: on ? 600 : 500, cursor: "pointer", padding: 0 }}>{m ? `${m} Min` : "Aus"}</button>;
+      })}
+    </div>
+  </Section>
+);
+
+// Dreimal kurz läuten. Der Ton muss beim Antippen vorbereitet werden, sonst bleibt das iPhone stumm.
+function ring(ctx) {
+  if (!ctx) return;
+  [0, 0.45, 0.9].forEach((t) => {
+    const o = ctx.createOscillator(), v = ctx.createGain(), at = ctx.currentTime + t;
+    o.frequency.value = 880;
+    v.gain.setValueAtTime(0.0001, at); v.gain.exponentialRampToValueAtTime(0.5, at + 0.02); v.gain.exponentialRampToValueAtTime(0.0001, at + 0.4);
+    o.connect(v); v.connect(ctx.destination); o.start(at); o.stop(at + 0.42);
+  });
+}
+
+function TalkTimer({ minutes }) {
+  const kids = useContext(Kids);
+  const [left, setLeft] = useState(minutes * 60); // Sekunden
+  const [end, setEnd] = useState(null); // Uhrzeit des Endes, null = angehalten
+  const audio = useRef(null);
+  useEffect(() => {
+    if (end == null) return;
+    let lock = null, over = false;
+    if (navigator.wakeLock) navigator.wakeLock.request("screen").then((l) => { if (over) l.release(); else lock = l; }).catch(() => {});
+    const tick = () => {
+      const s = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      setLeft(s);
+      if (s === 0) { setEnd(null); ring(audio.current); if (kids && canSpeak) setTimeout(() => speak("Die Zeit ist um. Jetzt wird abgestimmt."), 1500); }
+    };
+    const t = setInterval(tick, 250);
+    return () => { over = true; clearInterval(t); if (lock) lock.release().catch(() => {}); };
+  }, [end]);
+  useEffect(() => () => { if (audio.current) audio.current.close().catch(() => {}); }, []);
+  const toggle = () => {
+    if (end != null) return setEnd(null);
+    const A = window.AudioContext || window.webkitAudioContext;
+    if (A) { if (!audio.current) audio.current = new A(); audio.current.resume().catch(() => {}); }
+    const s = left || minutes * 60;
+    setLeft(s);
+    setEnd(Date.now() + s * 1000);
+  };
+  const more = () => { setLeft(left + 60); if (end != null) setEnd(end + 60000); };
+  const done = left === 0, btn = { height: 46, padding: "0 14px", borderRadius: 23, border: "none", fontSize: 16, fontWeight: 600, cursor: "pointer", flexShrink: 0 };
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 8px 8px 14px", margin: "-6px 0 16px", borderRadius: 16, border: `2px solid ${done ? C.gold : C.line}`, background: done ? "var(--pick)" : C.card }}>
+      <div role="timer" style={{ flex: 1, minWidth: 0, fontSize: done ? 18 : 26, fontWeight: 700, lineHeight: 1.15, fontVariantNumeric: "tabular-nums" }}>{done ? "Zeit ist um!" : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`}</div>
+      <button onClick={more} aria-label="Eine Minute länger" style={{ ...btn, background: C.card2, color: C.text }}>+1 Min</button>
+      {!done && <button onClick={toggle} style={{ ...btn, background: end != null ? C.card2 : C.accent, color: end != null ? C.text : "#fff" }}>{end != null ? "Pause" : left < minutes * 60 ? "Weiter" : "Start"}</button>}
+    </div>
+  );
+}
+
 // ── Einstellungen (Ansicht) ───────────────────────────────────────────────────
 function Settings({ prefs, setPrefs, onBack }) {
   const [rows, setRows] = useState(() => prefs.players.map(toRow));
@@ -699,6 +758,7 @@ function Settings({ prefs, setPrefs, onBack }) {
         <PlayerRows rows={rows} setRows={change} />
       </Section>
       <Section title="Vorlesen"><KidsRow prefs={prefs} setPrefs={setPrefs} last /></Section>
+      <TimerSection prefs={prefs} setPrefs={setPrefs} />
     </div>
   );
 }
@@ -711,6 +771,8 @@ function Setup({ state, prefs, setPrefs, onCancel, onStart }) {
     return (list.length || prefs.players.length ? list : ["", "", "", ""]).map(toRow);
   });
   const [reader, setReader] = useState(() => { const l = prefs.last, r = l && l.reader && rows.find((x) => x.name === l.reader); return r ? r.id : null; });
+  const [ask, setAsk] = useState(false);
+  const running = state.game && !state.game.winner;
   const everyone = cleanNames(rows);
   const readerName = (rows.find((x) => x.id === reader) || { name: "" }).name.trim() || null;
   // der Leser wird übersprungen: er bekommt keine Karte
@@ -741,6 +803,8 @@ function Setup({ state, prefs, setPrefs, onCancel, onStart }) {
   else if (wolves < 1) problem = "Mindestens ein Werwolf";
   else if (wolves >= n - wolves) problem = "Zu viele Werwölfe";
 
+  const start = () => onStart(players, r, { showRoles, captain, auto }, { list: everyone, reader: readerName });
+
   const roleRow = (k, last) => (
     <Row key={k} last={last}>
       <span style={{ fontSize: 22, width: 28, textAlign: "center" }}>{ROLES[k].emoji}</span>
@@ -767,6 +831,7 @@ function Setup({ state, prefs, setPrefs, onCancel, onStart }) {
         <PlayerRows rows={rows} setRows={setRows} reader={reader} setReader={setReader} />
       </Section>
       <Section title="Vorlesen"><KidsRow prefs={prefs} setPrefs={setPrefs} last /></Section>
+      <TimerSection prefs={prefs} setPrefs={setPrefs} />
 
       <Section title="Werwölfe & Dorf" footer={auto ? "Werwölfe, Seherin, Hexe, Jäger und Amor werden automatisch passend zur Spielerzahl gewählt. Tippe auf eine Rolle für ihre Beschreibung." : "Tippe auf eine Rolle für ihre Beschreibung."}>
         <Row>
@@ -804,9 +869,18 @@ function Setup({ state, prefs, setPrefs, onCancel, onStart }) {
       </Section>
 
       <BottomBar hint={problem || `${n} Spieler · ${wolves} im Werwolf-Team · ${villagers} Dorfbewohner`} hintColor={problem ? C.bad : C.dim}>
-        <BigButton disabled={!!problem} onClick={() => onStart(players, r, { showRoles, captain, auto }, { list: everyone, reader: readerName })}>Karten mischen</BigButton>
+        <BigButton disabled={!!problem} onClick={() => (running ? setAsk(true) : start())}>Karten mischen</BigButton>
       </BottomBar>
 
+      {ask && (
+        <Sheet title="Laufendes Spiel ersetzen?" onClose={() => setAsk(false)}>
+          <div style={{ color: C.dim, textAlign: "center", fontSize: 17, lineHeight: 1.45, margin: "0 6px 16px" }}>Euer altes Spiel ist noch nicht zu Ende. Es wird gelöscht.</div>
+          <div style={{ display: "flex", gap: 10 }}>
+            <BigButton color={C.card2} style={{ height: 56 }} onClick={() => setAsk(false)}>Abbrechen</BigButton>
+            <BigButton color={C.wolf} style={{ height: 56 }} onClick={start}>Ja, ersetzen</BigButton>
+          </div>
+        </Sheet>
+      )}
       {info && (
         <Sheet title={ROLES[info].name} onClose={() => setInfo(null)}>
           <RoleCard role={info} small />
@@ -889,6 +963,8 @@ function HoldToSee({ name, note = "Nur du darfst jetzt aufs Display schauen.", b
 function Reveal({ g, reader, update }) {
   const [seen, setSeen] = useState(() => loadSeen(g));
   const [who, setWho] = useState(null); // angetippte Kachel
+  const [again, setAgain] = useState(false); // jemand hat seine Rolle vergessen
+  const [free, setFree] = useState(null); // Karte, die der Leser freigeben soll
   const [shown, setShown] = useState(false);
   const p = g.players[who];
   const close = () => { setShown(false); setWho(null); };
@@ -903,15 +979,24 @@ function Reveal({ g, reader, update }) {
     saveSeen(g, next);
     setSeen(next);
     close();
+    setAgain(false);
     update({ ...g, revealIdx: g.revealIdx + 1 });
   };
+  const release = () => {
+    const next = seen.filter((i) => i !== free);
+    saveSeen(g, next);
+    setSeen(next);
+    setFree(null);
+    update({ ...g, revealIdx: g.revealIdx - 1 });
+  };
 
-  if (g.revealIdx >= g.players.length) {
+  if (g.revealIdx >= g.players.length && !again) {
     return (
       <div style={{ ...page, textAlign: "center" }} className="pop">
         <div style={{ fontSize: 72, marginTop: 60 }}>🌙</div>
         <div style={{ fontSize: 24, fontWeight: 600, margin: "12px 0 8px" }}>Alle kennen ihre Rolle</div>
         <div style={{ color: C.dim, lineHeight: 1.45 }}>Gebt das Handy {reader || "dem Leser"}. Dann schließt alle die Augen – die erste Nacht beginnt.</div>
+        <button onClick={() => setAgain(true)} style={{ minHeight: 48, marginTop: 22, padding: "0 18px", borderRadius: 24, border: `1px solid ${C.line}`, background: C.card, color: C.text, fontSize: 16, cursor: "pointer" }}>Jemand hat seine Rolle vergessen</button>
         <BottomBar><BigButton onClick={() => update(startNight(g))}>Nacht beginnen</BigButton></BottomBar>
       </div>
     );
@@ -928,8 +1013,8 @@ function Reveal({ g, reader, update }) {
           {g.players.map((q, i) => {
             const ok = !seen.includes(i);
             return (
-              <button key={i} className="kachel" disabled={!ok} onClick={() => setWho(i)}
-                style={{ minHeight: 138, minWidth: 0, padding: 14, borderRadius: 22, border: ok ? "none" : `2px dashed ${C.line}`, background: ok ? TILE[i % TILE.length] : "transparent", color: ok ? "#fff" : C.dim, textAlign: "left", display: "flex", flexDirection: "column", cursor: ok ? "pointer" : "default" }}>
+              <button key={i} className="kachel" onClick={() => (ok ? setWho(i) : setFree(i))}
+                style={{ minHeight: 138, minWidth: 0, padding: 14, borderRadius: 22, border: ok ? "none" : `2px dashed ${C.line}`, background: ok ? TILE[i % TILE.length] : "transparent", color: ok ? "#fff" : C.dim, textAlign: "left", display: "flex", flexDirection: "column", cursor: "pointer" }}>
                 <span style={{ marginBottom: "auto", display: "block", opacity: ok ? 1 : 0.45 }}><TilePic i={i} /></span>
                 <span style={{ display: "block", fontSize: "clamp(16px, 4.8vw, 19px)", fontWeight: 600, lineHeight: 1.15, marginTop: 12, overflowWrap: "anywhere" }}>{q.name}</span>
                 <span style={{ display: "block", fontSize: 14, marginTop: 3 }}>{ok ? "Karte ansehen" : "✓ Gesehen"}</span>
@@ -937,6 +1022,16 @@ function Reveal({ g, reader, update }) {
             );
           })}
         </div>
+        {g.revealIdx >= g.players.length && <BottomBar hint="Tippe auf den Namen, der seine Rolle vergessen hat."><BigButton color={C.card2} style={{ height: 56 }} onClick={() => setAgain(false)}>Zurück</BigButton></BottomBar>}
+        {free != null && (
+          <Sheet title="Rolle vergessen?" onClose={() => setFree(null)}>
+            <div style={{ color: C.dim, textAlign: "center", fontSize: 17, lineHeight: 1.45, margin: "0 6px 16px", overflowWrap: "anywhere" }}><b style={{ color: C.text }}>{g.players[free].name}</b> hat die Karte schon gesehen. Nur der Leser darf sie noch einmal freigeben.</div>
+            <div style={{ display: "flex", gap: 10 }}>
+              <BigButton color={C.card2} style={{ height: 56 }} onClick={() => setFree(null)}>Abbrechen</BigButton>
+              <BigButton style={{ height: 56 }} onClick={release}>Freigeben</BigButton>
+            </div>
+          </Sheet>
+        )}
       </div>
     );
   }
@@ -956,7 +1051,7 @@ function Reveal({ g, reader, update }) {
       <div style={{ fontSize: 22, fontWeight: 600, margin: "0 0 14px", overflowWrap: "anywhere" }}>{p.name}, du bist&nbsp;…</div>
       <RoleCard role={p.role} />
       {extra && <div style={{ marginTop: 14, fontSize: 18, fontWeight: 500, overflowWrap: "anywhere" }}>{extra}</div>}
-      <BottomBar hint="Merk dir deine Rolle. Danach ist sie gesperrt."><BigButton style={{ height: 60, fontSize: 20 }} onClick={done}>Verstanden!</BigButton></BottomBar>
+      <BottomBar hint="Merk dir deine Rolle. Danach ist die Karte gesperrt."><BigButton style={{ height: 60, fontSize: 20 }} onClick={done}>Verstanden!</BigButton></BottomBar>
     </div>
   );
 }
@@ -1247,7 +1342,9 @@ function Announce({ g, update }) {
   const hunter = g.pendingHunters[0];
   const w = winner(g);
   const judge = firstAlive(g, "judge");
-  const canJudge = a.fromVote && !w && judge != null && !g.judgeUsed && !g.powersLost;
+  // Knopf auch nach seinem Tod zeigen, sonst verrät er ihn (außer die Rollen der Toten sind ohnehin offen)
+  const canJudge = a.fromVote && !w && hasRole(g, "judge") && (judge != null || !g.showRoles) && !g.judgeUsed && !g.powersLost;
+  const [askJudge, setAskJudge] = useState(false);
 
   const proceed = () => {
     if (w) return update({ ...g, phase: "end", winner: w, announce: null });
@@ -1288,7 +1385,7 @@ function Announce({ g, update }) {
   } else {
     action = (
       <BottomBar>
-        {canJudge && <BigButton color={C.card2} style={{ height: 58 }} onClick={() => update({ ...g, phase: "day", judgeUsed: true, announce: null, secondVote: true })}>2. Abstimmung</BigButton>}
+        {canJudge && <BigButton color={C.card2} style={{ height: 58 }} onClick={() => setAskJudge(true)}>2. Abstimmung</BigButton>}
         <BigButton style={{ height: 58, fontSize: 19 }} onClick={proceed}>{w ? "Zum Spielende" : a.next === "day" ? "Zur Abstimmung" : "Es wird Nacht"}</BigButton>
       </BottomBar>
     );
@@ -1323,12 +1420,21 @@ function Announce({ g, update }) {
       {canJudge && <Note>⚖️ Der Stotternde Richter kann jetzt (mit seinem geheimen Zeichen) eine zweite Abstimmung verlangen.</Note>}
       <div style={{ height: 18 }} />
       {action}
+      {askJudge && (
+        <Sheet title="2. Abstimmung?" onClose={() => setAskJudge(false)}>
+          <div style={{ color: C.dim, textAlign: "center", fontSize: 17, lineHeight: 1.45, margin: "0 6px 16px" }}>{judge != null ? "Hat der Richter dir sein geheimes Zeichen gegeben? Das geht nur einmal im Spiel." : "Der Richter lebt nicht mehr. Lass dir nichts anmerken, es geht normal weiter."}</div>
+          <div style={{ display: "flex", gap: 10 }}>
+            <BigButton color={C.card2} style={{ height: 56 }} onClick={() => setAskJudge(false)}>Zurück</BigButton>
+            {judge != null && <BigButton style={{ height: 56 }} onClick={() => update({ ...g, phase: "day", judgeUsed: true, announce: null, secondVote: true })}>Ja, abstimmen</BigButton>}
+          </div>
+        </Sheet>
+      )}
     </div>
   );
 }
 
 // ── Tag ───────────────────────────────────────────────────────────────────────
-function Day({ g, update }) {
+function Day({ g, timer, update }) {
   const kids = useContext(Kids);
   const [pick, setPick] = useState(null);
   const [confirm, setConfirm] = useState(null); // "pick", "none" oder "tie"
@@ -1385,6 +1491,7 @@ function Day({ g, update }) {
         <div className="leben" style={{ color: C.dim, marginTop: 4, fontSize: 16 }}>{alive(g).length} von {g.players.length} Spielern leben noch</div>
       </div>
       <Say>{kids ? "Wer ist ein Werwolf? Redet darüber und zeigt dann alle auf einen Spieler." : "Diskutiert, wer ein Werwolf sein könnte – und stimmt dann ab. Wen schickt das Dorf an den Galgen?"}</Say>
+      {timer > 0 && <TalkTimer key={timer} minutes={timer} />}
       {facts.length > 0 && (
         <div className="fakten" style={{ border: `1px solid ${C.line}`, borderRadius: 16, padding: "10px 14px", margin: "-6px 0 16px", display: "grid", gap: 6 }}>
           {facts.map(([e, t], i) => <div key={i} style={{ display: "flex", gap: 10, fontSize: 16, lineHeight: 1.3 }}><span aria-hidden="true">{e}</span><span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{t}</span></div>)}
@@ -1506,20 +1613,24 @@ function PlayerInfo({ g, i, onClose }) {
 }
 
 // ── Spiel ─────────────────────────────────────────────────────────────────────
-function Game({ g, reader, update, onHome, onNew }) {
+function Game({ g, reader, timer, update, onHome, onNew }) {
+  // Beim Öffnen mitten in der Nacht erst halten: die Nacht-Ansicht verrät Rollen
+  const [locked, setLocked] = useState(g.phase === "night");
   const [sheet, setSheet] = useState(null);
   useEffect(() => {
-    const hide = () => { if (document.hidden) setSheet(null); };
+    const hide = () => { if (document.hidden) { setSheet(null); if (g.phase === "night") setLocked(true); } };
     document.addEventListener("visibilitychange", hide);
     return () => document.removeEventListener("visibilitychange", hide);
-  }, []);
+  }, [g.phase]);
   if (g.phase === "end") return <End g={g} onNew={onNew} onHome={onHome} />;
+
+  if (locked && g.phase === "night") return <HoldToSee name="Nur für den Leser" note={`Nacht ${g.night} geht hier weiter.`} backLabel="Werwolf-Start" onBack={onHome} onShow={() => setLocked(false)} />;
 
   let screen;
   if (g.phase === "reveal") screen = <Reveal g={g} reader={reader} update={update} />;
   else if (g.phase === "night") screen = <Night g={g} update={update} />;
   else if (g.phase === "announce") screen = <Announce g={g} update={update} />;
-  else screen = <Day g={g} update={update} />;
+  else screen = <Day g={g} timer={timer} update={update} />;
 
   let head = `Tag ${g.night}`, part = 0;
   if (g.phase === "reveal") { head = `${g.revealIdx} von ${g.players.length} gesehen`; part = g.revealIdx / g.players.length; }
@@ -1590,7 +1701,7 @@ function App() {
       }} />;
 
   if (view === "game" && state.game)
-    return <Kids.Provider value={prefs.kids}><Game g={state.game} reader={readerOf(prefs, state.game)} update={update} onHome={() => setView("home")} onNew={() => setView("setup")} /></Kids.Provider>;
+    return <Kids.Provider value={prefs.kids}><Game g={state.game} reader={readerOf(prefs, state.game)} timer={prefs.timer} update={update} onHome={() => setView("home")} onNew={() => setView("setup")} /></Kids.Provider>;
 
   if (view === "settings") return <Settings prefs={prefs} setPrefs={setPrefs} onBack={() => setView("home")} />;
 
