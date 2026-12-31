@@ -6,36 +6,40 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Kartenkosmos" />
-  <meta name="theme-color" content="#07141f" />
+  <meta name="theme-color" content="#06262b" />
   <title>Bloops</title>
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="manifest" href="../manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Chewy&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    :root { --bg: #07141f; --page: linear-gradient(180deg,#07141f 0%,#0a2436 50%,#0e3d57 100%); --panel: #0e2230; --box: #12293a; --btn: #1a3548; --border: #2b4d63;
-      --text: #fff; --tagline: #ff9d6b; --t2: #bcd0dc; --t3: #8fa9b8; --gold: #f8d63a;
-      --green-ink: #2ecc71; --red-ink: #ff9a86; --green-bg: #0a2e1a; --red-bg: #4d170d; --red-border: #7a2a1a; --gold-bg: #2b2608; }
-    :root[data-theme="light"] { --bg: #e8f5fb; --page: linear-gradient(180deg,#f3fafd 0%,#dff1f9 50%,#bfe2f1 100%); --panel: #f6fbfe; --box: #ffffff; --btn: #e6f2f8; --border: #b9d5e2;
-      --text: #10293a; --tagline: #c03d17; --t2: #3f5a69; --t3: #587282; --gold: #8a6500;
-      --green-ink: #12703c; --red-ink: #a82b0c; --green-bg: #e3f7ea; --red-bg: #ffe8e1; --red-border: #f3b9a8; --gold-bg: #fff6cf; }
-    body { background: var(--bg); color: var(--text); font-family: 'Fredoka', 'Trebuchet MS', sans-serif; -webkit-tap-highlight-color: transparent; }
+    /* Aquarium: Türkis und Koralle */
+    :root { --bg: #06262b; --panel: #0d363c; --box: #0d363c; --btn: #17494f; --border: #a8f0e633; --text: #e8fffa; --tagline: #ff9b80; --t2: #a9d8d2; --t3: #94c4be; --t4: #4f8a88;
+      --gold: #ffd76a; --green-ink: #7fe3a8; --red-ink: #ffa08a; --green-bg: #11442f; --red-bg: #56201a; --red-border: #9a4436; --gold-bg: #ffd76a22;
+      --accent: #ff8468; --on: #300b02; --edge: #ad4128; --glas: #0a3037; --wasser: #17959c; --welle: #6fdcd6; --kies: #d99a6c; --strich: #a9d8d2; }
+    :root[data-theme="light"] { --bg: #c8efe9; --panel: #effcf9; --box: #effcf9; --btn: #aee2da; --border: #0b3b4033; --text: #07343a; --tagline: #9c2a12; --t2: #1f555a; --t3: #265a5e; --t4: #5c9391;
+      --gold: #6d4a00; --green-ink: #0f5a35; --red-ink: #9c2410; --green-bg: #bfecce; --red-bg: #ffd3c8; --red-border: #d98a77; --gold-bg: #ffffff90;
+      --accent: #b8341a; --on: #fff6f2; --edge: #731b08; --glas: #e9fbf8; --wasser: #4cc3c4; --welle: #d3f7f2; --kies: #e3a677; --strich: #1f555a; }
+    html, body { background: var(--bg); }
+    body { color: var(--text); font-family: 'Alegreya Sans', 'Trebuchet MS', sans-serif; font-size: 17px; font-variant-numeric: lining-nums; -webkit-tap-highlight-color: transparent; }
+    .titel { font-family: 'Chewy', 'Alegreya Sans', sans-serif; font-weight: 400; line-height: 1.02; letter-spacing: 0.01em; }
     @keyframes toastIn {
       from { opacity:0; transform:translateX(-50%) translateY(12px); }
       to   { opacity:1; transform:translateX(-50%) translateY(0); }
     }
     button { font-family: inherit; }
-    button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--gold) !important; outline-offset: 2px; }
-    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+    .stock { transition: transform 120ms ease-out, box-shadow 120ms ease-out; }
+    .stock:enabled:active { transform: translateY(3px); box-shadow: none !important; }
+    .druck { transition: transform 120ms ease-out; } .druck:enabled:active { transform: scale(0.96); }
+    button:focus-visible, input:focus-visible, summary:focus-visible, [role="button"]:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
     summary::-webkit-details-marker { display: none; }
-    /* Luftblasen im Hintergrund */
-    .bubbles { position:fixed; inset:0; pointer-events:none; z-index:0; opacity:0.5; background-image:
-      radial-gradient(circle at 8% 22%, transparent 5px, #7cc4de66 6px, transparent 7px), radial-gradient(circle at 92% 14%, transparent 8px, #7cc4de66 9px, transparent 10px),
-      radial-gradient(circle at 5% 64%, transparent 10px, #7cc4de55 11px, transparent 12px), radial-gradient(circle at 95% 55%, transparent 4px, #7cc4de66 5px, transparent 6px),
-      radial-gradient(circle at 90% 84%, transparent 12px, #7cc4de55 13px, transparent 14px), radial-gradient(circle at 12% 91%, transparent 5px, #7cc4de66 6px, transparent 7px); }
+    /* Der Wasserstand zeigt die Punkte */
+    .pegel { transition: transform 280ms cubic-bezier(0.77, 0, 0.175, 1); }
+    @media (max-height: 700px) { .becken { height: 84px !important; } }
     #app > div > * { position: relative; z-index: 1; }
   </style>
   <script src="../theme.js"></script>
@@ -72,12 +76,12 @@ const score = ns => { const off = starsOff(ns); return ns.reduce((a, n) => a + (
 const tidy = grid => grid.filter(col => col.some(v => v !== false)); // ganz leere Spalten verschwinden
 const cards_ = n => n === 1 ? "1 Karte" : `${n} Karten`;
 
-// Wohin neue Karten gelegt werden (⚙️ Einstellungen)
+// Wohin neue Karten gelegt werden (Einstellungen)
 const LAYOUTS = {
-  links:  { icon:"←", name:"Nach links",   desc:"Neue Karten kommen links dazu, immer zwei Reihen." },
-  rechts: { icon:"→", name:"Nach rechts",  desc:"Neue Karten kommen rechts dazu, immer zwei Reihen." },
-  beide:  { icon:"↔", name:"Beide Seiten", desc:"Du entscheidest jedes Mal: links oder rechts." },
-  reihen: { icon:"↓", name:"In Reihen",    desc:"Ab der fünften Spalte geht es darunter weiter, ohne Wischen." },
+  links:  { name:"Nach links",   desc:"Neue Karten kommen links dazu, immer zwei Reihen." },
+  rechts: { name:"Nach rechts",  desc:"Neue Karten kommen rechts dazu, immer zwei Reihen." },
+  beide:  { name:"Beide Seiten", desc:"Du entscheidest jedes Mal: links oder rechts." },
+  reihen: { name:"In Reihen",    desc:"Ab der fünften Spalte geht es darunter weiter, ohne Wischen." },
 };
 
 // ── Speicher ──────────────────────────────────────────────────────────────────
@@ -100,23 +104,27 @@ const ICONS = {
   back: <path d="M15 5l-7 7 7 7" />,
   book: <path d="M12 7c-2-1.7-4.5-2-8-2v13c3.5 0 6 .3 8 2 2-1.7 4.5-2 8-2V5c-3.5 0-6 .3-8 2zM12 7v13" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
+  links: <path d="M20 12H5M11 6l-6 6 6 6" />,
+  rechts: <path d="M4 12h15M13 6l6 6-6 6" />,
+  beide: <path d="M3 12h18M8 7l-5 5 5 5M16 7l5 5-5 5" />,
+  reihen: <path d="M12 4v15M6 13l6 6 6-6" />,
 };
-const Icon = ({ name }) => <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[name]}</svg>;
+const Icon = ({ name, size = 21 }) => <svg viewBox="0 0 24 24" width={size} height={size} style={{ flexShrink:0 }} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[name]}</svg>;
 
-const iconStyle = { width:44, height:44, flexShrink:0, borderRadius:22, padding:0, display:"grid", placeItems:"center", cursor:"pointer", background:"var(--box)", border:"1px solid var(--border)", color:"var(--text)" };
-const RoundBtn = ({ icon, label, onClick }) => <button aria-label={label} onClick={onClick} style={iconStyle}><Icon name={icon} /></button>;
+const iconStyle = { width:44, height:44, flexShrink:0, borderRadius:22, padding:0, display:"grid", placeItems:"center", cursor:"pointer", background:"var(--btn)", border:"none", color:"var(--text)" };
+const RoundBtn = ({ icon, label, onClick }) => <button className="druck" aria-label={label} onClick={onClick} style={iconStyle}><Icon name={icon} /></button>;
 
 // Leiste unten: Summe und der nächste Schritt bleiben immer im Blick
 function SumBar({ label, value, note, action, onAction }) {
   return (
-    <div style={{ position:"fixed", left:0, right:0, bottom:0, zIndex:10, background:"var(--panel)", borderTop:"1px solid var(--border)", padding:"10px 16px calc(env(safe-area-inset-bottom) + 12px)" }}>
+    <div style={{ position:"fixed", left:0, right:0, bottom:0, zIndex:10, background:"var(--bg)", borderTop:"1px solid var(--border)", padding:"10px 16px calc(env(safe-area-inset-bottom) + 12px)" }}>
       <div style={{ maxWidth:420, margin:"0 auto", display:"flex", alignItems:"center", gap:16 }}>
         <div style={{ minWidth:92 }}>
-          <div style={{ fontSize:14, color:"var(--t2)" }}>{label}</div>
-          <div style={{ fontSize:32, fontWeight:700, lineHeight:1.05, color:"var(--text)" }}>{value}</div>
-          {note && <div style={{ fontSize:13, color:"var(--gold)" }}>{note}</div>}
+          <div style={{ fontSize:15, color:"var(--t2)" }}>{label}</div>
+          <div style={{ fontSize:34, fontWeight:800, lineHeight:1, color:"var(--text)" }}>{value}</div>
+          {note && <div style={{ fontSize:15, color:"var(--gold)" }}>{note}</div>}
         </div>
-        <button onClick={onAction} style={{ flex:1, minHeight:52, borderRadius:16, border:"none", background:"#c93a1d", color:"#fff", fontSize:17, fontWeight:700, cursor:"pointer", padding:"0 10px" }}>{action}</button>
+        <button className="stock" onClick={onAction} style={{ flex:1, minHeight:52, borderRadius:8, border:"none", background:"var(--accent)", color:"var(--on)", boxShadow:"0 3px 0 var(--edge)", fontSize:18, fontWeight:700, cursor:"pointer", padding:"0 10px" }}>{action}</button>
       </div>
     </div>
   );
@@ -128,17 +136,15 @@ function Backdrop({ onClick, zIndex }) {
 }
 
 // ── Dialog ────────────────────────────────────────────────────────────────────
-function Dialog({ icon, title, message, confirmLabel, confirmColor, cancelLabel, onConfirm, onCancel }) {
-  const cc = confirmColor || "#e2492b";
+function Dialog({ title, message, confirmLabel, danger, cancelLabel, onConfirm, onCancel }) {
   return (
-    <div onClick={onCancel} style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.6)", zIndex:300, display:"flex", alignItems:"center", justifyContent:"center", padding:"24px" }}>
-      <div onClick={e => e.stopPropagation()} style={{ background:"var(--panel)", border:"1px solid var(--border)", borderRadius:22, padding:"24px 20px 20px", width:"100%", maxWidth:340, textAlign:"center" }}>
-        {icon && <div style={{ fontSize:38, marginBottom:12 }}>{icon}</div>}
-        <div style={{ fontSize:18, fontWeight:700, color:"var(--text)", letterSpacing:1, marginBottom:10 }}>{title}</div>
-        <div style={{ fontSize:14, color:"var(--t2)", lineHeight:1.5, marginBottom:24 }}>{message}</div>
+    <div onClick={onCancel} style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.6)", zIndex:300, display:"flex", alignItems:"flex-end", justifyContent:"center" }}>
+      <div role="dialog" aria-label={title} onClick={e => e.stopPropagation()} style={{ background:"var(--panel)", borderRadius:"20px 20px 0 0", borderTop:"1px solid var(--border)", padding:"22px 16px calc(env(safe-area-inset-bottom) + 20px)", width:"100%", maxWidth:480, textAlign:"center" }}>
+        <div style={{ fontSize:20, fontWeight:700, marginBottom:8 }}>{title}</div>
+        <div style={{ fontSize:17, color:"var(--t2)", lineHeight:1.35, marginBottom:20 }}>{message}</div>
         <div style={{ display:"flex", gap:10 }}>
-          <button onClick={onCancel} style={{ flex:1, background:"transparent", color:"var(--text)", border:"1px solid var(--border)", borderRadius:14, height:48, fontSize:16, fontWeight:600, cursor:"pointer" }}>{cancelLabel}</button>
-          <button onClick={onConfirm} style={{ flex:1, background:cc, color: ["#f1c40f","#2ecc71","#ff6b35"].includes(cc)?"#1a1000":"#fff", border:"none", borderRadius:14, height:48, fontSize:16, fontWeight:700, cursor:"pointer" }}>{confirmLabel}</button>
+          <button className="stock" onClick={onCancel} style={{ flex:1, background:"var(--btn)", color:"var(--text)", border:"none", boxShadow:"0 3px 0 var(--border)", borderRadius:8, height:50, fontSize:18, fontWeight:700, cursor:"pointer" }}>{cancelLabel}</button>
+          <button className="stock" onClick={onConfirm} style={{ flex:1, background:danger?"#a8241c":"var(--accent)", color:danger?"#fff":"var(--on)", border:"none", boxShadow:`0 3px 0 ${danger?"#6b1512":"var(--edge)"}`, borderRadius:8, height:50, fontSize:18, fontWeight:700, cursor:"pointer" }}>{confirmLabel}</button>
         </div>
       </div>
     </div>
@@ -148,17 +154,17 @@ function Dialog({ icon, title, message, confirmLabel, confirmColor, cancelLabel,
 // ── Toast ─────────────────────────────────────────────────────────────────────
 function Toast({ message, type, action, onDone }) {
   useEffect(() => { const t = setTimeout(onDone, action ? 7000 : 3200); return () => clearTimeout(t); }, [message]);
-  const s = type==="forgot" ? { bg:"var(--red-bg)", border:"#ff4d6d", color:"#ff4d6d" } : { bg:"var(--green-bg)", border:"#2ecc71", color:"var(--green-ink)" };
+  const s = { bg:"var(--text)", color:"var(--bg)" };
   return (
-    <div style={{ position:"fixed", bottom:"calc(env(safe-area-inset-bottom) + 100px)", left:"50%", transform:"translateX(-50%)", background:s.bg, border:`2px solid ${s.border}`, borderRadius:12, padding:"13px 22px", color:s.color, fontFamily:"inherit", fontWeight:600, fontSize:15, zIndex:400, boxShadow:"0 8px 30px rgba(0,0,0,0.35)", animation:"toastIn 0.3s ease", width:"max-content", maxWidth:"88vw", textAlign:"center", lineHeight:1.5 }}>
+    <div style={{ position:"fixed", bottom:"calc(env(safe-area-inset-bottom) + 100px)", left:"50%", transform:"translateX(-50%)", background:s.bg, borderRadius:8, padding:"12px 18px", color:s.color, fontWeight:700, fontSize:17, zIndex:400, animation:"toastIn 0.22s ease-out", width:"max-content", maxWidth:"88vw", textAlign:"center", lineHeight:1.3 }}>
       {message}
-      {action && <button onClick={() => { action.onClick(); onDone(); }} style={{ display:"block", margin:"10px auto 0", background:"transparent", color:s.color, border:`1px solid ${s.border}`, borderRadius:12, padding:"0 18px", height:44, fontSize:15, fontFamily:"inherit", fontWeight:600, cursor:"pointer" }}>{action.label}</button>}
+      {action && <button onClick={() => { action.onClick(); onDone(); }} style={{ display:"block", margin:"10px auto 0", background:"transparent", color:s.color, border:"2px solid currentColor", borderRadius:8, padding:"0 18px", height:44, fontSize:17, fontWeight:700, cursor:"pointer" }}>{action.label}</button>}
     </div>
   );
 }
 
-const panelBox = { width:"100%", maxWidth:420, marginBottom:14, background:"var(--box)", border:"1px solid var(--border)", borderRadius:16, padding:"14px 16px" };
-const wideBtn = { width:"100%", maxWidth:420, borderRadius:14, padding:"13px 8px", fontSize:15, fontWeight:700, cursor:"pointer", marginBottom:10 };
+const panelBox = { width:"100%", maxWidth:420, marginBottom:14, borderTop:"1px solid var(--border)", padding:"12px 4px 4px" };
+const wideBtn = { width:"100%", maxWidth:420, borderRadius:8, padding:"13px 8px", fontSize:15, fontWeight:700, cursor:"pointer", marginBottom:10 };
 
 // ── Zeichnungen ───────────────────────────────────────────────────────────────
 const INK = "#1c1512", RED = "#dc4526", DARK = "#b93218", FIN = "#f3932d", YEL = "#fbdc40", SHADE = "#efba2b", SEA = "#3a8dc0", WAVE = "#74b6dc", SPLASH = "#7cc4de";
@@ -293,7 +299,7 @@ const blob = (cx, cy, sx, sy, radii) => {
 const SPLAT = [1.1,1.05,.62,1.2,1.25,.6,1.15,1.1,.65,1.3,1.2,.6,1.05,1.15,.62,1.2,1.1,.6,1.25,1.3,.65,1.15,1.05,.6,1.2,1.15,.62];
 // Schriftzug mit dem Fisch von vorn, Mitte bei 0/0, etwa 90 breit
 const Logo = () => {
-  const text = { fontFamily:"Fredoka, sans-serif", fontWeight:700, fontSize:22, fill:"#fff", stroke:INK, strokeWidth:3.6, strokeLinejoin:"round", paintOrder:"stroke", textAnchor:"middle" };
+  const text = { fontFamily:"Chewy, sans-serif", fontWeight:400, fontSize:25, fill:"#fff", stroke:INK, strokeWidth:3.6, strokeLinejoin:"round", paintOrder:"stroke", textAnchor:"middle" };
   return (
     <g><Tuft x={0} y={-15} k={0.9} /><path d="M-22 12 Q-32 8 -31 16 Q-24 20 -18 18 Z M22 12 Q32 8 31 16 Q24 20 18 18 Z" fill={FIN} {...line} />
       <ellipse cy="8" rx="23" ry="21" fill={RED} {...line} /><ellipse cy="17" rx="4" ry="7.5" fill={INK} />
@@ -332,28 +338,28 @@ const BloopsCard = () => (
     <rect x="43" y="80" width="5" height="50" fill="#e9e4dc" {...line} strokeWidth="1" />
     <path d="M22 97 H68 Q82 112 70 132 Q60 144 45 144 Q30 144 20 132 Q8 112 22 97 Z" fill="#fff" {...line} /><path d="M19 105 H71 Q78 118 68 130 Q58 140 45 140 Q32 140 22 130 Q12 118 19 105 Z" fill={SEA} />
     <Fish x={45} y={122} k={0.6} eye="dot" px={1} py={1} mouth="smile" />
-    <g transform="rotate(9 78 92)"><path d="M62 84 H94 V99 H70 L64 105 L65 99 H62 Z" fill="#fff" {...line} strokeWidth="1.2" /><text x="78" y="94.5" fontSize="8" fontWeight="700" fontFamily="Fredoka, sans-serif" textAnchor="middle" fill={INK}>BLOOPS!</text></g>
+    <g transform="rotate(9 78 92)"><path d="M62 84 H94 V99 H70 L64 105 L65 99 H62 Z" fill="#fff" {...line} strokeWidth="1.2" /><text x="78" y="94.5" fontSize="8" fontFamily="Chewy, sans-serif" textAnchor="middle" fill={INK}>BLOOPS!</text></g>
   </Frame>
 );
 
 const cardBtn = { position:"relative", display:"block", width:"100%", aspectRatio:"2/3", borderRadius:"8% / 5.5%", border:"none", padding:0, background:"transparent", cursor:"pointer", overflow:"hidden", userSelect:"none" };
-const strip = (bg, color) => ({ position:"absolute", left:0, right:0, bottom:0, background:bg, color, fontSize:11, fontWeight:700, lineHeight:"17px" });
+const strip = (bg, color) => ({ position:"absolute", left:0, right:0, bottom:0, background:bg, color, fontSize:"min(15px, 3.6vw)", fontWeight:700, lineHeight:"19px" });
 
 function Card({ value, label, onClick, highest, glow, aside, moving }) {
-  if (value === false) return <button aria-label={`${label}: leerer Platz`} onClick={onClick} style={{ ...cardBtn, border:`2px dashed ${moving ? "#2ecc71" : "var(--border)"}`, color:"var(--t3)", fontSize:22 }}>{moving ? "↓" : "+"}</button>;
+  if (value === false) return <button aria-label={`${label}: leerer Platz`} onClick={onClick} style={{ ...cardBtn, border:`2px dashed ${moving ? "var(--green-ink)" : "var(--t4)"}`, color:"var(--t2)", fontSize:22 }}>{moving ? "↓" : "+"}</button>;
   return (
     <button aria-label={`${label}: ${value ? value.n : "unbekannt"}`} onClick={onClick}
-      style={{ ...cardBtn, outline:glow ? "3px solid #2ecc71" : highest ? "3px solid #f1c40f" : "none", outlineOffset:2, boxShadow:"0 4px 10px rgba(0,0,0,0.35)" }}>
+      style={{ ...cardBtn, outline:glow ? "4px solid var(--green-ink)" : highest ? "4px solid var(--gold)" : "none", outlineOffset:2, boxShadow:"0 3px 6px rgba(0,30,35,0.35)" }}>
       {value ? <CardFace n={value.n} /> : <CardBack />}
       {aside && <span style={strip("#f1c40f", "#1a1000")}>zählt nicht</span>}
     </button>
   );
 }
 
-const sheetBox = { position:"fixed", bottom:0, left:"50%", transform:"translateX(-50%)", zIndex:101, width:"100%", maxWidth:440, maxHeight:"92vh", overflowY:"auto", background:"var(--panel)", border:"2px solid #e2492b", borderRadius:"20px 20px 0 0", padding:"16px 16px calc(env(safe-area-inset-bottom) + 20px)" };
+const sheetBox = { position:"fixed", bottom:0, left:"50%", transform:"translateX(-50%)", zIndex:101, width:"100%", maxWidth:440, maxHeight:"92vh", overflowY:"auto", background:"var(--panel)", borderTop:"1px solid var(--border)", borderRadius:"20px 20px 0 0", padding:"16px 16px calc(env(safe-area-inset-bottom) + 20px)" };
 const SheetHead = ({ title, onClose }) => (
-  <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
-    <span style={{ fontSize:18, fontWeight:600 }}>{title}</span>
+  <div style={{ display:"grid", gridTemplateColumns:"44px 1fr 44px", alignItems:"center", marginBottom:8 }}>
+          <span style={{ gridColumn:2, textAlign:"center", fontSize:19, fontWeight:700 }}>{title}</span>
     <RoundBtn icon="close" label="Schließen" onClick={onClose} />
   </div>
 );
@@ -361,8 +367,8 @@ const SheetHead = ({ title, onClose }) => (
 // ── Karte eintragen, abwerfen, verschieben ────────────────────────────────────
 function CardModal({ title, value, others, ended, onSave, onDiscard, onMove, onClose }) {
   const same = value ? others.filter(n => n === value.n).length + 1 : 0;
-  const btn = { flex:1, background:"transparent", color:"var(--t2)", border:"1px solid var(--border)", borderRadius:14, padding:"13px 4px", fontSize:15, cursor:"pointer" };
-  const red = { ...btn, background:"var(--red-bg)", color:"var(--red-ink)", border:"1px solid var(--red-border)", fontWeight:600 };
+  const btn = { flex:1, background:"transparent", color:"var(--text)", border:"1px solid var(--border)", borderRadius:8, minHeight:48, padding:"0 4px", fontSize:17, cursor:"pointer" };
+  const red = { ...btn, background:"var(--red-bg)", color:"var(--red-ink)", border:"1px solid var(--red-border)", fontWeight:700 };
   return (
     <>
       <Backdrop onClick={onClose} zIndex={100} />
@@ -381,10 +387,10 @@ function CardModal({ title, value, others, ended, onSave, onDiscard, onMove, onC
           {same > 1 && <button onClick={() => onDiscard(true)} style={red}>Alle {same} × {value.n} abwerfen</button>}
         </div>}
         <div style={{ display:"flex", gap:8 }}>
-          {!ended && <button onClick={onMove} style={btn}>↔ Verschieben</button>}
+          {!ended && <button onClick={onMove} style={btn}>Verschieben</button>}
           {value && <button onClick={() => onSave(null)} style={btn}>{ended ? "Karte leeren" : "Jetzt unbekannt"}</button>}
         </div>
-        {value && !ended && <div style={{ fontSize:14, color:"var(--t2)", marginTop:10, lineHeight:1.4 }}>„Jetzt unbekannt“ passt, wenn die Karte durch eine 9 getauscht wurde.</div>}
+        {value && !ended && <div style={{ fontSize:15, color:"var(--t2)", marginTop:10, lineHeight:1.4 }}>„Jetzt unbekannt“ passt, wenn die Karte durch eine 9 getauscht wurde.</div>}
       </div>
     </>
   );
@@ -398,15 +404,15 @@ function Tips({ known, unknown, sum, highest, pairs }) {
   const counter = known.filter(n => COUNT[n] > 1); // die 20 gibt es nur einmal
   if (counter.length) lines.push(`Kontern kannst du bei: ${[...new Set(counter)].sort((a, b) => a - b).join(", ")}`);
   pairs.forEach(([n, c]) => lines.push(`Du hast ${c} × ${n}: Wirft jemand eine ${n} ab, darfst du ${c === 2 ? "beide" : `alle ${c}`} sofort dazulegen.`));
-  if (stars >= 3) lines.push(`⭐ ${stars} Stern-Karten: Sie zählen am Ende nicht. Behalte mindestens drei davon!`);
-  else if (stars === 2) lines.push("⭐ Zwei Stern-Karten: Mit einer dritten (10, 11 oder 12) zählen alle drei nicht mehr.");
+  if (stars >= 3) lines.push(`${stars} Stern-Karten: Sie zählen am Ende nicht. Behalte mindestens drei davon!`);
+  else if (stars === 2) lines.push("Zwei Stern-Karten: Mit einer dritten (10, 11 oder 12) zählen alle drei nicht mehr.");
   if (known.includes(20)) lines.push(`Wirfst du die 20 ab, endet die Partie sofort. Deine anderen bekannten Karten ergeben ${score(known.filter(n => n !== 20))} Punkte.`);
   if (highest && highest.n !== 20) lines.push(`Höchste Karte, die zählt: ${highest.n} – möglichst zuerst loswerden.`);
   if (!unknown && sum <= 5) lines.push(`Nur ${sum} ${sum === 1 ? "Punkt" : "Punkte"}: Das könnte ein guter Moment für „BLOOPS“ sein.`);
   if (unknown && known.length) lines.push(`${unknown} unbekannt · geschätzte Endsumme ≈ ${Math.round(sum + unknown*AVG)}`);
   return (
     <div style={panelBox}>
-      <div style={{ fontSize:16, fontWeight:600, color:"var(--gold)", marginBottom:4 }}>Tipps</div>
+      <div style={{ fontSize:16, fontWeight:700, color:"var(--gold)", marginBottom:4 }}>Tipps</div>
       {lines.map((l, k) => <div key={k} style={{ fontSize:15, color:"var(--t2)", lineHeight:1.45, marginTop:k ? 6 : 0 }}>{l}</div>)}
     </div>
   );
@@ -417,62 +423,62 @@ function History({ history, onAskNew }) {
   if (!history.length) return null;
   return (
     <div style={panelBox}>
-      <div style={{ display:"flex", justifyContent:"space-between", fontSize:16, fontWeight:600 }}>
+      <div style={{ display:"flex", justifyContent:"space-between", fontSize:16, fontWeight:700 }}>
         <span>Deine Partien</span><span style={{ color:"var(--gold)" }}>gesamt {history.reduce((a, b) => a+b, 0)}</span>
       </div>
       <div style={{ display:"grid", gridTemplateColumns:"repeat(7,1fr)", gap:4, marginTop:10, textAlign:"center" }}>
         {history.map((p, i) => (
-          <div key={i} style={{ background:"var(--btn)", borderRadius:6, padding:"4px 0" }}>
-            <div style={{ fontSize:13, color:"var(--t3)" }}>{i+1}</div>
-            <div style={{ fontSize:17, fontWeight:600, color:"var(--text)" }}>{p}</div>
+          <div key={i} style={{ borderBottom:"3px solid var(--wasser)", padding:"4px 0" }}>
+            <div style={{ fontSize:15, color:"var(--t3)" }}>{i+1}</div>
+            <div style={{ fontSize:17, fontWeight:700, color:"var(--text)" }}>{p}</div>
           </div>
         ))}
       </div>
-      <button onClick={onAskNew} style={{ marginTop:10, width:"100%", background:"transparent", color:"var(--t2)", border:"1px solid var(--border)", borderRadius:14, padding:"13px 0", fontSize:15, cursor:"pointer" }}>Alles auf null setzen</button>
+      <button onClick={onAskNew} style={{ marginTop:10, width:"100%", background:"transparent", color:"var(--text)", border:"1px solid var(--border)", borderRadius:8, padding:"13px 0", fontSize:15, cursor:"pointer" }}>Alles auf null setzen</button>
     </div>
   );
 }
 
 // ── Spielanleitung (eigene Kurzfassung) ───────────────────────────────────────
 const GUIDE = [
-  { t: "🎯 Ziel des Spiels", b: [
+  { t: "Ziel des Spiels", b: [
     "Werde deine Karten los und merke dir, was vor dir liegt. Am Ende gewinnt, wer die wenigsten Punkte hat.",
   ]},
-  { t: "🧰 Vorbereitung", b: [
+  { t: "Vorbereitung", b: [
     "Für 2 bis 5 Spieler ab 8 Jahren, 65 Karten. Die rote BLOOPS-Karte kommt für alle erreichbar zur Seite, der Rest wird gemischt und bildet den verdeckten Stapel.",
     "Jeder bekommt sechs verdeckte Karten und legt sie in zwei Reihen mit je drei Karten vor sich hin.",
     "Schau dir einmal deine drei Karten in der unteren Reihe an. Danach darfst du deine Karten nicht mehr ansehen – umsortieren darfst du sie jederzeit.",
     "Es beginnt, wer zuletzt etwas vergessen hat. In welche Richtung gespielt wird, macht ihr vorher aus.",
   ]},
-  { t: "🃏 Dein Zug", b: [
+  { t: "Dein Zug", b: [
     "Ziehe eine Karte vom Stapel und sieh sie dir heimlich an. Dann hast du die Wahl:",
     "Abwerfen: Lege die gezogene Karte offen auf den Ablagestapel.",
     "Behalten: Lege sie verdeckt vor dich und wirf dafür eine deiner anderen Karten offen ab, ohne sie vorher anzusehen.",
     "Ist der Stapel leer, wird der Ablagestapel gemischt und zum neuen Stapel.",
   ]},
-  { t: "⚡ Karten mit Effekt", b: [
+  { t: "Karten mit Effekt", b: [
     "Wer eine 6, 7, 8 oder 9 abwirft, muss den Effekt sofort ausführen.",
     "6: " + EFFECTS[6],
     "7 und 8: " + EFFECTS[7],
     "9: " + EFFECTS[9] + " Keine der beiden Karten wird angesehen.",
   ]},
-  { t: "💥 Kontern", b: [
+  { t: "Kontern", b: [
     "Wirft jemand eine Karte ab – auch du selbst –, dürfen alle sofort gleiche Karten dazulegen, eine oder mehrere. Du musst dafür nicht am Zug sein.",
     "War es die falsche Karte? Dann kommt sie verdeckt zurück und du ziehst eine Strafkarte. In der App: „+1“ antippen.",
     "Effekte werden in der Reihenfolge ausgeführt, in der die Karten abgeworfen wurden. Auch dabei darf weiter gekontert werden.",
     "Sobald die nächste Person ihre Karte gezogen hat, ist es zum Kontern zu spät.",
   ]},
-  { t: "📣 Spielende", b: [
+  { t: "Spielende", b: [
     "Es gibt zwei Wege: Jemand wirft die 20 ab – dann ist sofort Schluss und niemand ist mehr dran.",
     "Oder du sagst am Ende deines Zugs laut „BLOOPS“ und nimmst die BLOOPS-Karte. Alle anderen sind noch genau einmal am Zug. Der Effekt einer 9 kann dich dann nicht mehr treffen.",
   ]},
-  { t: "🏁 Punkte", b: [
+  { t: "Punkte", b: [
     "Alle decken ihre Karten auf und zählen die Zahlen zusammen.",
     "Hast du drei oder mehr Stern-Karten (10, 11, 12), legst du sie beiseite: Sie zählen nicht. Die App rechnet das automatisch.",
     "Die wenigsten Punkte gewinnen. Bei Gleichstand teilt ihr euch den Sieg und spielt noch einmal.",
     "Mehrere Partien zusammenzuzählen ist ein Extra der App und steht nicht in den Regeln.",
   ]},
-  { t: "🔢 Diese Karten gibt es", b: [
+  { t: "Diese Karten gibt es", b: [
     "0 bis 5: je 4 Karten. 6 bis 9: je 5 Karten. 10 bis 12 (Sterne): je 5 Karten. 15: 4 Karten. 20: 1 Karte. Dazu die BLOOPS-Karte.",
   ]},
 ];
@@ -486,7 +492,7 @@ function Guide({ onClose }) {
         {GUIDE.map((g, i) => (
           <details key={i} style={{ borderTop:"1px solid var(--border)" }}>
             <summary style={{ padding:"14px 2px", cursor:"pointer", fontSize:16, fontWeight:500, listStyle:"none", display:"flex" }}><span style={{ flex:1 }}>{g.t}</span><span style={{ color:"var(--t3)" }}>▾</span></summary>
-            <div style={{ padding:"0 2px 14px", color:"var(--t2)", fontSize:14, lineHeight:1.5 }}>{g.b.map((l, j) => <p key={j} style={{ marginTop:j ? 8 : 0 }}>{l}</p>)}</div>
+            <div style={{ padding:"0 2px 14px", color:"var(--t2)", fontSize:16, lineHeight:1.45 }}>{g.b.map((l, j) => <p key={j} style={{ marginTop:j ? 8 : 0 }}>{l}</p>)}</div>
           </details>
         ))}
       </div>
@@ -501,17 +507,37 @@ function SettingsPanel({ layout, onChange, onClose }) {
       <Backdrop onClick={onClose} zIndex={100} />
       <div role="dialog" aria-label="Einstellungen" style={sheetBox}>
         <SheetHead title="Einstellungen" onClose={onClose} />
-        <div style={{ fontSize:14, color:"var(--t2)", marginBottom:8 }}>Neue Karten anlegen</div>
+        <div style={{ fontSize:15, color:"var(--t2)", marginBottom:8 }}>Neue Karten anlegen</div>
         {Object.entries(LAYOUTS).map(([key, l]) => (
           <button key={key} aria-pressed={layout === key} onClick={() => onChange(key)}
-            style={{ display:"flex", alignItems:"center", gap:14, width:"100%", textAlign:"left", padding:"12px 14px", marginBottom:8, borderRadius:12, cursor:"pointer", color:"var(--text)", background:layout === key ? "var(--gold-bg)" : "var(--btn)", border:`2px solid ${layout === key ? "#f1c40f" : "var(--border)"}` }}>
-            <span style={{ fontSize:26, width:30, textAlign:"center", color:"var(--tagline)" }}>{l.icon}</span>
-            <span style={{ flex:1 }}><span style={{ display:"block", fontSize:16, fontWeight:600 }}>{l.name}</span><span style={{ display:"block", fontSize:13, color:"var(--t2)", marginTop:2 }}>{l.desc}</span></span>
+            style={{ display:"flex", alignItems:"center", gap:14, width:"100%", textAlign:"left", padding:"12px 14px", marginBottom:8, borderRadius:8, cursor:"pointer", color:"var(--text)", background:layout === key ? "var(--gold-bg)" : "var(--btn)", border:`2px solid ${layout === key ? "var(--gold)" : "transparent"}` }}>
+            <Icon name={key} size={26} />
+            <span style={{ flex:1 }}><span style={{ display:"block", fontSize:16, fontWeight:700 }}>{l.name}</span><span style={{ display:"block", fontSize:15, color:"var(--t2)", marginTop:2 }}>{l.desc}</span></span>
             <span style={{ width:18, color:"var(--gold)", fontWeight:700 }}>{layout === key ? "✓" : ""}</span>
           </button>
         ))}
       </div>
     </>
+  );
+}
+
+// ── Becken ────────────────────────────────────────────────────────────────────
+// Der Wasserstand sind deine Punkte: fast leer ist gut, ab 60 ist das Becken randvoll.
+function Tank({ points, title }) {
+  const fill = Math.min(1, Math.max(0, points) / 60), top = 98 - fill * 84, fish = Math.min(top + 16, 84);
+  return (
+    <div className="becken" style={{ position:"relative", width:"100%", maxWidth:420, height:122, marginBottom:12, background:"var(--glas)", border:"3px solid var(--strich)", borderTop:"none", borderRadius:"0 0 14px 14px", overflow:"hidden" }}>
+      <svg viewBox="0 0 360 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true" style={{ position:"absolute", inset:0, width:"100%", height:"100%" }}>
+        <g className="pegel" style={{ transform:`translateY(${top}px)` }}>
+          <path d="M-60 4Q-45 -3 -30 4T0 4 30 4 60 4 90 4 120 4 150 4 180 4 210 4 240 4 270 4 300 4 330 4 360 4 390 4 420 4V140H-60Z" fill="var(--wasser)" />
+          <path d="M-60 4Q-45 -3 -30 4T0 4 30 4 60 4 90 4 120 4 150 4 180 4 210 4 240 4 270 4 300 4 330 4 360 4 390 4 420 4" fill="none" stroke="var(--welle)" strokeWidth="3" />
+        </g>
+        <path d="M-60 112Q-20 104 30 109T120 107 220 110 310 106 420 111V130H-60Z" fill="var(--kies)" />
+        <g className="pegel" style={{ transform:`translateY(${fish}px)` }}><Fish x={262} y={0} k={0.85} eye={fill >= 0.9 ? "spiral" : fill <= 0.3 ? "cute" : "dot"} px={-3} py={fill <= 0.3 ? -2 : -5} mouth={fill >= 0.9 ? "big" : fill <= 0.3 ? "smile" : "o"} /></g>
+        <g stroke="var(--strich)" strokeWidth="2">{[0, 1, 2, 3, 4, 5, 6].map(i => <path key={i} d={`M360 ${98 - i * 14}h-${i % 3 ? 9 : 17}`} />)}</g>
+      </svg>
+      <div className="titel" style={{ position:"absolute", left:12, top:10, fontSize:27, color:"var(--text)", background:"var(--glas)", borderRadius:8, padding:"5px 10px 3px" }}>{title}</div>
+    </div>
   );
 }
 
@@ -534,7 +560,7 @@ function App() {
   const change = (next, msg) => {
     const before = data;
     setData(next);
-    setToast({ id:Date.now(), msg, action:{ label:"↩ Rückgängig", onClick:() => { setMoving(null); setData(before); } } });
+    setToast({ id:Date.now(), msg, action:{ label:"Rückgängig", onClick:() => { setMoving(null); setData(before); } } });
   };
 
   const cards   = grid.flat().filter(v => v !== false);
@@ -597,11 +623,11 @@ function App() {
 
   const small = !wrap && grid.length > 4;
   const untouched = !known.length && cards.length === START_COLS*2;
-  const status = ended ? (unknown ? { t:`🏁 Partie vorbei: Decke auf und trage noch ${cards_(unknown)} ein`, c:"#f1c40f" } : { t:`🏁 Alles aufgedeckt: ${sum} ${sum === 1 ? "Punkt" : "Punkte"}`, c:"#2ecc71" })
-    : bloops ? { t:"📣 Du hast „BLOOPS“ gesagt: Alle anderen sind noch einmal dran. Eine 9 kann dich nicht mehr treffen.", c:"#e2492b" }
-    : !cards.length ? { t:"🎉 Keine Karten mehr! Sag am Ende deines Zugs „BLOOPS“.", c:"#2ecc71" }
-    : untouched ? { t:"👀 Sieh dir jetzt deine drei unteren Karten an und trage sie ein", c:"#74b6dc" } : null;
-  const addBtn = { flex:1, background:"var(--btn)", color:"var(--tagline)", border:"2px dashed #e2492b", borderRadius:14, padding:"12px 4px", fontSize:15, fontWeight:700, cursor:"pointer" };
+  const status = ended ? (unknown ? { t:`Partie vorbei: Decke auf und trage noch ${cards_(unknown)} ein`, c:"var(--gold)" } : { t:`Alles aufgedeckt: ${sum} ${sum === 1 ? "Punkt" : "Punkte"}`, c:"var(--green-ink)" })
+    : bloops ? { t:"Du hast „BLOOPS“ gesagt: Alle anderen sind noch einmal dran. Eine 9 kann dich nicht mehr treffen.", c:"var(--red-ink)" }
+    : !cards.length ? { t:"Keine Karten mehr! Sag am Ende deines Zugs „BLOOPS“.", c:"var(--green-ink)" }
+    : untouched ? { t:"Sieh dir jetzt deine drei unteren Karten an und trage sie ein", c:"var(--text)" } : null;
+  const addBtn = { flex:1, background:"transparent", color:"var(--text)", border:"2px dashed var(--t4)", borderRadius:8, minHeight:48, padding:"12px 4px", fontSize:15, fontWeight:700, cursor:"pointer" };
   const sayBloops = () => { setMoving(null); change({ ...data, bloops:true }, "BLOOPS! Nimm die rote BLOOPS-Karte."); };
   const endGame = () => { setMoving(null); change({ ...data, ended:true }, "Partie vorbei: Alle Karten aufgedeckt"); };
   // der nächste Schritt der Partie: BLOOPS sagen → aufdecken → speichern
@@ -609,27 +635,24 @@ function App() {
   const plainBtn = { ...wideBtn, background:"transparent", color:"var(--t2)", border:"1px solid var(--border)", fontWeight:500 };
 
   return (
-    <div style={{ minHeight:"100vh", background:"var(--page)", overflow:"hidden", display:"flex", flexDirection:"column", alignItems:"center", padding:"calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 120px)", position:"relative" }}>
-      <div className="bubbles" style={{ position:"fixed", zIndex:0 }} />
-      <div style={{ width:"100%", maxWidth:420, display:"grid", gridTemplateColumns:"minmax(44px,96px) 1fr 96px", alignItems:"start", marginBottom:12 }}>
+    <div style={{ minHeight:"100vh", overflow:"hidden", display:"flex", flexDirection:"column", alignItems:"center", padding:"calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 120px)", position:"relative" }}>
+      <div style={{ width:"100%", maxWidth:420, display:"grid", gridTemplateColumns:"96px 1fr 96px", alignItems:"center", marginBottom:8 }}>
         <RoundBtn icon="home" label="Startmenü" onClick={() => { location.href = "../"; }} />
-        <div style={{ textAlign:"center" }}>
-          <h1 aria-label="Bloops" style={{ width:124, margin:"0 auto", lineHeight:0 }}><svg viewBox="-50 -29 100 60" aria-hidden="true" style={{ width:"100%" }}><Logo /></svg></h1>
-          <div style={{ fontSize:15, color:"var(--t2)", marginTop:2 }}>Partie {history.length+1}</div>
-        </div>
+        <h1 aria-label="Bloops" style={{ width:"92%", maxWidth:112, margin:"0 auto", lineHeight:0 }}><svg viewBox="-50 -29 100 60" aria-hidden="true" style={{ width:"100%" }}><Logo /></svg></h1>
         <div style={{ display:"flex", gap:8 }}>
-          <RoundBtn icon="gear" label="Einstellungen" onClick={() => { setToast(null); setSettings(true); }} />
           <RoundBtn icon="book" label="Spielanleitung" onClick={() => { setToast(null); setGuide(true); }} />
+          <RoundBtn icon="gear" label="Einstellungen" onClick={() => { setToast(null); setSettings(true); }} />
         </div>
       </div>
 
-      {status && <div role="status" style={{ ...panelBox, border:`2px solid ${status.c}`, textAlign:"center", fontSize:16, fontWeight:600, lineHeight:1.35 }}>
-        {bloops && !ended && <div style={{ width:76, height:114, margin:"0 auto 8px", borderRadius:6, overflow:"hidden" }}><BloopsCard /></div>}
-        {status.t}
+      <Tank points={sum} title={`Partie ${history.length+1}`} />
+      {status && <div role="status" style={{ width:"100%", maxWidth:420, marginBottom:12, fontSize:18, fontWeight:700, lineHeight:1.25, color:status.c, display:"flex", alignItems:"center", gap:14 }}>
+        {bloops && !ended && <div style={{ width:64, height:96, flexShrink:0, borderRadius:6, overflow:"hidden" }}><BloopsCard /></div>}
+        <span>{status.t}</span>
       </div>}
-      {moving && <div role="status" style={{ ...panelBox, border:"2px solid #2ecc71", display:"flex", alignItems:"center", gap:10, fontSize:16, fontWeight:600, lineHeight:1.35 }}>
+      {moving && <div role="status" style={{ width:"100%", maxWidth:420, marginBottom:12, color:"var(--green-ink)", display:"flex", alignItems:"center", gap:10, fontSize:18, fontWeight:700, lineHeight:1.25 }}>
         <span style={{ flex:1 }}>Wohin damit? Tippe eine Karte zum Vertauschen oder einen leeren Platz an.</span>
-        <button onClick={() => setMoving(null)} style={{ background:"transparent", border:"1px solid var(--border)", borderRadius:14, color:"var(--text)", padding:"0 14px", height:44, fontSize:15, cursor:"pointer" }}>Abbrechen</button>
+        <button onClick={() => setMoving(null)} style={{ background:"transparent", border:"1px solid var(--t4)", borderRadius:8, color:"var(--text)", padding:"0 14px", height:44, fontSize:15, cursor:"pointer" }}>Abbrechen</button>
       </div>}
 
       {/* Auslage: zwei Reihen (viele Spalten: kleinere Karten, dann wischen) oder „In Reihen“ mit Umbruch */}
@@ -641,10 +664,10 @@ function App() {
           </div>
         ))}
       </div>
-      {!wrap && grid.length > 5 && <div style={{ fontSize:14, color:"var(--t2)", marginBottom:10 }}>{grid.length} Spalten – seitlich wischen</div>}
+      {!wrap && grid.length > 5 && <div style={{ fontSize:15, color:"var(--t2)", marginBottom:10 }}>{grid.length} Spalten – seitlich wischen</div>}
 
       {!ended && <>
-        {pairs.map(([n, c]) => <button key={n} onClick={() => { setMoving(null); discard(null, n); }} style={{ ...wideBtn, background:"#2ecc71", color:"#06301a", border:"none" }}>Kontern: {c} × {n} abwerfen</button>)}
+        {pairs.map(([n, c]) => <button key={n} onClick={() => { setMoving(null); discard(null, n); }} style={{ ...wideBtn, background:"var(--green-ink)", color:"var(--bg)", fontSize:18, border:"none" }}>Kontern: {c} × {n} abwerfen</button>)}
         <div style={{ display:"flex", gap:10, width:"100%", maxWidth:420, marginBottom:14 }}>
           {(layout === "links" || layout === "beide") && <button style={addBtn} onClick={() => { setMoving(null); addCard(true); }}>← +1 links</button>}
           {layout !== "links" && <button style={addBtn} onClick={() => { setMoving(null); addCard(false); }}>{wrap ? "+1 Karte" : "+1 rechts →"}</button>}
@@ -658,7 +681,7 @@ function App() {
       <button onClick={() => setDlg("reset")} style={plainBtn}>Partie neu starten</button>
 
       <History history={history} onAskNew={() => setDlg("all")} />
-      <div style={{ fontSize:14, color:"var(--t3)", textAlign:"center" }}>Wird automatisch auf diesem Gerät gespeichert</div>
+      <div style={{ fontSize:15, color:"var(--t3)", textAlign:"center" }}>Wird automatisch auf diesem Gerät gespeichert</div>
       <SumBar label={ended && !unknown ? "Deine Punkte" : "Bekannte Karten"} value={sum} note={off ? `${known.filter(isStar).length} Sterne zählen nicht` : null} action={next[0]} onAction={next[1]} />
 
       {settings && <SettingsPanel layout={layout} onChange={l => setData({ ...data, layout:l })} onClose={() => setSettings(false)} />}
@@ -667,10 +690,10 @@ function App() {
         onSave={saveCard} onDiscard={all => all ? discard(null, at(open).n) : discard(open)} onMove={() => { setMoving(open); setOpen(null); }} onClose={() => setOpen(null)} />}
       {toast && <Toast key={toast.id} message={toast.msg} type="ok" action={toast.action} onDone={() => setToast(null)} />}
 
-      {dlg === "save" && <Dialog icon="💾" title="Partie speichern?" confirmLabel="Speichern" confirmColor="#1f9d55" cancelLabel="Abbrechen" onConfirm={confirm} onCancel={() => setDlg(null)}
-        message={`${unknown ? `⚠️ ${unknown} ${unknown === 1 ? "Karte ist" : "Karten sind"} noch unbekannt und ${unknown === 1 ? "zählt" : "zählen"} nicht mit. ` : ""}Partie ${history.length+1} wird mit ${sum} ${sum === 1 ? "Punkt" : "Punkten"} gespeichert.`} />}
-      {dlg === "reset" && <Dialog icon="↺" title="Partie neu starten?" message="Alle eingetragenen Karten dieser Partie werden gelöscht. Gespeicherte Partien bleiben." confirmLabel="Neu starten" confirmColor="#c93a1d" cancelLabel="Abbrechen" onConfirm={confirm} onCancel={() => setDlg(null)} />}
-      {dlg === "all" && <Dialog icon="🐟" title="Alles auf null?" message="Alle gespeicherten Partien und die aktuelle Auslage werden gelöscht." confirmLabel="Löschen" confirmColor="#c93a1d" cancelLabel="Abbrechen" onConfirm={confirm} onCancel={() => setDlg(null)} />}
+      {dlg === "save" && <Dialog title="Partie speichern?" confirmLabel="Speichern" cancelLabel="Abbrechen" onConfirm={confirm} onCancel={() => setDlg(null)}
+        message={`${unknown ? `${unknown} ${unknown === 1 ? "Karte ist" : "Karten sind"} noch unbekannt und ${unknown === 1 ? "zählt" : "zählen"} nicht mit. ` : ""}Partie ${history.length+1} wird mit ${sum} ${sum === 1 ? "Punkt" : "Punkten"} gespeichert.`} />}
+      {dlg === "reset" && <Dialog title="Partie neu starten?" message="Alle eingetragenen Karten dieser Partie werden gelöscht. Gespeicherte Partien bleiben." confirmLabel="Neu starten" danger cancelLabel="Abbrechen" onConfirm={confirm} onCancel={() => setDlg(null)} />}
+      {dlg === "all" && <Dialog title="Alles auf null?" message="Alle gespeicherten Partien und die aktuelle Auslage werden gelöscht." confirmLabel="Löschen" danger cancelLabel="Abbrechen" onConfirm={confirm} onCancel={() => setDlg(null)} />}
     </div>
   );
 }
