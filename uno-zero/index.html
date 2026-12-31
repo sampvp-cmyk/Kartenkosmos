@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Kartenkosmos" />
+  <meta name="theme-color" content="#140d1c" />
+  <title>Uno Zero</title>
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --bg: #140d1c; --page: linear-gradient(180deg,#0c0a12 0%,#1a1216 45%,#34180c 100%); --panel: #1c1326; --box: #221830; --btn: #2a1e36; --border: #3d2c48;
+      --text: #fff; --title: #fff4e6; --tagline: #ffb27a; --dim: #9a86a8; --t2: #c4bac8; --t3: #9a8fa0; --t4: #3a3a4a; --gold: #f1c40f;
+      --green-ink: #2ecc71; --red-ink: #ff8fa3; --green-bg: #0a2e1a; --red-bg: #590d22; --red-border: #4a1010; --gold-bg: #1a1000; --shadow: rgba(0,0,0,0.7); }
+    :root[data-theme="light"] { --bg: #fdf3e9; --page: linear-gradient(180deg,#fff8f0 0%,#fdeee0 50%,#fbe0d4 100%); --panel: #fffaf5; --box: #ffffff; --btn: #f7ede4; --border: #e6d3c4;
+      --text: #2a1424; --title: #7a3a16; --tagline: #c2581c; --dim: #8a7090; --t2: #5e4c57; --t3: #76656e; --t4: #b8a8b0; --gold: #b58900;
+      --green-ink: #12703c; --red-ink: #b4123a; --green-bg: #e3f7ea; --red-bg: #ffe4ea; --red-border: #f5b5c2; --gold-bg: #fff6d6; --shadow: rgba(80,40,20,0.18); }
+    :root[data-theme="light"] .stars { display: none; }
+    :root[data-theme="light"] .fire-glow { opacity: 0.45; }
+    body { background: var(--bg); color: var(--text); font-family: 'Fredoka', 'Trebuchet MS', sans-serif; -webkit-tap-highlight-color: transparent; }
+    @keyframes toastIn {
+      from { opacity:0; transform:translateX(-50%) translateY(12px); }
+      to   { opacity:1; transform:translateX(-50%) translateY(0); }
+    }
+    button { font-family: inherit; }
+    summary::-webkit-details-marker { display: none; }
+    @keyframes flicker { 0%,100% { opacity:0.85; transform:scale(1); } 40% { opacity:1; transform:scale(1.06) translateY(-2px); } 70% { opacity:0.75; transform:scale(0.97); } }
+    .flame { animation: flicker 1.6s ease-in-out infinite; transform-origin: 50% 100%; }
+    .fire-glow { position:fixed; left:50%; bottom:-30vh; width:140vw; height:70vh; transform:translateX(-50%); background:radial-gradient(ellipse at 50% 100%, rgba(255,120,40,0.35) 0%, rgba(255,80,40,0.12) 40%, transparent 70%); pointer-events:none; animation: flicker 3s ease-in-out infinite; z-index:0; }
+    .stars { position:fixed; inset:0; pointer-events:none; z-index:0; background-image: radial-gradient(1px 1px at 10% 12%, #fff8, transparent), radial-gradient(1px 1px at 30% 6%, #fff6, transparent), radial-gradient(1.5px 1.5px at 55% 15%, #fff9, transparent), radial-gradient(1px 1px at 72% 8%, #fff6, transparent), radial-gradient(1px 1px at 88% 18%, #fff8, transparent), radial-gradient(1px 1px at 20% 28%, #fff4, transparent), radial-gradient(1px 1px at 80% 30%, #fff5, transparent); }
+    #app > div > * { position: relative; z-index: 1; }
+  </style>
+  <script src="../theme.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<script type="text/babel">
+
+const { useState, useEffect } = React;
+
+// ── Karten ────────────────────────────────────────────────────────────────────
+// Die Auslage besteht aus Spalten mit je zwei Karten [oben, unten].
+// null = liegt verdeckt, sonst { c: Farbe, n: Wert }. Neue Karten kommen im Spiel immer offen in die Auslage.
+const COLORS = {
+  rot:   { name:"Rot",   body:"#d92b2b", ink:"#fff",    mark:"●" },
+  gelb:  { name:"Gelb",  body:"#f5bd16", ink:"#2a1d00", mark:"✦" },
+  gruen: { name:"Grün",  body:"#2f9e44", ink:"#fff",    mark:"▼" },
+  blau:  { name:"Blau",  body:"#2266d8", ink:"#fff",    mark:"■" },
+};
+const ACTIONS = {
+  10: { icon:"⇄",   name:"Retour" },
+  11: { icon:"⊘",   name:"Aussetzen" },
+  12: { icon:"+2",  name:"Zwei ziehen" },
+  22: { icon:"2×2", name:"Zweimal zwei ziehen" },
+};
+const NUMBERS = [0,1,2,3,4,5,6,7,8,9,10,11,12,22];
+const AVG = NUMBERS.reduce((a,b) => a+b, 0) / NUMBERS.length;
+const ROUNDS = 9;
+const START_COLS = 3;
+
+const newGrid = (n = START_COLS) => Array.from({ length:n }, () => [null, null]);
+const matches = ([a, b]) => !!a && !!b && (a.c === b.c || a.n === b.n);
+const face = n => ACTIONS[n] ? ACTIONS[n].icon : String(n);
+const cardName = v => `${COLORS[v.c].name} ${ACTIONS[v.n] ? ACTIONS[v.n].name : v.n}`;
+
+// ── Speicher ──────────────────────────────────────────────────────────────────
+const STORE_KEY = "uno-zero-v1";
+function loadStore() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE_KEY));
+    if (s && Array.isArray(s.grid) && Array.isArray(s.history)) return s;
+  } catch {}
+  return { grid:newGrid(), history:[] };
+}
+const STORED = loadStore();
+
+// ── Backdrop ──────────────────────────────────────────────────────────────────
+function Backdrop({ onClick, zIndex }) {
+  return <div onClick={onClick} style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.82)", backdropFilter:"blur(5px)", zIndex: zIndex||50 }} />;
+}
+
+// ── Dialog ────────────────────────────────────────────────────────────────────
+function Dialog({ icon, title, message, confirmLabel, confirmColor, cancelLabel, onConfirm, onCancel }) {
+  const cc = confirmColor || "#ff6b35";
+  return (
+    <div onClick={onCancel} style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.82)", backdropFilter:"blur(5px)", zIndex:300, display:"flex", alignItems:"center", justifyContent:"center", padding:"24px" }}>
+      <div onClick={e => e.stopPropagation()} style={{ background:"var(--panel)", border:`2px solid ${cc}`, borderRadius:18, padding:"28px 24px 22px", width:"100%", maxWidth:320, boxShadow:`0 0 50px ${cc}44`, textAlign:"center" }}>
+        {icon && <div style={{ fontSize:38, marginBottom:12 }}>{icon}</div>}
+        <div style={{ fontSize:18, fontWeight:700, color:"var(--text)", letterSpacing:1, marginBottom:10 }}>{title}</div>
+        <div style={{ fontSize:14, color:"var(--t2)", lineHeight:1.5, marginBottom:24 }}>{message}</div>
+        <div style={{ display:"flex", gap:10 }}>
+          <button onClick={onCancel} style={{ flex:1, background:"transparent", color:"var(--t3)", border:"1px solid var(--border)", borderRadius:10, padding:"12px 0", fontSize:13, fontFamily:"inherit", fontWeight:900, cursor:"pointer" }}>{cancelLabel}</button>
+          <button onClick={onConfirm} style={{ flex:1, background:cc, color: cc==="#f1c40f"?"#000":"#fff", border:"none", borderRadius:10, padding:"12px 0", fontSize:13, fontFamily:"inherit", fontWeight:900, cursor:"pointer", boxShadow:`0 0 16px ${cc}55` }}>{confirmLabel}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+function Toast({ message, type, action, onDone }) {
+  useEffect(() => { const t = setTimeout(onDone, action ? 5000 : 3200); return () => clearTimeout(t); }, [message]);
+  const s = type==="forgot" ? { bg:"var(--red-bg)", border:"#ff4d6d", color:"#ff4d6d" } : { bg:"var(--green-bg)", border:"#2ecc71", color:"var(--green-ink)" };
+  return (
+    <div style={{ position:"fixed", bottom:28, left:"50%", transform:"translateX(-50%)", background:s.bg, border:`2px solid ${s.border}`, borderRadius:12, padding:"13px 22px", color:s.color, fontFamily:"inherit", fontWeight:"bold", fontSize:13, zIndex:400, boxShadow:`0 0 30px ${s.border}44`, animation:"toastIn 0.3s ease", maxWidth:"88vw", textAlign:"center", lineHeight:1.5 }}>
+      {message}
+      {action && <button onClick={() => { action.onClick(); onDone(); }} style={{ display:"block", margin:"10px auto 0", background:"transparent", color:s.color, border:`1px solid ${s.border}`, borderRadius:8, padding:"6px 16px", fontSize:12, fontFamily:"inherit", fontWeight:900, cursor:"pointer" }}>{action.label}</button>}
+    </div>
+  );
+}
+
+const panelBox = { width:"100%", maxWidth:340, marginBottom:14, background:"var(--box)", border:"1px solid var(--border)", borderRadius:12, padding:"12px 14px" };
+const wideBtn = { width:"100%", maxWidth:340, borderRadius:10, padding:"12px 0", fontSize:14, fontWeight:700, cursor:"pointer", marginBottom:10 };
+
+// ── Karte ─────────────────────────────────────────────────────────────────────
+function Card({ value, label, onClick, highest, glow }) {
+  const base = { position:"relative", display:"block", width:"100%", aspectRatio:"2/3", borderRadius:10, padding:0, cursor:"pointer", overflow:"hidden", userSelect:"none",
+    outline: glow ? "3px solid #2ecc71" : highest ? "3px solid #f1c40f" : "none", outlineOffset:2, boxShadow:"0 4px 10px rgba(0,0,0,0.35)" };
+  if (!value) return (
+    <button aria-label={`${label}: verdeckt`} onClick={onClick} style={{ ...base, background:"#111", border:"4px solid #f2a72e" }}>
+      <span style={{ position:"absolute", left:"4%", right:"4%", top:"20%", bottom:"20%", borderRadius:"50%", background:"linear-gradient(20deg,#ffb52e,#e5412a 65%)", transform:"rotate(-35deg)" }} />
+      <span style={{ position:"absolute", inset:0, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", fontWeight:700, lineHeight:0.95, textShadow:"0 2px 0 #000, 0 0 3px #000" }}>
+        <span style={{ fontSize:20, color:"#ffe14a" }}>UNO</span><span style={{ fontSize:22, color:"#fff" }}>ZERO</span>
+      </span>
+    </button>
+  );
+  const col = COLORS[value.c];
+  const corner = flip => (
+    <span style={{ position:"absolute", ...(flip ? { bottom:4, right:6, transform:"rotate(180deg)" } : { top:4, left:6 }), textAlign:"center", lineHeight:1, color:col.ink }}>
+      <span style={{ display:"block", fontSize:17, fontWeight:700 }}>{value.n}</span><span style={{ display:"block", fontSize:10, marginTop:2 }}>{col.mark}</span>
+    </span>
+  );
+  return (
+    <button aria-label={`${label}: ${cardName(value)}`} onClick={onClick} style={{ ...base, background:col.body, border:"4px solid #fff", color:col.ink }}>
+      <span style={{ position:"absolute", left:"8%", right:"8%", top:"18%", bottom:"18%", borderRadius:"50%", border:`3px solid ${col.ink}`, opacity:0.55, transform:"rotate(20deg)" }} />
+      <span style={{ position:"absolute", inset:0, display:"flex", alignItems:"center", justifyContent:"center", fontSize:face(value.n).length > 2 ? 26 : 38, fontWeight:700 }}>{face(value.n)}</span>
+      {corner(false)}{corner(true)}
+    </button>
+  );
+}
+
+// ── Karte eintragen: erst Farbe, dann Wert ────────────────────────────────────
+function CardModal({ title, value, onSave, onRemoveColumn, onClose }) {
+  const [c, setC] = useState(value ? value.c : null);
+  const col = c && COLORS[c];
+  const pickColor = key => { setC(key); if (value) onSave({ ...value, c:key }, true); };
+  return (
+    <>
+      <Backdrop onClick={onClose} zIndex={100} />
+      <div role="dialog" aria-label={title} style={{ position:"fixed", bottom:0, left:"50%", transform:"translateX(-50%)", zIndex:101, background:"var(--panel)", border:"2px solid #f2a72e", borderRadius:"20px 20px 0 0", padding:"16px 16px calc(env(safe-area-inset-bottom) + 20px)", width:"100%", maxWidth:440, maxHeight:"92vh", overflowY:"auto", boxShadow:"0 -20px 60px rgba(255,140,40,0.2)" }}>
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 }}>
+          <span style={{ color:"var(--tagline)", fontSize:15, fontWeight:600 }}>{title}</span>
+          <button aria-label="Schließen" onClick={onClose} style={{ width:40, height:40, background:"transparent", border:"none", color:"var(--t2)", fontSize:20, cursor:"pointer" }}>✕</button>
+        </div>
+
+        <div style={{ fontSize:13, color:"var(--t2)", marginBottom:6 }}>1. Farbe</div>
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:8, marginBottom:14 }}>
+          {Object.entries(COLORS).map(([key, x]) => (
+            <button key={key} aria-pressed={c===key} onClick={() => pickColor(key)}
+              style={{ height:54, borderRadius:12, background:x.body, color:x.ink, border:"none", outline:c===key?"3px solid var(--text)":"none", outlineOffset:2, fontSize:14, fontWeight:700, cursor:"pointer", opacity:c && c!==key ? 0.55 : 1 }}>{x.mark}<br/>{x.name}</button>
+          ))}
+        </div>
+
+        <div style={{ fontSize:13, color:"var(--t2)", marginBottom:6 }}>2. Zahl oder Sonderkarte{!c && " – wähle zuerst die Farbe"}</div>
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(20,1fr)", gap:8, marginBottom:14 }}>
+          {NUMBERS.map(n => {
+            const sel = value && value.n === n;
+            return (
+              <button key={n} disabled={!c} aria-label={ACTIONS[n] ? `${ACTIONS[n].name}, ${n} Punkte` : String(n)} onClick={() => onSave({ c, n })}
+                style={{ gridColumn:ACTIONS[n] ? "span 5" : "span 4", height:50, borderRadius:12, padding:0, background:col ? col.body : "var(--btn)", color:col ? col.ink : "var(--t3)", border:"none", outline:sel?"3px solid var(--text)":"none", outlineOffset:2, fontSize:20, fontWeight:700, lineHeight:1.05, cursor:c?"pointer":"default", opacity:c?1:0.6 }}>
+                {face(n)}{ACTIONS[n] && <span style={{ display:"block", fontSize:11, fontWeight:500 }}>{n} Pkt.</span>}
+              </button>
+            );
+          })}
+        </div>
+
+        <div style={{ display:"flex", gap:8 }}>
+          {value && <button onClick={() => onSave(null)} style={{ flex:1, background:"transparent", color:"var(--t2)", border:"1px solid var(--border)", borderRadius:10, padding:"12px 0", fontSize:13, cursor:"pointer" }}>Wieder verdecken</button>}
+          <button onClick={onRemoveColumn} style={{ flex:1, background:"var(--red-bg)", color:"var(--red-ink)", border:"1px solid var(--red-border)", borderRadius:10, padding:"12px 0", fontSize:13, fontWeight:600, cursor:"pointer" }}>Spalte entfernen</button>
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ── Tipps ─────────────────────────────────────────────────────────────────────
+function Tips({ grid, sum, down, highest }) {
+  const lines = [];
+  const open = grid.flat().filter(Boolean).length;
+  grid.forEach(([a, b], i) => {
+    const one = a && !b ? a : b && !a ? b : null;
+    if (one) lines.push(`Spalte ${i+1}: Gesucht ist ${COLORS[one.c].name} oder ${ACTIONS[one.n] ? `„${ACTIONS[one.n].name}“` : `eine ${one.n}`}`);
+  });
+  if (!grid.length) lines.push("Alles abgeräumt: 0 Punkte, besser geht's nicht! 🎉");
+  else if (!open) lines.push("Zum Start dreht jeder eine Karte um – tippe sie an und trage sie ein.");
+  else {
+    if (highest) lines.push(`Höchste Karte: ${cardName(highest)} (${highest.n} Punkte) – zuerst tauschen`);
+    if (down) lines.push(`${down} verdeckt · geschätzte Endsumme ≈ ${Math.round(sum + down*AVG)}`);
+  }
+  return (
+    <div style={{ ...panelBox, borderLeft:"3px solid #f1c40f" }}>
+      <div style={{ fontSize:13, fontWeight:600, color:"var(--gold)", marginBottom:4 }}>🧠 Tipps</div>
+      {lines.map((l,k) => <div key={k} style={{ fontSize:13, color:"var(--t2)", lineHeight:1.6 }}>{l}</div>)}
+    </div>
+  );
+}
+
+// ── Verlauf der Partie ────────────────────────────────────────────────────────
+function History({ history, onAskNew }) {
+  const total = history.reduce((a,b) => a+b, 0);
+  return (
+    <div style={panelBox}>
+      <div style={{ display:"flex", justifyContent:"space-between", fontSize:14, fontWeight:600, color:"var(--t2)" }}>
+        <span>📜 Deine Partie</span><span style={{ color:"var(--gold)" }}>gesamt {total}</span>
+      </div>
+      <div style={{ display:"grid", gridTemplateColumns:`repeat(${ROUNDS},1fr)`, gap:4, marginTop:10, textAlign:"center" }}>
+        {Array.from({ length:ROUNDS }, (_, i) => (
+          <div key={i} style={{ background:"var(--btn)", borderRadius:6, padding:"4px 0" }}>
+            <div style={{ fontSize:11, color:"var(--t3)" }}>{i+1}</div>
+            <div style={{ fontSize:15, fontWeight:600, color:"var(--text)" }}>{i < history.length ? history[i] : "·"}</div>
+          </div>
+        ))}
+      </div>
+      {history.length > 0 && <button onClick={onAskNew} style={{ marginTop:10, width:"100%", background:"transparent", color:"var(--t2)", border:"1px solid var(--border)", borderRadius:8, padding:"10px 0", fontSize:13, cursor:"pointer" }}>Neue Partie</button>}
+    </div>
+  );
+}
+
+// ── Spielanleitung (eigene Kurzfassung) ───────────────────────────────────────
+const GUIDE = [
+  { t: "🎯 Ziel des Spiels", b: [
+    "Sammle möglichst wenige Punkte: Tausche hohe Karten gegen niedrige und räume passende Spalten ab.",
+    "Nach neun Runden gewinnt, wer insgesamt am wenigsten Punkte hat.",
+  ]},
+  { t: "🧰 Vorbereitung", b: [
+    "Für 2 bis 8 Spieler, 112 Karten. Jeder bekommt sechs Karten und legt sie verdeckt als zwei Reihen mit je drei Karten vor sich hin.",
+    "Der Rest wird zum Nachziehstapel. Die oberste Karte kommt offen daneben und startet den Ablagestapel – ist es eine Sonderkarte, zählt sie nicht und ihr deckt eine weitere auf.",
+    "Jeder dreht eine seiner sechs Karten um.",
+    "Es beginnt, wer links vom Geber sitzt. Gespielt wird im Uhrzeigersinn.",
+  ]},
+  { t: "🃏 Dein Zug", b: [
+    "Nimm entweder die oberste Karte vom Nachziehstapel oder die oberste vom Ablagestapel.",
+    "Vom Nachziehstapel: Du darfst sie gegen eine offene oder verdeckte Karte tauschen. Die alte Karte kommt offen auf den Ablagestapel, die neue offen in deine Auslage.",
+    "Willst du die gezogene Karte nicht, lege sie offen ab und decke dafür eine deiner verdeckten Karten auf.",
+    "Vom Ablagestapel: Diese Karte musst du gegen eine aus deiner Auslage tauschen. Sonderkarten darfst du von dort nicht nehmen.",
+  ]},
+  { t: "✨ Spalten abräumen", b: [
+    "Liegen in einer Spalte zwei offene Karten mit gleicher Farbe oder gleicher Zahl übereinander, darfst du beide sofort entfernen – jederzeit, auch am Rundenende.",
+    "Lege sie in beliebiger Reihenfolge auf den Ablagestapel.",
+  ]},
+  { t: "⚡ Sonderkarten", b: [
+    "Sonderkarten dürfen in deiner Auslage liegen, wirken aber erst, wenn du sie offen ablegst. Ausgeführt wird die Karte, die am Ende des Zuges oben auf dem Ablagestapel liegt.",
+    "⇄ Retour (10 Punkte): Die Spielrichtung dreht sich um.",
+    "⊘ Aussetzen (11 Punkte): Der nächste Spieler setzt aus.",
+    "+2 Zwei ziehen (12 Punkte): Der nächste Spieler legt zwei Karten ungesehen und verdeckt als neue Spalte an und setzt aus.",
+    "2×2 Zweimal zwei ziehen (22 Punkte): Wähle zwei Spieler, die je zwei Karten verdeckt als neue Spalte anlegen – oder einen Spieler, der vier Karten nimmt. Niemand setzt aus.",
+  ]},
+  { t: "📣 „Uno!“ rufen", b: [
+    "Hast du nur noch eine verdeckte Karte, musst du „Uno!“ rufen.",
+    "Vergisst du es und jemand anderes ruft es, bevor der nächste Spieler seinen Zug beginnt, nimmst du zwei Karten und legst sie verdeckt in deine Auslage.",
+  ]},
+  { t: "🏁 Rundenende & Punkte", b: [
+    "Die Runde endet, sobald bei einem Spieler alle Karten offen liegen. Dann decken alle ihre restlichen Karten auf und räumen passende Spalten noch ab.",
+    "Zähle die Zahlen auf deinen übrigen Karten zusammen. Die App rechnet die Summe deiner eingetragenen Karten aus.",
+    "Die niedrigste Summe gewinnt die Runde. Dieser Spieler beginnt die nächste.",
+  ]},
+  { t: "👁 Farbsymbole", b: [
+    "Für farbenblinde Spieler trägt jede Karte ein Symbol: Kreis = Rot, Stern = Gelb, Dreieck = Grün, Quadrat = Blau.",
+  ]},
+];
+
+function Guide({ onClose }) {
+  return (
+    <>
+      <Backdrop onClick={onClose} zIndex={100} />
+      <div role="dialog" aria-label="Spielanleitung" style={{ position:"fixed", bottom:0, left:"50%", transform:"translateX(-50%)", zIndex:101, width:"100%", maxWidth:480, maxHeight:"88vh", overflowY:"auto", background:"var(--panel)", border:"2px solid #f2a72e", borderRadius:"20px 20px 0 0", padding:"16px 16px calc(env(safe-area-inset-bottom) + 24px)" }}>
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
+          <span style={{ fontSize:18, fontWeight:600 }}>📖 Spielanleitung</span>
+          <button aria-label="Schließen" onClick={onClose} style={{ width:40, height:40, background:"transparent", border:"none", color:"var(--t2)", fontSize:20, cursor:"pointer" }}>✕</button>
+        </div>
+        {GUIDE.map((g, i) => (
+          <details key={i} style={{ borderTop:"1px solid var(--border)" }}>
+            <summary style={{ padding:"14px 2px", cursor:"pointer", fontSize:16, fontWeight:500, listStyle:"none", display:"flex" }}><span style={{ flex:1 }}>{g.t}</span><span style={{ color:"var(--t3)" }}>▾</span></summary>
+            <div style={{ padding:"0 2px 14px", color:"var(--t2)", fontSize:14, lineHeight:1.5 }}>{g.b.map((l, j) => <p key={j} style={{ marginTop:j ? 8 : 0 }}>{l}</p>)}</div>
+          </details>
+        ))}
+      </div>
+    </>
+  );
+}
+
+// ── App ───────────────────────────────────────────────────────────────────────
+function App() {
+  const [data, setData]   = useState(STORED); // { grid, history }
+  const [open, setOpen]   = useState(null);   // [Spalte, Reihe]
+  const [toast, setToast] = useState(null);
+  const [guide, setGuide] = useState(false);
+  const [dlg, setDlg]     = useState(null);
+  const { grid, history } = data;
+
+  useEffect(() => { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch {} }, [data]);
+
+  const setGrid = g => setData({ ...data, grid:g });
+  // Änderung mit „Rückgängig“ in der Meldung
+  const change = (next, msg) => {
+    const before = data;
+    setData(next);
+    setToast({ id:Date.now(), msg, action:{ label:"↩ Rückgängig", onClick:() => setData(before) } });
+  };
+
+  const cards = grid.flat();
+  const down  = cards.filter(v => !v).length;
+  const sum   = cards.reduce((a, v) => a + (v ? v.n : 0), 0);
+  const highest = cards.filter(v => v && v.n > AVG).sort((a, b) => b.n - a.n)[0] || null;
+  const finished = history.length >= ROUNDS;
+  const total = history.reduce((a,b) => a+b, 0);
+
+  const saveCard = (v, stay) => {
+    const [c, r] = open;
+    setGrid(grid.map((pair, i) => i === c ? pair.map((x, j) => j === r ? v : x) : pair));
+    if (!stay) setOpen(null);
+  };
+  const removeColumn = (i, msg) => { setOpen(null); change({ ...data, grid:grid.filter((_, k) => k !== i) }, msg); };
+  const addColumns = n => change({ ...data, grid:[...grid, ...newGrid(n)] }, `${n*2} verdeckte Karten dazugelegt`);
+
+  const confirm = () => {
+    const kind = dlg; setDlg(null);
+    if (kind === "round") change({ grid:newGrid(), history:[...history, sum] }, `Runde ${history.length+1} gespeichert: ${sum} Punkte ✓`);
+    if (kind === "reset") change({ ...data, grid:newGrid() }, "Runde neu gestartet");
+    if (kind === "game")  change({ grid:newGrid(), history:[] }, "Neue Partie gestartet");
+  };
+
+  const status = !grid.length ? { t:"🎉 Alles abgeräumt – 0 Punkte!", c:"#2ecc71" }
+    : down === 1 ? { t:"📣 Nur noch eine verdeckte Karte: „UNO!“ rufen", c:"#e5412a" }
+    : down === 0 ? { t:"🏁 Alles offen – die Runde ist vorbei", c:"#2ecc71" } : null;
+  const iconBtn = { position:"absolute", top:"calc(env(safe-area-inset-top) + 16px)", background:"transparent", border:"1px solid var(--border)", borderRadius:8, width:44, height:44, cursor:"pointer", fontSize:20, zIndex:2 };
+  const addBtn = { flex:1, background:"var(--btn)", color:"var(--tagline)", border:"2px dashed #f2a72e", borderRadius:10, padding:"10px 4px", fontSize:14, fontWeight:700, cursor:"pointer" };
+
+  return (
+    <div style={{ minHeight:"100vh", background:"var(--page)", overflow:"hidden", display:"flex", flexDirection:"column", alignItems:"center", padding:"calc(env(safe-area-inset-top) + 24px) 16px 48px", position:"relative" }}>
+      <div className="stars" style={{ position:"fixed", zIndex:0 }} />
+      <div className="fire-glow" style={{ position:"fixed", zIndex:0 }} />
+      <button aria-label="Startmenü" onClick={() => { location.href = "../"; }} style={{ ...iconBtn, position:"absolute", left:16 }}>🏠</button>
+      <button aria-label="Spielanleitung" onClick={() => setGuide(true)} style={{ ...iconBtn, position:"absolute", right:16 }}>📖</button>
+
+      <div style={{ textAlign:"center", marginBottom:16 }}>
+        <h1 style={{ fontSize:34, fontWeight:700, lineHeight:1, color:"var(--title)" }}>UNO<br/>ZERO</h1>
+        <div style={{ fontSize:14, color:"var(--t2)", marginTop:8 }}>{finished ? "Partie beendet" : `Runde ${history.length+1} von ${ROUNDS}`}</div>
+      </div>
+
+      {finished ? (
+        <div style={{ ...panelBox, textAlign:"center", padding:"24px 14px" }}>
+          <div style={{ fontSize:40 }}>🏁</div>
+          <div style={{ fontSize:40, fontWeight:700, color:"var(--gold)" }}>{total}</div>
+          <div style={{ fontSize:14, color:"var(--t2)" }}>Punkte nach {ROUNDS} Runden. Wer am wenigsten hat, gewinnt!</div>
+        </div>
+      ) : (
+        <>
+          {status && <div role="status" style={{ ...panelBox, border:`2px solid ${status.c}`, textAlign:"center", fontSize:14, fontWeight:600 }}>{status.t}</div>}
+
+          {/* Auslage: jede Spalte gehört zusammen, ab der fünften geht es darunter weiter */}
+          <div style={{ display:"flex", flexWrap:"wrap", justifyContent:"center", gap:12, width:"100%", maxWidth:grid.length > 3 ? 420 : 330, marginBottom:16 }}>
+            {grid.map((pair, i) => {
+              const hit = matches(pair);
+              return (
+                <div key={i} style={{ width:grid.length > 3 ? "calc(25% - 9px)" : "calc(33.33% - 8px)", display:"flex", flexDirection:"column", gap:10 }}>
+                  {pair.map((v, r) => <Card key={r} value={v} label={`Spalte ${i+1} ${r ? "unten" : "oben"}`} glow={hit} highest={!!v && v === highest} onClick={() => { setToast(null); setOpen([i, r]); }} />)}
+                  {hit && <button onClick={() => removeColumn(i, "Spalte abgeräumt ✨")} style={{ background:"#2ecc71", color:"#06301a", border:"none", borderRadius:8, padding:"10px 0", fontSize:13, fontWeight:700, cursor:"pointer" }}>Abräumen</button>}
+                </div>
+              );
+            })}
+          </div>
+
+          <div style={{ display:"flex", gap:10, width:"100%", maxWidth:340, marginBottom:14 }}>
+            <button style={addBtn} onClick={() => addColumns(1)}>+2 Karten</button>
+            <button style={addBtn} onClick={() => addColumns(2)}>+4 Karten</button>
+          </div>
+
+          <div style={{ ...panelBox, textAlign:"center" }}>
+            <div style={{ fontSize:13, color:"var(--t2)" }}>∑ Offene Karten</div>
+            <div style={{ fontSize:36, fontWeight:700, color:sum ? "var(--tagline)" : "#2ecc71" }}>{sum}</div>
+          </div>
+
+          <Tips grid={grid} sum={sum} down={down} highest={highest} />
+
+          <button onClick={() => setDlg("round")} style={{ ...wideBtn, background:"var(--green-bg)", color:"var(--green-ink)", border:"2px solid #2ecc71" }}>💾 Runde speichern</button>
+          <button onClick={() => setDlg("reset")} style={{ ...wideBtn, background:"transparent", color:"var(--t2)", border:"1px solid var(--border)", fontWeight:500 }}>↺ Runde neu starten</button>
+        </>
+      )}
+
+      <History history={history} onAskNew={() => setDlg("game")} />
+      <div style={{ fontSize:12, color:"var(--t3)", textAlign:"center" }}>💾 wird automatisch auf diesem Gerät gespeichert</div>
+
+      {guide && <Guide onClose={() => setGuide(false)} />}
+      {open && <CardModal title={`Spalte ${open[0]+1}, ${open[1] ? "unten" : "oben"}`} value={grid[open[0]][open[1]]} onSave={saveCard} onRemoveColumn={() => removeColumn(open[0], "Spalte entfernt")} onClose={() => setOpen(null)} />}
+      {toast && <Toast key={toast.id} message={toast.msg} type="ok" action={toast.action} onDone={() => setToast(null)} />}
+
+      {dlg === "round" && <Dialog icon="💾" title="Runde speichern?" confirmLabel="Speichern" confirmColor="#1f9d55" cancelLabel="Abbrechen" onConfirm={confirm} onCancel={() => setDlg(null)}
+        message={`${down ? `⚠️ ${down} ${down === 1 ? "Karte ist" : "Karten sind"} noch verdeckt und ${down === 1 ? "zählt" : "zählen"} nicht mit. ` : ""}Runde ${history.length+1} wird mit ${sum} Punkten gespeichert.`} />}
+      {dlg === "reset" && <Dialog icon="↺" title="Runde neu starten?" message="Alle eingetragenen Karten dieser Runde werden gelöscht. Gespeicherte Runden bleiben." confirmLabel="Neu starten" confirmColor="#d9480f" cancelLabel="Abbrechen" onConfirm={confirm} onCancel={() => setDlg(null)} />}
+      {dlg === "game" && <Dialog icon="🃏" title="Neue Partie?" message="Alle gespeicherten Runden und die aktuelle Auslage werden gelöscht." confirmLabel="Neue Partie" confirmColor="#d9480f" cancelLabel="Abbrechen" onConfirm={confirm} onCancel={() => setDlg(null)} />}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("app")).render(<App />);
+</script>
+</body>
+</html>
