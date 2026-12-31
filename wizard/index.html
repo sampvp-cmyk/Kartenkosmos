@@ -7,34 +7,31 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Kartenkosmos" />
-  <meta name="theme-color" content="#0f1024" />
+  <meta name="theme-color" content="#25142b" />
   <title>Wizard Block</title>
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png" />
   <link rel="manifest" href="../manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Almendra:wght@700&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    :root { --bg: #0f1024; --card: #1b1c3a; --card2: #24264d; --sheet: #16173a; --line: #ffffff1a; --text: #fff; --dim: #a5a8d6;
-      --gold: #ffcc4d; --good: #34d399; --bad: #f87171; --dis-bg: #3a3c66; --dis-fg: #8f92c4; --step-bg: #2c2e57; --step-fg: #5e6199;
-      --faint: #ffffff30; --row: #ffffff14; --err-text: #fecaca; --cur: #2d2a5e; }
-    :root[data-theme="light"] { --bg: #f3f1fb; --card: #ffffff; --card2: #ebe8fa; --sheet: #f8f7fd; --line: #1b1c3a1f; --text: #1b1c3a; --dim: #6a6d99;
-      --gold: #8f6100; --good: #047857; --bad: #dc2626; --dis-bg: #dcd9ef; --dis-fg: #9a9cc0; --step-bg: #e6e4f3; --step-fg: #b4b6d4;
-      --faint: #1b1c3a40; --row: #1b1c3a14; --err-text: #b91c1c; --cur: #ece7ff; }
-    :root[data-theme="light"] .stars { display: none; }
+    /* Das Buch des Wahrsagers: Pflaume und Messing, hell wie altes Pergament */
+    :root { --bg: #25142b; --card: #38213f; --card2: #48304f; --sheet: #2e1a35; --line: #ecd3a633; --text: #f8eddc; --dim: #cdb5c6;
+      --gold: #ecc36a; --good: #93d7a4; --bad: #ff9f90; --dis-bg: #3a2541; --dis-fg: #a48ba6; --step-bg: #301c37; --step-fg: #80658a;
+      --faint: #ecd3a638; --row: #ecd3a624; --err-text: #ffb3a7; --cur: #48304f; --accent: #e8bd62; --on: #2a1430; --edge: #a37a2c; --glas: #160a1b; --glas2: #55356a; --messing: #c99a45; --pick: #ecc36a24; }
+    :root[data-theme="light"] { --bg: #f2e5dd; --card: #fbf4ee; --card2: #e6d1cb; --sheet: #f8eee8; --line: #4a1d4430; --text: #35162f; --dim: #6b4a61;
+      --gold: #7c5200; --good: #1c6638; --bad: #a92a1f; --dis-bg: #e0cdc9; --dis-fg: #80667a; --step-bg: #ebdcd6; --step-fg: #a78fa0;
+      --faint: #4a1d4430; --row: #4a1d4422; --err-text: #a92a1f; --cur: #e6d1cb; --accent: #5c2456; --on: #fff6ea; --edge: #35102f; --glas: #3a1b45; --glas2: #8d62a3; --messing: #a87420; --pick: #c9963b33; }
+    .titel { font-family: 'Almendra', 'Alegreya Sans', serif; font-weight: 700; line-height: 1.05; text-wrap: balance; }
+    .kugel { transition: opacity 200ms ease-out; }
+    @media (max-height: 700px) { .runde .kugel { width: 84px; height: 84px; } .runde { margin-bottom: 6px !important; } }
+    .kugel .stich { transition: opacity 180ms ease-out; }
     html, body { background: var(--bg); }
-    body { color: var(--text); font-family: 'Fredoka', 'Trebuchet MS', sans-serif; -webkit-tap-highlight-color: transparent; min-height: 100vh; }
+    body { color: var(--text); font-family: 'Alegreya Sans', 'Trebuchet MS', sans-serif; font-size: 17px; font-variant-numeric: lining-nums; -webkit-tap-highlight-color: transparent; min-height: 100vh; }
     button, input, select { font-family: inherit; }
     input { -webkit-user-select: text; user-select: text; }
-    .stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; background-image:
-      radial-gradient(1px 1px at 10% 12%, #fff8, transparent), radial-gradient(1px 1px at 30% 6%, #fff6, transparent),
-      radial-gradient(1.5px 1.5px at 55% 15%, #fff9, transparent), radial-gradient(1px 1px at 72% 8%, #fff6, transparent),
-      radial-gradient(1px 1px at 88% 18%, #fff8, transparent), radial-gradient(1px 1px at 20% 48%, #fff4, transparent),
-      radial-gradient(1px 1px at 80% 60%, #fff5, transparent), radial-gradient(1.5px 1.5px at 45% 80%, #fff5, transparent); }
-    .glow { position: fixed; left: 50%; top: -30vh; width: 140vw; height: 70vh; transform: translateX(-50%); pointer-events: none; z-index: 0;
-      background: radial-gradient(ellipse at 50% 0%, rgba(124, 92, 255, 0.28) 0%, rgba(124, 92, 255, 0.08) 45%, transparent 70%); }
     #app { position: relative; z-index: 1; }
     /* nur Deckkraft: ein transform würde die fixierte Leiste unten während der Animation verschieben */
     @keyframes pop { from { opacity: 0; } to { opacity: 1; } }
@@ -42,27 +39,29 @@
     summary::-webkit-details-marker { display: none; }
     /* Block: Kopfzeile (Name + Punkte) und Rundennummer bleiben beim Scrollen stehen */
     .block-table { border-collapse: separate; border-spacing: 0; font-size: 17px; width: 100%; }
-    .block-table th, .block-table td { padding: 0 6px; text-align: center; white-space: nowrap; background: var(--card); }
+    .block-table th, .block-table td { padding: 0 6px; text-align: center; white-space: nowrap; background: var(--bg); }
     .block-table td { height: 44px; border-bottom: 1px solid var(--row); }
     .block-table tr:last-child td { border-bottom: none; }
     .block-table th { position: sticky; top: 0; z-index: 2; height: 62px; font-weight: 500; border-bottom: 1px solid var(--line); }
     .block-table td:first-child, .block-table th:first-child { position: sticky; left: 0; z-index: 1; min-width: 40px; color: var(--dim); font-size: 15px; }
     .block-table th:first-child { z-index: 3; }
     .block-table tr.cur td { background: var(--cur); color: var(--text); }
-    .block-table .bid { font-size: 14px; font-weight: 400; color: var(--dim); margin-right: 7px; }
+    .block-table .bid { font-size: 15px; font-weight: 400; color: var(--dim); margin-right: 7px; }
     .block-table th b { display: block; font-size: 20px; font-weight: 700; line-height: 1.15; }
-    .block-table th span { display: block; font-size: 14px; max-width: 84px; margin: 0 auto; overflow: hidden; text-overflow: ellipsis; }
+    .block-table th span { display: block; font-size: 15px; max-width: 84px; margin: 0 auto; overflow: hidden; text-overflow: ellipsis; }
     /* sehr schmale Handys: Name über den Knöpfen */
     @media (max-width: 359px) { .res > div { flex-wrap: wrap; justify-content: space-between; } .res > div > div:first-child { flex: 1 0 100% !important; } }
     .bar { height: 5px; border-radius: 3px; background: var(--faint); overflow: hidden; }
-    .bar i { display: block; height: 100%; border-radius: 3px; background: #7350ee; }
-    button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-    @media (prefers-reduced-motion: reduce) { .pop { animation: none; } }
+    .bar i { display: block; height: 100%; border-radius: 3px; background: var(--gold); }
+    .stock { transition: transform 120ms ease-out, box-shadow 120ms ease-out; }
+    .stock:enabled:active { transform: translateY(3px); box-shadow: none !important; }
+    .druck { transition: transform 120ms ease-out; } .druck:enabled:active { transform: scale(0.96); }
+    button:focus-visible, input:focus-visible, summary:focus-visible, [role="button"]:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
   <script src="../theme.js"></script>
 </head>
 <body>
-<div class="stars"></div><div class="glow"></div>
 <div id="app"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
@@ -102,7 +101,7 @@ const TRUMPS = [
 
 const C = {
   card: "var(--card)", card2: "var(--card2)", line: "var(--line)", text: "var(--text)", dim: "var(--dim)",
-  accent: "#7350ee", gold: "var(--gold)", good: "var(--good)", bad: "var(--bad)",
+  accent: "var(--accent)", gold: "var(--gold)", good: "var(--good)", bad: "var(--bad)",
 };
 
 // ── Spiellogik ────────────────────────────────────────────────────────────────
@@ -147,7 +146,18 @@ function ranking(game) {
   return order.map((o) => ({ ...o, place: distinct.indexOf(o.score) + 1 }));
 }
 
-const medal = (place) => ["🥇", "🥈", "🥉"][place - 1] || `${place}.`;
+// Platz als gezeichnetes Siegel: Messing, Silber, Kupfer, danach nur die Zahl
+const SEAL = [["#e5b955", "#3a2100"], ["#cfcdd6", "#2c2634"], ["#cf8a5c", "#2f1405"]];
+function medal(place, size = 28) {
+  const s = SEAL[place - 1];
+  if (!s) return <span>{place}.</span>;
+  return (
+    <svg viewBox="0 0 32 32" width={size} height={size} role="img" aria-label={`Platz ${place}`} style={{ display: "inline-block", verticalAlign: "middle" }}>
+      <path d="M16 1l3.500 3.200 4.600-1.100 1.400 4.500 4.500 1.400-1.100 4.600L32 16l-3.100 3.400 1.100 4.600-4.500 1.400-1.400 4.500-4.600-1.100L16 31l-3.500-2.200-4.600 1.100-1.400-4.500L2 24l1.100-4.600L0 16l3.100-3.400L2 8l4.500-1.400 1.400-4.500 4.600 1.100z" fill={s[0]} />
+      <text x="16" y="21.500" textAnchor="middle" fontSize="16" fontWeight="800" fill={s[1]}>{place}</text>
+    </svg>
+  );
+}
 
 function emptyRound(n) {
   return { bids: Array(n).fill(0), tricks: Array(n).fill(0), trump: null, bomb: false, cloud: null, bidsDone: false, done: false };
@@ -189,12 +199,44 @@ const ICONS = {
   back: <path d="M15 5l-7 7 7 7" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
   check: <path d="M5 13l5 5 9-11" />,
+  grip: <path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" />,
+  eye: <><path d="M2.500 12Q12 1.500 21.500 12 12 22.500 2.500 12z" /><circle cx="12" cy="12" r="2.800" /></>,
+  shut: <path d="M3 10q9 9 18 0M6 14l-2 3M12 15.500V19M18 14l2 3" />,
+  bomb: <><circle cx="10.500" cy="14.500" r="6.500" fill="currentColor" /><path d="M15 9.500l2.500-2.500q2-2 4 0" /></>,
+  cloud: <path d="M7 19a4.500 4.500 0 0 1-.500-9 6 6 0 0 1 11.500 1.200A4 4 0 0 1 17.500 19z" />,
 };
-const Icon = ({ name }) => <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[name]}</svg>;
+const Icon = ({ name, size = 21 }) => <svg viewBox="0 0 24 24" width={size} height={size} style={{ flexShrink: 0 }} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[name]}</svg>;
+
+// Kristallkugel: jeder Platz ist ein Stich dieser Runde, jeder Stern ein angesagter (oder gemachter) Stich.
+// Sind es mehr Sterne als Plätze, passen sie nicht hinein und liegen daneben auf dem Tisch.
+function Ball({ places, stars, tint, fog, size = 128 }) {
+  const over = Math.max(0, stars - places), R = 47, dot = Math.min(10, 30 / Math.sqrt(Math.max(places, 1)));
+  const at = (i) => {
+    if (places === 1) return [70, 60];
+    const q = R * 0.86 * Math.sqrt((i + 0.5) / places), a = i * 2.39996 - 1.2;
+    return [70 + q * Math.cos(a), 60 + q * Math.sin(a)];
+  };
+  const star = (x, y, s) => `M${x} ${y - s}L${x + s * 0.3} ${y - s * 0.3} ${x + s} ${y} ${x + s * 0.3} ${y + s * 0.3} ${x} ${y + s} ${x - s * 0.3} ${y + s * 0.3} ${x - s} ${y} ${x - s * 0.3} ${y - s * 0.3}Z`;
+  const full = !fog && stars === places;
+  return (
+    <svg className="kugel" viewBox="0 0 140 140" width={size} height={size} aria-hidden="true" style={{ flexShrink: 0, overflow: "visible" }}>
+      <path d="M44 108H96L106 128Q70 136 34 128Z" fill="var(--messing)" /><path d="M44 108H96L98 113H42Z" fill="#0003" />
+      <circle cx="70" cy="60" r="55" fill="var(--glas)" /><circle cx="70" cy="60" r="55" fill={tint || "var(--glas2)"} opacity={tint ? 0.5 : 0.45} />
+      <circle cx="70" cy="60" r="55" fill="none" stroke={full ? "#ffd97f" : "var(--messing)"} strokeWidth={full ? 4 : 2} />
+      {fog
+        ? <g fill="none" stroke="#f5e6ff" strokeWidth="7" strokeLinecap="round" opacity="0.55"><path d="M32 50q12-10 24 0t24 0 24 0" /><path d="M26 68q12-10 24 0t24 0 24 0" /><path d="M40 86q10-8 20 0t20 0 20 0" /></g>
+        : Array.from({ length: places }, (_, i) => { const [x, y] = at(i); return (
+          <g key={i}><circle cx={x} cy={y} r={Math.max(1.4, dot * 0.2)} fill="#fff" opacity="0.5" /><path className="stich" d={star(x, y, dot)} fill="#ffe09a" opacity={i < stars ? 1 : 0} /></g>
+        ); })}
+      <path d="M32 40Q40 20 60 15" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity="0.45" />
+      {!fog && Array.from({ length: Math.min(over, 8) }, (_, i) => <path key={i} d={star([20, 122, 8, 134, 24, 116, 2, 138][i], [120, 122, 128, 130, 134, 135, 114, 116][i], 8)} fill="var(--bad)" />)}
+    </svg>
+  );
+}
 
 function IconBtn({ children, onClick, label }) {
   return (
-    <button aria-label={label} onClick={onClick} style={{ minWidth: 44, height: 44, padding: 0, borderRadius: 22, display: "grid", placeItems: "center", border: `1px solid ${C.line}`, background: C.card, color: C.text, fontSize: 16, cursor: "pointer" }}>
+    <button className="druck" aria-label={label} onClick={onClick} style={{ minWidth: 44, height: 44, padding: 0, borderRadius: 22, display: "grid", placeItems: "center", border: "none", background: C.card, color: C.text, fontSize: 16, cursor: "pointer" }}>
       {children}
     </button>
   );
@@ -202,26 +244,28 @@ function IconBtn({ children, onClick, label }) {
 
 function Section({ title, children, footer }) {
   return (
-    <div style={{ marginBottom: 20 }}>
-      {title && <div style={{ color: C.dim, fontSize: 16, fontWeight: 500, margin: "0 6px 6px" }}>{title}</div>}
-      <div style={{ background: C.card, borderRadius: 16, border: `1px solid ${C.line}`, overflow: "hidden" }}>{children}</div>
-      {footer && <div style={{ color: C.dim, fontSize: 13, margin: "8px 6px 0", lineHeight: 1.4 }}>{footer}</div>}
+    <div style={{ marginBottom: 22 }}>
+      {title && <div style={{ color: C.dim, fontSize: 16, fontWeight: 500, margin: "0 4px 6px" }}>{title}</div>}
+      <div style={{ borderTop: `1px solid ${C.line}`, borderBottom: `1px solid ${C.line}` }}>{children}</div>
+      {footer && <div style={{ color: C.dim, fontSize: 15, margin: "8px 4px 0", lineHeight: 1.35 }}>{footer}</div>}
     </div>
   );
 }
 
 function Row({ children, onClick, last }) {
   return (
-    <div onClick={onClick} style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 50, padding: "8px 14px", borderBottom: last ? "none" : `1px solid ${C.line}`, cursor: onClick ? "pointer" : "default" }}>
+    <div onClick={onClick} role={onClick ? "button" : undefined} tabIndex={onClick ? 0 : undefined} onKeyDown={onClick ? (e) => { if (e.key === "Enter" && e.target === e.currentTarget) onClick(); } : undefined}
+      style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 52, padding: "8px 4px", borderBottom: last ? "none" : `1px solid ${C.line}`, cursor: onClick ? "pointer" : "default" }}>
       {children}
     </div>
   );
 }
 
 function BigButton({ children, onClick, disabled, color = C.accent, style }) {
+  const main = color === C.accent, quiet = color === C.card2;
   return (
-    <button onClick={disabled ? undefined : onClick} disabled={disabled}
-      style={{ flex: 1, height: 50, borderRadius: 14, border: "none", background: disabled ? "var(--dis-bg)" : color, color: disabled ? "var(--dis-fg)" : color === C.card2 ? C.text : "#fff", fontSize: 17, fontWeight: 600, cursor: disabled ? "default" : "pointer", ...style }}>
+    <button className="stock" onClick={disabled ? undefined : onClick} disabled={disabled}
+      style={{ flex: 1, minWidth: 0, height: 50, borderRadius: 8, border: "none", boxShadow: disabled ? "none" : `0 3px 0 ${main ? "var(--edge)" : quiet ? "var(--line)" : "#6b1512"}`, background: disabled ? "var(--dis-bg)" : color, color: disabled ? "var(--dis-fg)" : main ? "var(--on)" : quiet ? C.text : "#fff", fontSize: 18, fontWeight: 700, padding: "0 6px", cursor: disabled ? "default" : "pointer", ...style }}>
       {children}
     </button>
   );
@@ -229,9 +273,9 @@ function BigButton({ children, onClick, disabled, color = C.accent, style }) {
 
 function BottomBar({ children, hint, hintColor }) {
   return (
-    <div style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 5, background: "linear-gradient(transparent, var(--bg) 22px)", padding: "24px 16px calc(env(safe-area-inset-bottom) + 14px)" }}>
+    <div style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 5, background: "linear-gradient(transparent, var(--bg) 22px)", padding: "28px 16px calc(env(safe-area-inset-bottom) + 14px)" }}>
       <div style={{ maxWidth: 560, margin: "0 auto" }}>
-        {hint && <div style={{ textAlign: "center", fontSize: 14, marginBottom: 8, color: hintColor || C.dim, fontWeight: 500 }}>{hint}</div>}
+        {hint && <div style={{ textAlign: "center", fontSize: 16, marginBottom: 8, color: hintColor || C.dim, fontWeight: 500 }}>{hint}</div>}
         <div style={{ display: "flex", gap: 10 }}>{children}</div>
       </div>
     </div>
@@ -241,7 +285,7 @@ function BottomBar({ children, hint, hintColor }) {
 // Zahl zwischen zwei großen Knöpfen
 function Stepper({ value, onChange, min = 0, max }) {
   const btn = (txt, d, label, dis) => (
-    <button aria-label={label} disabled={dis} onClick={() => onChange(value + d)}
+    <button className="druck" aria-label={label} disabled={dis} onClick={() => onChange(value + d)}
       style={{ width: 46, height: 46, borderRadius: 23, border: "none", background: dis ? "var(--step-bg)" : C.card2, color: dis ? "var(--step-fg)" : C.text, fontSize: 24, fontWeight: 600, lineHeight: 1, cursor: dis ? "default" : "pointer" }}>{txt}</button>
   );
   return (
@@ -253,13 +297,13 @@ function Stepper({ value, onChange, min = 0, max }) {
   );
 }
 
+// Reiter wie Lesezeichen: der offene ist unterstrichen
 function Segmented({ options, value, onChange }) {
   return (
-    <div style={{ display: "flex", gap: 4, background: C.card, border: `1px solid ${C.line}`, borderRadius: 12, padding: 4 }}>
+    <div style={{ display: "flex", borderBottom: `1px solid ${C.line}` }}>
       {options.map((o) => (
-        <button key={o.id} onClick={() => onChange(o.id)}
-          style={{ flex: 1, minWidth: 0, height: 40, borderRadius: 9, border: "none", fontSize: 15, fontWeight: 500, cursor: "pointer", padding: "0 4px",
-            background: value === o.id ? C.accent : "transparent", color: value === o.id ? "#fff" : C.dim }}>
+        <button key={o.id} aria-pressed={value === o.id} onClick={() => onChange(o.id)}
+          style={{ flex: 1, minWidth: 0, height: 46, border: "none", borderBottom: `3px solid ${value === o.id ? C.gold : "transparent"}`, marginBottom: -1, fontSize: 17, fontWeight: value === o.id ? 700 : 500, cursor: "pointer", padding: "0 4px", background: "transparent", color: value === o.id ? C.text : C.dim }}>
           {o.name}
         </button>
       ))}
@@ -269,10 +313,10 @@ function Segmented({ options, value, onChange }) {
 
 function Sheet({ title, onClose, children }) {
   return (
-    <div onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 20, background: "#0008", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
-      <div className="pop" onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 560, background: "var(--sheet)", borderRadius: "20px 20px 0 0", border: `1px solid ${C.line}`, padding: "14px 16px calc(env(safe-area-inset-bottom) + 18px)", maxHeight: "88vh", overflowY: "auto" }}>
+    <div onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 20, background: "#0009", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+      <div className="pop" role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 560, background: "var(--sheet)", borderRadius: "20px 20px 0 0", borderTop: `1px solid ${C.line}`, padding: "14px 16px calc(env(safe-area-inset-bottom) + 20px)", maxHeight: "88vh", overflowY: "auto" }}>
         <div style={{ display: "grid", gridTemplateColumns: "44px 1fr 44px", alignItems: "center", marginBottom: 10 }}>
-          <div style={{ gridColumn: 2, fontSize: 19, fontWeight: 600, textAlign: "center" }}>{title}</div>
+          <div style={{ gridColumn: 2, fontSize: 19, fontWeight: 700, textAlign: "center" }}>{title}</div>
           <button aria-label="Schließen" onClick={onClose} style={{ width: 44, height: 44, borderRadius: 22, border: "none", background: C.card2, color: C.text, display: "grid", placeItems: "center", cursor: "pointer" }}><Icon name="close" /></button>
         </div>
         {children}
@@ -283,26 +327,33 @@ function Sheet({ title, onClose, children }) {
 
 function Choice({ label, desc, selected, onClick }) {
   return (
-    <button onClick={onClick} style={{ display: "block", width: "100%", textAlign: "left", padding: "12px 14px", marginBottom: 8, borderRadius: 14, cursor: "pointer",
-      border: `2px solid ${selected ? C.accent : C.line}`, background: selected ? "#8b6cff22" : C.card, color: C.text }}>
-      <div style={{ fontSize: 16, fontWeight: 600 }}>{label}</div>
-      {desc && <div style={{ fontSize: 13, color: C.dim, marginTop: 3, lineHeight: 1.35 }}>{desc}</div>}
+    <button onClick={onClick} style={{ display: "block", width: "100%", textAlign: "left", padding: "12px 14px", marginBottom: 8, borderRadius: 8, cursor: "pointer",
+      border: `2px solid ${selected ? C.gold : "transparent"}`, background: selected ? "var(--pick)" : C.card, color: C.text }}>
+      <div style={{ fontSize: 17, fontWeight: 700 }}>{label}</div>
+      {desc && <div style={{ fontSize: 15, color: C.dim, marginTop: 3, lineHeight: 1.35 }}>{desc}</div>}
     </button>
   );
 }
 
-// Trumpffarbe: jede Farbe ist schon vor dem Antippen zu sehen
-const TRUMP_INK = { gruen: "#06280f", gelb: "#2b2000" }; // dunkle Schrift auf hellen Farben
+// Trumpffarbe als geschliffener Stein: jede Farbe ist schon vor dem Antippen zu sehen
+function Gem({ color, none, size = 26 }) {
+  return (
+    <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true" style={{ flexShrink: 0 }}>
+      {none ? <path d="M9 4H23L30 13 16 29 2 13Z" fill="none" stroke="currentColor" strokeWidth="2.500" strokeLinejoin="round" strokeDasharray="4 3" />
+        : <><path d="M9 4H23L30 13 16 29 2 13Z" fill={color} /><path d="M9 4L12 13H2ZM23 4L20 13H30ZM12 13H20L16 29Z" fill="#fff" opacity="0.300" /></>}
+    </svg>
+  );
+}
 function TrumpPicker({ value, onChange }) {
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 6 }}>
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 4 }}>
       {TRUMPS.map((t) => {
         const on = value === t.id;
         return (
-          <button key={t.id} aria-pressed={on} onClick={() => onChange(t.id)}
-            style={{ height: 58, borderRadius: 14, cursor: "pointer", fontSize: 14, fontWeight: 600, padding: 0, display: "grid", placeItems: "center", alignContent: "center", gap: 5,
-              border: `2px solid ${on ? t.color : C.line}`, background: on ? t.color : C.card, color: on ? TRUMP_INK[t.id] || "#fff" : C.text }}>
-            <span style={{ width: 16, height: 16, borderRadius: 8, background: on ? "currentColor" : t.color }} />{t.name}
+          <button key={t.id} className="druck" aria-pressed={on} onClick={() => onChange(t.id)}
+            style={{ minWidth: 0, height: 62, borderRadius: 8, cursor: "pointer", fontSize: 15, fontWeight: on ? 700 : 500, padding: 0, display: "grid", placeItems: "center", alignContent: "center", gap: 4,
+              border: `2px solid ${on ? C.gold : "transparent"}`, background: on ? "var(--pick)" : "transparent", color: C.text }}>
+            <Gem color={t.color} none={t.id === "keiner"} />{t.name}
           </button>
         );
       })}
@@ -315,31 +366,31 @@ function GameGroup({ title, games, onOpen }) {
   return (
     <div style={{ marginBottom: 22 }}>
       <div style={{ fontSize: 16, fontWeight: 500, color: C.dim, margin: "0 6px 8px" }}>{title}</div>
-      <div style={{ display: "grid", gap: 10 }}>
+      <div style={{ borderTop: `1px solid ${C.line}` }}>
         {games.map((g) => {
           const fin = isFinished(g);
           const rank = ranking(g);
           const cut = { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };
           return (
             <button key={g.id} onClick={() => onOpen(g.id)}
-              style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 18, padding: "13px 16px", color: C.text, cursor: "pointer", textAlign: "left", width: "100%", minWidth: 0 }}>
+              style={{ display: "block", background: "transparent", border: "none", borderBottom: `1px solid ${C.line}`, padding: "13px 4px", color: C.text, cursor: "pointer", textAlign: "left", width: "100%", minWidth: 0 }}>
               <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
-                <span style={{ flex: 1, minWidth: 0, fontSize: 18, fontWeight: 600, ...cut }}>{g.name}</span>
-                <span style={{ fontSize: 14, color: C.dim }}>{fin ? formatDate(g.created) : `Runde ${doneCount(g) + 1} von ${roundCount(g)}`}</span>
+                <span style={{ flex: 1, minWidth: 0, fontSize: 20, fontWeight: 700, ...cut }}>{g.name}</span>
+                <span style={{ fontSize: 15, color: C.dim }}>{fin ? formatDate(g.created) : `Runde ${doneCount(g) + 1} von ${roundCount(g)}`}</span>
               </div>
               {fin ? (
                 <div style={{ marginTop: 6, display: "grid", gap: 2 }}>
                   {rank.slice(0, 3).map((r) => (
-                    <div key={r.p} style={{ display: "flex", gap: 8, fontSize: 15, color: r.place === 1 ? C.text : C.dim, fontWeight: r.place === 1 ? 600 : 400 }}>
-                      <span style={{ width: 22 }}>{medal(r.place)}</span><span style={{ flex: 1, minWidth: 0, ...cut }}>{r.name}</span><span>{r.score}</span>
+                    <div key={r.p} style={{ display: "flex", gap: 8, fontSize: 16, color: r.place === 1 ? C.text : C.dim, fontWeight: r.place === 1 ? 600 : 400 }}>
+                      <span style={{ width: 22 }}>{medal(r.place, 20)}</span><span style={{ flex: 1, minWidth: 0, ...cut }}>{r.name}</span><span>{r.score}</span>
                     </div>
                   ))}
-                  {rank.length > 3 && <div style={{ fontSize: 14, color: C.dim, paddingLeft: 30 }}>und {rank.length - 3} weitere</div>}
+                  {rank.length > 3 && <div style={{ fontSize: 15, color: C.dim, paddingLeft: 30 }}>und {rank.length - 3} weitere</div>}
                 </div>
               ) : (
                 <>
-                  <div style={{ fontSize: 15, color: C.dim, margin: "3px 0 9px", ...cut }}>{doneCount(g) > 0 ? <><span style={{ color: C.text }}>{rank.filter((r) => r.place === 1).map((r) => r.name).join(" & ")}</span> führt mit {rank[0].score}</> : g.players.join(", ")}</div>
-                  <div className="bar"><i style={{ width: `${(doneCount(g) / roundCount(g)) * 100}%`, background: C.accent }} /></div>
+                  <div style={{ fontSize: 16, color: C.dim, margin: "3px 0 9px", ...cut }}>{doneCount(g) > 0 ? <><span style={{ color: C.text }}>{rank.filter((r) => r.place === 1).map((r) => r.name).join(" & ")}</span> führt mit {rank[0].score}</> : g.players.join(", ")}</div>
+                  <div className="bar"><i style={{ width: `${(doneCount(g) / roundCount(g)) * 100}%` }} /></div>
                 </>
               )}
             </button>
@@ -355,18 +406,17 @@ function GameList({ games, onOpen, onNew, onSettings }) {
   const sorted = [...games].sort((a, b) => b.created - a.created);
   return (
     <div style={page}>
-      <TopBar left={<div style={{ display: "flex", gap: 8 }}><IconBtn label="Startmenü" onClick={() => { location.href = "../"; }}><Icon name="home" /></IconBtn><IconBtn label="Einstellungen" onClick={onSettings}><Icon name="gear" /></IconBtn></div>} title="🧙 Wizard Block" right={<IconBtn label="Neues Spiel" onClick={onNew}><Icon name="plus" /></IconBtn>} />
-      {sorted.length === 0 && (
-        <div style={{ textAlign: "center", padding: "60px 20px", color: C.dim }}>
-          <div style={{ fontSize: 64, marginBottom: 12 }}>🔮</div>
-          <div style={{ fontSize: 18, color: C.text, marginBottom: 6 }}>Noch keine Spiele</div>
-          <div style={{ marginBottom: 24 }}>Leg ein neues Spiel an und los geht's.</div>
-          <BigButton onClick={onNew} style={{ width: "100%", maxWidth: 260 }}>Neues Spiel</BigButton>
+      <TopBar left={<IconBtn label="Startmenü" onClick={() => { location.href = "../"; }}><Icon name="home" /></IconBtn>} right={<IconBtn label="Einstellungen" onClick={onSettings}><Icon name="gear" /></IconBtn>} />
+      {sorted.length === 0 ? (
+        <div style={{ textAlign: "center", padding: "4vh 8px 0" }}>
+          <Ball places={13} stars={0} size={200} />
+          <h1 className="titel" style={{ fontSize: 44, margin: "22px 0 10px" }}>Wizard Block</h1>
+          <div style={{ color: C.dim, fontSize: 18, lineHeight: 1.35, textWrap: "balance" }}>Noch ist die Kugel leer. Legt ein Spiel an und sagt voraus, wie viele Stiche ihr macht.</div>
         </div>
-      )}
+      ) : <h1 className="titel" style={{ fontSize: 40, margin: "4px 4px 20px" }}>Wizard Block</h1>}
       <GameGroup title="Läuft gerade" games={sorted.filter((g) => !isFinished(g))} onOpen={onOpen} />
       <GameGroup title="Beendet" games={sorted.filter(isFinished)} onOpen={onOpen} />
-      {sorted.length > 0 && <BottomBar><BigButton onClick={onNew}>Neues Spiel</BigButton></BottomBar>}
+      <BottomBar><BigButton onClick={onNew}>Neues Spiel</BigButton></BottomBar>
     </div>
   );
 }
@@ -401,7 +451,7 @@ function GameOptions({ opts, setOpts, playerCount, children }) {
       {sheet === "edition" && (
         <Sheet title="Edition auswählen" onClose={() => setSheet(null)}>
           {Object.entries(EDITIONS).map(([id, e]) => (
-            <Choice key={id} label={e.name} desc={e.specials ? "Mit Sonderkarten: Bombe 💣 und Wolke ☁️ werden beim Ergebnis berücksichtigt." : "Klassisches Spiel mit 60 Karten."}
+            <Choice key={id} label={e.name} desc={e.specials ? "Mit Sonderkarten: Bombe und Wolke werden beim Ergebnis berücksichtigt." : "Klassisches Spiel mit 60 Karten."}
               selected={edition === id} onClick={() => { set({ edition: id }); setSheet(null); }} />
           ))}
         </Sheet>
@@ -410,10 +460,10 @@ function GameOptions({ opts, setOpts, playerCount, children }) {
         <Sheet title="Wähle die Rundenanzahl" onClose={() => setSheet(null)}>
           <Choice label="Standard" desc="60 Karten ÷ Spieler (3 → 20, 4 → 15, 5 → 12, 6 → 10, 7 → 8, 8 → 7 Runden …)" selected={roundsMode === "standard"} onClick={() => { set({ roundsMode: "standard" }); setSheet(null); }} />
           <Choice label="Alle Karten verteilen" desc={`Alle ${EDITIONS[edition].deck} Karten der Edition werden verteilt.`} selected={roundsMode === "all"} onClick={() => { set({ roundsMode: "all" }); setSheet(null); }} />
-          <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", borderRadius: 14, border: `2px solid ${roundsMode === "custom" ? C.accent : C.line}`, background: C.card }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", borderRadius: 8, border: `2px solid ${roundsMode === "custom" ? C.gold : "transparent"}`, background: roundsMode === "custom" ? "var(--pick)" : C.card }}>
             <div style={{ flex: 1 }} onClick={() => set({ roundsMode: "custom" })}>
-              <div style={{ fontWeight: 600 }}>Eigene Anzahl</div>
-              <div style={{ fontSize: 13, color: C.dim }}>{customRounds} Runden</div>
+              <div style={{ fontWeight: 700 }}>Eigene Anzahl</div>
+              <div style={{ fontSize: 15, color: C.dim }}>{customRounds} Runden</div>
             </div>
             <Stepper value={customRounds} min={1} max={30} onChange={(v) => set({ customRounds: v, roundsMode: "custom" })} />
           </div>
@@ -423,7 +473,7 @@ function GameOptions({ opts, setOpts, playerCount, children }) {
   );
 }
 
-// Bearbeitbare Spielerliste; Reihenfolge per Drag & Drop am Griff ⠿ (Maus und Touch)
+// Bearbeitbare Spielerliste; Reihenfolge per Drag & Drop am Griff (Maus und Touch)
 function PlayerRows({ players, setPlayers, showDealer }) {
   const rowRefs = useRef([]);
   const [drag, setDrag] = useState(null);
@@ -457,21 +507,21 @@ function PlayerRows({ players, setPlayers, showDealer }) {
     <>
       {players.map((p, i) => (
         <div key={i} ref={(el) => (rowRefs.current[i] = el)}
-          style={{ background: drag === i ? "#8b6cff33" : "transparent", boxShadow: drag === i ? `inset 0 0 0 2px ${C.accent}` : "none", transition: "background .15s" }}>
+          style={{ background: drag === i ? "var(--pick)" : "transparent", boxShadow: drag === i ? `inset 0 0 0 2px ${C.gold}` : "none", transition: "background .15s" }}>
           <Row>
-            <button aria-label="Entfernen" onClick={() => setPlayers(players.filter((_, j) => j !== i))} style={{ width: 44, height: 44, margin: "0 -8px 0 -12px", border: "none", background: "transparent", color: C.dim, display: "grid", placeItems: "center", cursor: "pointer", flexShrink: 0 }}><Icon name="close" /></button>
+            <button aria-label="Entfernen" onClick={() => setPlayers(players.filter((_, j) => j !== i))} style={{ width: 44, height: 44, margin: "0 -8px 0 -10px", border: "none", background: "transparent", color: C.dim, display: "grid", placeItems: "center", cursor: "pointer", flexShrink: 0 }}><Icon name="close" /></button>
             <input style={textInput} autoComplete="off" placeholder={`Spieler ${i + 1}`} value={p} onChange={(e) => setPlayer(i, e.target.value)} />
             {showDealer && p.trim() && (i === players.map((x) => x.trim()).findLastIndex(Boolean)
-              ? <span style={{ fontSize: 14, fontWeight: 600, color: "#1b1c3a", background: "#ffcc4d", borderRadius: 18, padding: "0 12px", lineHeight: "36px" }}>Geber</span>
+              ? <span style={{ fontSize: 15, fontWeight: 700, color: "var(--on)", background: C.accent, borderRadius: 8, padding: "0 11px", lineHeight: "44px" }}>Geber</span>
               : <button aria-label={`${p} als Geber`} onClick={() => makeDealer(i)}
-                  style={{ fontSize: 14, height: 36, color: C.dim, background: "transparent", border: `1px solid ${C.line}`, borderRadius: 18, padding: "0 12px", cursor: "pointer" }}>Geber</button>)}
+                  style={{ fontSize: 15, height: 44, color: C.dim, background: "transparent", border: `1px solid ${C.line}`, borderRadius: 8, padding: "0 10px", cursor: "pointer" }}>Geber</button>)}
             <span aria-label="Verschieben" role="button" onPointerDown={startDrag(i)} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}
-              style={{ touchAction: "none", cursor: drag === null ? "grab" : "grabbing", color: drag === i ? C.text : C.dim, fontSize: 24, lineHeight: 1, padding: "10px 4px 10px 10px", userSelect: "none", WebkitUserSelect: "none" }}>⠿</span>
+              style={{ touchAction: "none", cursor: drag === null ? "grab" : "grabbing", color: drag === i ? C.text : C.dim, width: 36, height: 44, marginRight: -4, display: "grid", placeItems: "center", flexShrink: 0, userSelect: "none", WebkitUserSelect: "none" }}><Icon name="grip" /></span>
           </Row>
         </div>
       ))}
       <Row onClick={() => setPlayers([...players, ""])} last>
-        <span style={{ width: 26, height: 26, borderRadius: 13, background: C.good, color: "#fff", fontSize: 18, lineHeight: "26px", textAlign: "center" }}>+</span>
+        <span style={{ color: C.good, display: "grid", marginLeft: 2 }}><Icon name="plus" /></span>
         <span style={{ color: C.good }}>Neuen Spieler hinzufügen</span>
       </Row>
     </>
@@ -522,7 +572,7 @@ function NewGame({ defaults, onCancel, onCreate }) {
               const on = picked(f);
               return (
                 <button key={f} onClick={() => toggleFavorite(f)}
-                  style={{ padding: "0 16px", height: 44, borderRadius: 22, fontSize: 16, cursor: "pointer", border: `1px solid ${on ? C.accent : C.line}`, background: on ? C.accent : C.card, color: on ? "#fff" : C.text }}>
+                  style={{ padding: "0 14px", height: 44, borderRadius: 8, fontSize: 17, fontWeight: 500, cursor: "pointer", border: `1px solid ${on ? C.accent : C.line}`, background: on ? C.accent : "transparent", color: on ? "var(--on)" : C.text }}>
                   {on ? "✓ " : "+ "}{f}
                 </button>
               );
@@ -531,7 +581,7 @@ function NewGame({ defaults, onCancel, onCreate }) {
         </div>
       )}
 
-      <Section title={`Spieler (${n})`} footer="Gib die Spieler am besten in der Reihenfolge ein, in der ihr sitzt – mit ⠿ kannst du sie verschieben. Der Spieler ganz unten ist in Runde 1 der Geber – tippe bei einem anderen auf „Geber“, dann rutscht er nach unten und die Reihe rückt entsprechend nach. Mehr als 6 Spieler gehen auch – dann gibt es entsprechend weniger Runden.">
+      <Section title={`Spieler (${n})`} footer="Gib die Spieler am besten in der Reihenfolge ein, in der ihr sitzt – am Griff rechts kannst du sie verschieben. Der Spieler ganz unten ist in Runde 1 der Geber – tippe bei einem anderen auf „Geber“, dann rutscht er nach unten und die Reihe rückt entsprechend nach. Mehr als 6 Spieler gehen auch – dann gibt es entsprechend weniger Runden.">
         <PlayerRows players={players} setPlayers={(p) => { setPlayers(p); setError(""); }} showDealer />
       </Section>
 
@@ -544,11 +594,11 @@ function NewGame({ defaults, onCancel, onCreate }) {
           <div style={{ color: C.dim, textAlign: "center", marginBottom: 12, lineHeight: 1.4 }}>
             Wizard ist eigentlich für 3 bis 6 Spieler. Mit mehr Spielern gibt es mit einem Deck nur wenige Runden.
           </div>
-          <div style={{ background: "#ffcc4d1a", border: "1px solid #ffcc4d55", borderRadius: 14, padding: "12px 14px", marginBottom: 16, fontSize: 14, lineHeight: 1.45 }}>
-            💡 <b>Empfehlung:</b> Nehmt zwei unterschiedliche Decks mit verschiedenen Kartenrückseiten bzw. Farben – zum Beispiel das Standard-Deck und die <b>Wizard Junior Edition</b> dazugemischt. So kann man die Karten nach dem Spiel leicht wieder auseinandersortieren.
+          <div style={{ borderLeft: `3px solid ${C.gold}`, padding: "2px 0 2px 12px", marginBottom: 18, fontSize: 16, lineHeight: 1.4 }}>
+            <b>Empfehlung:</b> Nehmt zwei unterschiedliche Decks mit verschiedenen Kartenrückseiten bzw. Farben – zum Beispiel das Standard-Deck und die <b>Wizard Junior Edition</b> dazugemischt. So kann man die Karten nach dem Spiel leicht wieder auseinandersortieren.
           </div>
-          <Choice label={`🃏🃏 Mit zwei Decks spielen (${roundsWith(2)} Runden)`} onClick={() => { setAskDecks(false); create(2); }} />
-          <Choice label={`🃏 Mit einem Deck weiterspielen (${roundsWith(1)} Runden)`} onClick={() => { setAskDecks(false); create(1); }} />
+          <Choice label={`Mit zwei Decks spielen (${roundsWith(2)} Runden)`} onClick={() => { setAskDecks(false); create(2); }} />
+          <Choice label={`Mit einem Deck weiterspielen (${roundsWith(1)} Runden)`} onClick={() => { setAskDecks(false); create(1); }} />
         </Sheet>
       )}
     </div>
@@ -568,7 +618,7 @@ function Settings({ defaults, setDefaults, onBack }) {
   return (
     <div style={page} className="pop">
       <TopBar left={<IconBtn label="Spiele" onClick={() => (dirty ? setConfirmLeave(true) : onBack())}><Icon name="back" /></IconBtn>} title="Einstellungen" />
-      <div style={{ color: C.dim, fontSize: 14, margin: "0 6px 14px", lineHeight: 1.4 }}>Diese Werte sind bei jedem neuen Spiel schon vorausgewählt. Sie bleiben auf diesem Gerät gespeichert, auch in der App auf dem Home-Bildschirm.</div>
+      <div style={{ color: C.dim, fontSize: 16, margin: "0 4px 18px", lineHeight: 1.35 }}>Diese Werte sind bei jedem neuen Spiel schon vorausgewählt. Sie bleiben auf diesem Gerät gespeichert, auch in der App auf dem Home-Bildschirm.</div>
       <GameOptions opts={draft} setOpts={edit} playerCount={favorites.length} />
       <Section title="Standardspieler" footer="Standardspieler erscheinen beim neuen Spiel als Liste zum Antippen.">
         <PlayerRows players={draft.players} setPlayers={(players) => edit({ ...draft, players })} />
@@ -590,18 +640,23 @@ function Settings({ defaults, setDefaults, onBack }) {
   );
 }
 
-// Treppchen für die ersten drei
+// Drei Kerzen für die ersten drei: wer führt, dessen Kerze ist am längsten. Die Höhe folgt dem Abstand in Punkten.
 function Podium({ rank }) {
-  const heights = [84, 62, 46];
+  const top = rank[0].score, span = Math.max(40, top - rank[2].score);
   return (
-    <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "center", gap: 8, margin: "4px 0 18px" }}>
+    <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "center", gap: 8, margin: "0 0 20px" }}>
       {[1, 0, 2].map((i) => {
-        const r = rank[i];
+        const r = rank[i], h = Math.round(44 + 56 * (1 - (top - r.score) / span));
         return (
-          <div key={r.p} style={{ flex: 1, maxWidth: 120, minWidth: 0, textAlign: "center" }}>
-            <div style={{ fontSize: i === 0 ? 34 : 26, lineHeight: 1.2 }}>{medal(r.place)}</div>
-            <div style={{ fontSize: 16, fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", margin: "2px 0 6px" }}>{r.name}</div>
-            <div style={{ height: heights[r.place - 1], borderRadius: "14px 14px 0 0", background: r.place === 1 ? C.accent : C.card2, color: r.place === 1 ? "#fff" : C.text, fontSize: r.place === 1 ? 28 : 22, fontWeight: 700, paddingTop: 7 }}>{r.score}</div>
+          <div key={r.p} style={{ flex: 1, maxWidth: 130, minWidth: 0, textAlign: "center" }}>
+            <svg viewBox={`0 0 60 ${h + 34}`} width="60" height={h + 34} aria-hidden="true" style={{ display: "block", margin: "0 auto" }}>
+              <path d="M30 2Q41 14 36 22 34 27 30 27 26 27 24 22 20 14 30 2Z" fill={r.place === 1 ? "#ffcf5c" : "#e58f3c"} /><path d="M30 13Q34 19 32 23 30 26 28 23 26 19 30 13Z" fill="#fff3cf" />
+              <path d="M29 25H31V32H29Z" fill="var(--text)" />
+              <path d={`M17 34Q17 30 22 30H38Q43 30 43 34V${h + 24}H17Z`} fill={r.place === 1 ? "#f4e3c1" : "#d3b9a8"} /><path d={`M43 34V${30 + h * 0.4}Q40 ${34 + h * 0.4} 38 ${30 + h * 0.4}V40Q36 36 33 38 30 34 27 37V30H38Q43 30 43 34Z`} fill="#fff8e6" />
+              <path d={`M4 ${h + 24}H56Q54 ${h + 33} 30 ${h + 33} 6 ${h + 33} 4 ${h + 24}Z`} fill="var(--messing)" />
+            </svg>
+            <div style={{ fontSize: 17, fontWeight: r.place === 1 ? 700 : 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", marginTop: 6 }}>{r.name}</div>
+            <div style={{ fontWeight: 800, lineHeight: 1.1, fontSize: r.place === 1 ? 30 : 24, color: r.score < 0 ? C.bad : r.place === 1 ? C.gold : C.text }}>{r.score}</div>
           </div>
         );
       })}
@@ -622,7 +677,7 @@ function GameView({ game, onBack, onOpenRound, onDelete, justFinished, onEndSeen
   const status = (r) => {
     const rd = game.rounds[r];
     if (rd && rd.done) return <span style={{ color: C.good }}><Icon name="check" /></span>;
-    if (rd && rd.bidsDone) return <span style={{ color: C.gold, fontSize: 14, fontWeight: 600 }}>Ergebnis fehlt</span>;
+    if (rd && rd.bidsDone) return <span style={{ color: C.gold, fontSize: 15, fontWeight: 700 }}>Ergebnis fehlt</span>;
     return <span style={{ color: C.dim, transform: "scaleX(-1)" }}><Icon name="back" /></span>;
   };
 
@@ -640,17 +695,17 @@ function GameView({ game, onBack, onOpenRound, onDelete, justFinished, onEndSeen
           <Section title={fin ? "Endstand" : `Stand nach ${doneCount(game)} von ${total} Runden`}>
             {rank.map((r, i) => (
               <Row key={r.p} last={i === rank.length - 1}>
-                <span style={{ width: 34, fontSize: r.place <= 3 ? 22 : 16, textAlign: "center", color: C.dim }}>{medal(r.place)}</span>
-                <span style={{ flex: 1, fontSize: 17 }}>{r.name}</span>
-                <span style={{ fontSize: 19, fontWeight: 600, color: r.score < 0 ? C.bad : C.text }}>{r.score}</span>
+                <span style={{ width: 34, fontSize: 17, textAlign: "center", color: C.dim }}>{medal(r.place)}</span>
+                <span style={{ flex: 1, minWidth: 0, fontSize: 18, overflowWrap: "anywhere" }}>{r.name}</span>
+                <span style={{ fontSize: 20, fontWeight: 700, color: r.score < 0 ? C.bad : C.text }}>{r.score}</span>
               </Row>
             ))}
           </Section>
           <Section title="Runden">
             {Array.from({ length: total }, (_, r) => (
               <Row key={r} onClick={() => onOpenRound(r)} last={r === total - 1}>
-                <span style={{ flex: 1, fontSize: 17, fontWeight: !fin && r === nextRound ? 600 : 400 }}>Runde {r + 1}</span>
-                <span style={{ color: C.dim, fontSize: 14 }}>{game.players[dealerOf(game, r)]} gibt</span>
+                <span style={{ flex: 1, fontSize: 17, fontWeight: !fin && r === nextRound ? 700 : 400, whiteSpace: "nowrap" }}>Runde {r + 1}</span>
+                <span style={{ color: C.dim, fontSize: 15, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{game.players[dealerOf(game, r)]} gibt</span>
                 <span style={{ minWidth: 24, display: "grid", placeItems: "center" }}>{status(r)}</span>
               </Row>
             ))}
@@ -661,7 +716,7 @@ function GameView({ game, onBack, onOpenRound, onDelete, justFinished, onEndSeen
       {tab === "block" && (
         <>
           <ScoreBlock game={game} onOpenRound={onOpenRound} />
-          <div style={{ color: C.dim, fontSize: 14, textAlign: "center", padding: "8px 0 4px" }}>Klein: Ansage · Groß: Punktestand</div>
+          <div style={{ color: C.dim, fontSize: 15, textAlign: "center", padding: "8px 0 4px" }}>Klein: Ansage · Groß: Punktestand</div>
         </>
       )}
 
@@ -675,10 +730,10 @@ function GameView({ game, onBack, onOpenRound, onDelete, justFinished, onEndSeen
             <Row last><span style={{ flex: 1 }}>Erstellt</span><span style={{ color: C.dim }}>{formatDate(game.created)}</span></Row>
           </Section>
           <Section title="Punkte" footer="Richtig angesagt: 20 Punkte + 10 pro Stich. Daneben: −10 Punkte pro Stich Abweichung.">
-            <Row last><span style={{ flex: 1 }}>Bombe 💣 / Wolke ☁️</span><span style={{ color: C.dim }}>{EDITIONS[game.edition].specials ? "an" : "aus"}</span></Row>
+            <Row last><span style={{ flex: 1 }}>Bombe und Wolke</span><span style={{ color: C.dim }}>{EDITIONS[game.edition].specials ? "an" : "aus"}</span></Row>
           </Section>
           <GuideSection />
-          <BigButton color="#b91c1c" onClick={() => setConfirmDelete(true)} style={{ width: "100%" }}>Spiel löschen</BigButton>
+          <BigButton color="#a8241c" onClick={() => setConfirmDelete(true)} style={{ width: "100%" }}>Spiel löschen</BigButton>
         </>
       )}
 
@@ -691,15 +746,15 @@ function GameView({ game, onBack, onOpenRound, onDelete, justFinished, onEndSeen
       )}
 
       {justFinished && fin && (
-        <Sheet title="🏆 Spiel beendet!" onClose={onEndSeen}>
+        <Sheet title="Spiel beendet!" onClose={onEndSeen}>
           <div style={{ textAlign: "center", marginBottom: 14 }}>
-            <div style={{ fontSize: 22, fontWeight: 700, color: C.gold }}>{rank.filter((r) => r.place === 1).map((r) => r.name).join(" & ")}</div>
+            <div className="titel" style={{ fontSize: 34, color: C.gold, overflowWrap: "anywhere" }}>{rank.filter((r) => r.place === 1).map((r) => r.name).join(" & ")}</div>
             <div style={{ color: C.dim }}>gewinnt mit {rank[0].score} Punkten</div>
           </div>
-          <div style={{ background: C.card, borderRadius: 14, border: `1px solid ${C.line}`, marginBottom: 16 }}>
+          <div style={{ borderTop: `1px solid ${C.line}`, borderBottom: `1px solid ${C.line}`, marginBottom: 16 }}>
             {rank.map((r, i) => (
               <Row key={r.p} last={i === rank.length - 1}>
-                <span style={{ width: 30, textAlign: "center", color: C.dim }}>{medal(r.place)}</span>
+                <span style={{ width: 32, textAlign: "center", color: C.dim }}>{medal(r.place)}</span>
                 <span style={{ flex: 1 }}>{r.name}</span>
                 <span style={{ fontWeight: 600, color: r.score < 0 ? C.bad : C.text }}>{r.score}</span>
               </Row>
@@ -707,7 +762,7 @@ function GameView({ game, onBack, onOpenRound, onDelete, justFinished, onEndSeen
           </div>
           <div style={{ color: C.dim, textAlign: "center", marginBottom: 12 }}>Was soll mit dem Spiel passieren?</div>
           <div style={{ display: "flex", gap: 10 }}>
-            <BigButton color="#b91c1c" onClick={onDelete}>Löschen</BigButton>
+            <BigButton color="#a8241c" onClick={onDelete}>Löschen</BigButton>
             <BigButton onClick={onEndSeen}>Behalten</BigButton>
           </div>
         </Sheet>
@@ -718,7 +773,7 @@ function GameView({ game, onBack, onOpenRound, onDelete, justFinished, onEndSeen
           <div style={{ color: C.dim, textAlign: "center", marginBottom: 16 }}>„{game.name}" wird endgültig gelöscht.</div>
           <div style={{ display: "flex", gap: 10 }}>
             <BigButton color={C.card2} onClick={() => setConfirmDelete(false)}>Abbrechen</BigButton>
-            <BigButton color="#b91c1c" onClick={onDelete}>Löschen</BigButton>
+            <BigButton color="#a8241c" onClick={onDelete}>Löschen</BigButton>
           </div>
         </Sheet>
       )}
@@ -736,7 +791,7 @@ function ScoreBlock({ game, onOpenRound }) {
   // aktuelle Runde beim Öffnen ins Bild holen
   useEffect(() => { if (cur.current) box.current.scrollTop = cur.current.offsetTop - box.current.clientHeight / 2; }, []);
   return (
-    <div ref={box} style={{ background: C.card, borderRadius: 16, border: `1px solid ${C.line}`, overflow: "auto", minHeight: 0, WebkitOverflowScrolling: "touch" }}>
+    <div ref={box} style={{ borderTop: `2px solid ${C.gold}`, borderBottom: `1px solid ${C.line}`, overflow: "auto", minHeight: 0, WebkitOverflowScrolling: "touch" }}>
       <table className="block-table">
         <thead>
           <tr>
@@ -751,14 +806,14 @@ function ScoreBlock({ game, onOpenRound }) {
               <tr key={r} ref={r === now ? cur : null} className={r === now ? "cur" : ""} onClick={() => onOpenRound(r)} style={{ cursor: "pointer" }}>
                 <td>{r + 1}</td>
                 {game.players.map((_, p) => {
-                  if (!rd || !rd.bidsDone) return <td key={p} style={{ color: "var(--faint)" }}>·</td>;
+                  if (!rd || !rd.bidsDone) return <td key={p} style={{ color: C.dim }}>·</td>;
                   const showBid = !isSecret(game.rule) || rd.done;
                   if (!rd.done) return <td key={p}><span className="bid" style={{ margin: 0 }}>{showBid ? `sagt ${rd.bids[p]}` : "?"}</span></td>;
                   const s = roundScore(rd, p);
                   running[p] += s;
                   return (
                     <td key={p} style={{ fontWeight: 600, color: s > 0 ? C.good : C.bad }}>
-                      <span className="bid">{effectiveBid(rd, p)}{rd.cloud && rd.cloud.player === p ? "☁️" : ""}</span>{running[p]}
+                      <span className="bid">{effectiveBid(rd, p)}{rd.cloud && rd.cloud.player === p ? <Icon name="cloud" size={15} /> : ""}</span>{running[p]}
                     </td>
                   );
                 })}
@@ -773,58 +828,58 @@ function ScoreBlock({ game, onOpenRound }) {
 
 // ── Spielanleitung (Kurzfassung der Wizard-Regeln, Jubiläumsausgabe) ─────────
 const GUIDE = [
-  { t: "🎯 Ziel des Spiels", b: [
+  { t: "Ziel des Spiels", b: [
     "In jeder Runde sagt ihr vorher, wie viele Stiche ihr gewinnen werdet. Wer genau richtig liegt, bekommt Punkte – wer daneben liegt, verliert welche.",
     "Wer am Ende die meisten Punkte hat, gewinnt. Bei Gleichstand gewinnen alle Gleichplatzierten.",
   ]},
-  { t: "🧰 Vorbereitung", b: [
+  { t: "Vorbereitung", b: [
     "Die Karten: 60 Charakterkarten in vier Farben (1–13), dazu je Farbe ein Wizard (W) und ein Narr (N).",
     "Rundenanzahl: 60 Karten ÷ Spieler – bei 3 Spielern 20 Runden, bei 4 → 15, bei 5 → 12, bei 6 → 10.",
     "Eine Person gibt in Runde 1, danach wandert das Geben im Uhrzeigersinn weiter. In dieser App: Wer in der Spielerliste ganz unten steht, gibt in Runde 1.",
   ]},
-  { t: "🃏 1. Karten verteilen & Trumpf", b: [
+  { t: "1. Karten verteilen & Trumpf", b: [
     "In Runde 1 bekommt jeder 1 Karte, in Runde 2 zwei Karten usw.",
     "Die oberste Karte vom Reststapel wird aufgedeckt und bestimmt die Trumpffarbe.",
     "Ist es ein Wizard, darf der Geber die Trumpffarbe frei wählen. Ist es ein Narr, gibt es keinen Trumpf.",
     "In der letzten Runde werden alle Karten verteilt – dann gibt es keinen Trumpf.",
   ]},
-  { t: "🔮 2. Stiche vorhersagen", b: [
+  { t: "2. Stiche vorhersagen", b: [
     "Alle schauen in ihre Karten. Links vom Geber beginnend sagt jeder, wie viele Stiche er machen will.",
     "In der App: Ansagen mit + / − eintragen und „Ansagen fertig“ drücken.",
   ]},
-  { t: "⚔️ 3. Stiche spielen", b: [
+  { t: "3. Stiche spielen", b: [
     "Wer links vom Geber sitzt, spielt die erste Karte aus. Alle anderen folgen im Uhrzeigersinn.",
     "Bedienen: Wer die ausgespielte Farbe hat, muss sie spielen. Nur wer sie nicht hat, darf Trumpf oder eine andere Farbe legen.",
     "Wizards und Narren dürfen immer gespielt werden, auch wenn man bedienen könnte.",
     "Wer einen Stich gewinnt, spielt den nächsten aus.",
   ]},
-  { t: "🏆 Wer gewinnt den Stich?", b: [
+  { t: "Wer gewinnt den Stich?", b: [
     "1. Der erste Wizard im Stich gewinnt immer.",
     "2. Sonst die höchste Trumpfkarte.",
     "3. Sonst die höchste Karte der zuerst ausgespielten Farbe.",
     "Narren sind niedriger als jede Zahl. Liegen nur Narren im Stich, gewinnt der erste Narr.",
     "Beginnt ein Stich mit einem Wizard, darf jeder beliebig spielen. Beginnt er mit einem Narren, bestimmt die erste Zahlenkarte die Farbe.",
   ]},
-  { t: "🧮 4. Punkte", b: [
+  { t: "4. Punkte", b: [
     "Richtig vorhergesagt: 20 Punkte + 10 Punkte pro gewonnenem Stich.",
     "Daneben: −10 Punkte für jeden Stich Abweichung (egal ob zu viel oder zu wenig).",
     "Beispiel: 2 angesagt, 2 gemacht → 40 Punkte. 2 angesagt, 0 gemacht → −20 Punkte.",
     "Die App rechnet das automatisch aus, sobald ihr die gemachten Stiche eintragt.",
   ]},
-  { t: "✨ Sonderkarten (Jubiläumsausgaben)", b: [
+  { t: "Sonderkarten (Jubiläumsausgaben)", b: [
     "Sonderkarten dürfen immer gespielt werden. Startet lieber mit wenigen Sonderkarten; Drache und Fee immer zusammen nehmen.",
-    "🐉 Drache: höchste Karte im Spiel, schlägt sogar Wizards – außer die Fee liegt im selben Stich.",
-    "🧚 Fee: niedriger als ein Narr, gewinnt aber den Stich, wenn der Drache darin liegt.",
-    "💣 Bombe: niemand bekommt den Stich, er zählt für keinen. In der App: „Wurde die Bombe gespielt?“ einschalten.",
-    "☁️ Wolke (Wert 9¾): Wer den Stich mit der Wolke gewinnt, muss seine Ansage um +1 oder −1 ändern. In der App: ☁️ beim Spieler antippen.",
-    "🤹 Jongleur (Wert 7½): Nach dem Stich geben alle gleichzeitig eine Handkarte verdeckt an den linken Nachbarn weiter.",
-    "🐺 Werwolf: Wer ihn hat, tauscht ihn vor den Ansagen gegen die Trumpfkarte und bestimmt den Trumpf neu.",
-    "🎭 Gestaltenwandler: beim Ausspielen entweder Wizard oder Narr – du sagst es an.",
-    "🧙‍♀️ Hexe: Nach dem Stich legst du eine Handkarte hinein und nimmst dir eine beliebige Karte aus dem Stich.",
-    "🧛 Vampir: kopiert die aufgedeckte Trumpfkarte mit all ihren Effekten.",
+    "Drache: höchste Karte im Spiel, schlägt sogar Wizards – außer die Fee liegt im selben Stich.",
+    "Fee: niedriger als ein Narr, gewinnt aber den Stich, wenn der Drache darin liegt.",
+    "Bombe: niemand bekommt den Stich, er zählt für keinen. In der App: „Wurde die Bombe gespielt?“ einschalten.",
+    "Wolke (Wert 9¾): Wer den Stich mit der Wolke gewinnt, muss seine Ansage um +1 oder −1 ändern. In der App: die Wolke beim Spieler antippen.",
+    "Jongleur (Wert 7½): Nach dem Stich geben alle gleichzeitig eine Handkarte verdeckt an den linken Nachbarn weiter.",
+    "Werwolf: Wer ihn hat, tauscht ihn vor den Ansagen gegen die Trumpfkarte und bestimmt den Trumpf neu.",
+    "Gestaltenwandler: beim Ausspielen entweder Wizard oder Narr – du sagst es an.",
+    "Hexe: Nach dem Stich legst du eine Handkarte hinein und nimmst dir eine beliebige Karte aus dem Stich.",
+    "Vampir: kopiert die aufgedeckte Trumpfkarte mit all ihren Effekten.",
     "Wird eine Sonderkarte als Trumpfkarte aufgedeckt, bestimmt meist der Geber den Trumpf (bei Fee, Bombe und Hexe gibt es keinen Trumpf).",
   ]},
-  { t: "🎲 Varianten", b: [
+  { t: "Varianten", b: [
     "Plus / Minus: Die Summe aller Ansagen darf nicht der Anzahl der Stiche entsprechen. (In der App als Regel wählbar.)",
     "Geheime Ansage: Alle sagen verdeckt an, erst danach wird aufgedeckt. (In der App: „Geheimes Ansagen“.)",
     "Hellsehen (ohne Sonderkarten): In Runde 1 hält jeder seine Karte ungesehen an die Stirn und sieht nur die der anderen.",
@@ -834,13 +889,13 @@ const GUIDE = [
 
 function GuideSection() {
   return (
-    <Section title="📖 Spielanleitung">
+    <Section title="Spielanleitung">
       {GUIDE.map((g, i) => (
         <details key={i} style={{ borderBottom: i === GUIDE.length - 1 ? "none" : `1px solid ${C.line}` }}>
-          <summary style={{ padding: "14px", cursor: "pointer", fontSize: 16, fontWeight: 500, listStyle: "none", display: "flex", alignItems: "center" }}>
+          <summary style={{ padding: "14px 4px", cursor: "pointer", fontSize: 17, fontWeight: 500, listStyle: "none", display: "flex", alignItems: "center" }}>
             <span style={{ flex: 1 }}>{g.t}</span><span style={{ color: C.dim }}>▾</span>
           </summary>
-          <div style={{ padding: "0 14px 14px", color: C.dim, fontSize: 15, lineHeight: 1.5 }}>
+          <div style={{ padding: "0 4px 14px", color: C.dim, fontSize: 16, lineHeight: 1.45 }}>
             {g.b.map((line, j) => <p key={j} style={{ marginTop: j ? 8 : 0 }}>{line}</p>)}
           </div>
         </details>
@@ -890,8 +945,8 @@ function RoundView({ game, r, onSave, onDraft, onClose }) {
 
   const nameCell = (p, sub) => (
     <div style={{ flex: 1, minWidth: 0 }}>
-      <div style={{ fontSize: 18, fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{game.players[p]}</div>
-      {(sub || p === dealer) && <div style={{ fontSize: 14, color: C.dim }}>{sub}{sub && p === dealer ? " · " : ""}{p === dealer && <span style={{ color: C.gold }}>gibt</span>}</div>}
+      <div style={{ fontSize: 19, fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{game.players[p]}</div>
+      {(sub || p === dealer) && <div style={{ fontSize: 15, color: C.dim }}>{sub}{sub && p === dealer ? " · " : ""}{p === dealer && <span style={{ color: C.gold }}>gibt</span>}</div>}
     </div>
   );
   const trump = TRUMPS.find((t) => t.id === rd.trump);
@@ -899,13 +954,22 @@ function RoundView({ game, r, onSave, onDraft, onClose }) {
   return (
     <div style={page} className="pop">
       <TopBar left={<IconBtn label="Abbrechen" onClick={onClose}><Icon name="close" /></IconBtn>} title={`Runde ${cards} von ${roundCount(game)}`} />
-      <div className="bar" style={{ marginBottom: 14 }}><i style={{ width: `${(cards / roundCount(game)) * 100}%` }} /></div>
+      <div className="runde" style={{ display: "flex", alignItems: "center", gap: 18, margin: "0 4px 14px" }}>
+        {step === "bids"
+          ? <Ball places={cards} stars={secret ? 0 : bidSum} fog={secret} tint={trump && trump.id !== "keiner" ? trump.color : null} size={118} />
+          : <Ball places={need} stars={trickSum} tint={trump && trump.id !== "keiner" ? trump.color : null} size={118} />}
+        <div style={{ minWidth: 0 }}>
+          <div className={secret && step === "bids" ? "titel" : ""} style={{ fontSize: 34, fontWeight: 800, lineHeight: 1.05 }}>{step === "bids" ? (secret ? "Geheim" : `${bidSum} von ${cards}`) : `${trickSum} von ${need}`}</div>
+          <div style={{ color: C.dim, fontSize: 17, lineHeight: 1.25, marginTop: 4 }}>{step === "bids" ? (secret ? "Die Kugel verrät nichts, bis alle angesagt haben." : cards > 1 ? "Stichen angesagt" : "Stich angesagt") : need === 1 ? "Stich gemacht" : "Stichen gemacht"}</div>
+          {step === "result" && trump && <div style={{ display: "flex", alignItems: "center", gap: 7, marginTop: 8, fontWeight: 700 }}><Gem color={trump.color} none={trump.id === "keiner"} size={20} />Trumpf: {trump.name}</div>}
+        </div>
+      </div>
 
       {/* die zwei Schritte einer Runde; zurück zu den Ansagen geht per Tipp */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 18 }}>
+      <div style={{ display: "flex", marginBottom: 18, borderBottom: `1px solid ${C.line}` }}>
         {[["bids", "1. Ansagen"], ["result", "2. Ergebnis"]].map(([id, name]) => (
           <button key={id} aria-current={step === id ? "step" : undefined} disabled={id === "result" || step === "bids"} onClick={() => setStep("bids")}
-            style={{ height: 44, borderRadius: 14, fontSize: 16, fontWeight: 600, border: `2px solid ${step === id ? C.accent : C.line}`, background: step === id ? "var(--cur)" : "transparent", color: step === id ? C.text : C.dim, cursor: id === "bids" && step === "result" ? "pointer" : "default" }}>
+            style={{ flex: 1, height: 46, border: "none", borderBottom: `3px solid ${step === id ? C.gold : "transparent"}`, marginBottom: -1, fontSize: 17, fontWeight: step === id ? 700 : 500, background: "transparent", color: step === id ? C.text : C.dim, cursor: id === "bids" && step === "result" ? "pointer" : "default" }}>
             {name}
           </button>
         ))}
@@ -913,17 +977,17 @@ function RoundView({ game, r, onSave, onDraft, onClose }) {
 
       {step === "bids" && (
         <>
-          <div style={{ color: C.dim, fontSize: 16, fontWeight: 500, margin: "0 6px 6px" }}>Trumpf</div>
+          <div style={{ color: C.dim, fontSize: 16, fontWeight: 500, margin: "0 4px 4px" }}>Trumpf</div>
           <div style={{ marginBottom: 20 }}>
             <TrumpPicker value={rd.trump} onChange={(t) => update({ trump: t })} />
           </div>
-          <Section title={`Wer sagt wie viele Stiche an? (${cards} ${cards > 1 ? "Karten" : "Karte"})`} footer={secret ? "Geheim: Jeder tippt auf „👁 Ansagen“ und stellt seine Ansage ein, ohne dass die anderen hinsehen." : null}>
+          <Section title={`Wer sagt wie viele Stiche an? (${cards} ${cards > 1 ? "Karten" : "Karte"})`} footer={secret ? "Geheim: Jeder tippt auf „Ansagen“ und stellt seine Ansage ein, ohne dass die anderen hinsehen." : null}>
             {order.map((p, i) => {
               const hidden = secret && revealed !== p;
               return (
                 <Row key={p} last={i === n - 1}>
                   {nameCell(p)}
-                  {secret && <button aria-label="Ansage zeigen" onClick={() => setRevealed(revealed === p ? null : p)} style={{ height: 46, padding: "0 14px", borderRadius: 23, background: hidden ? C.card2 : "transparent", color: C.text, border: "none", fontSize: 15, fontWeight: 500, cursor: "pointer" }}>{hidden ? "👁 Ansagen" : "🙈"}</button>}
+                  {secret && <button aria-label="Ansage zeigen" onClick={() => setRevealed(revealed === p ? null : p)} style={{ height: 46, minWidth: 46, padding: hidden ? "0 14px" : 0, borderRadius: 8, background: hidden ? C.card2 : "transparent", color: C.text, border: "none", fontSize: 17, fontWeight: 500, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8 }}>{hidden ? <><Icon name="eye" />Ansagen</> : <Icon name="shut" />}</button>}
                   {!hidden && <Stepper value={rd.bids[p]} max={cards} onChange={(v) => setAt("bids", p, v)} />}
                 </Row>
               );
@@ -937,22 +1001,17 @@ function RoundView({ game, r, onSave, onDraft, onClose }) {
 
       {step === "result" && (
         <>
-          {trump && (
-            <div style={{ textAlign: "center", marginBottom: 14 }}>
-              <span style={{ display: "inline-block", padding: "5px 16px", borderRadius: 20, background: trump.color, color: TRUMP_INK[trump.id] || "#fff", fontWeight: 600 }}>Trumpf: {trump.name}</span>
-            </div>
-          )}
           {specials && (
             <Section footer={rd.bomb ? `Die Bombe hat einen Stich vernichtet – es gibt nur ${need} Stich${need !== 1 ? "e" : ""}.` : "Mit der Bombe geht ein Stich an niemanden."}>
               <Row last onClick={() => update({ bomb: !rd.bomb })}>
-                <span style={{ flex: 1, fontSize: 17 }}>💣 Wurde die Bombe gespielt?</span>
+                <Icon name="bomb" size={24} /><span style={{ flex: 1, fontSize: 17 }}>Wurde die Bombe gespielt?</span>
                 <span role="switch" aria-checked={rd.bomb} style={{ width: 52, height: 30, borderRadius: 15, background: rd.bomb ? C.good : "var(--dis-bg)", position: "relative", transition: "background .2s" }}>
                   <span style={{ position: "absolute", top: 3, left: rd.bomb ? 25 : 3, width: 24, height: 24, borderRadius: 12, background: "#fff", transition: "left .2s" }} />
                 </span>
               </Row>
             </Section>
           )}
-          <Section title="Wer hat wie viele Stiche gemacht?" footer={specials ? "☁️ Wer den Stich mit der Wolke gewinnt, ändert seine Ansage um 1 nach oben oder unten." : null}>
+          <Section title="Wer hat wie viele Stiche gemacht?" footer={specials ? "Wolke: Wer den Stich mit der Wolke gewinnt, ändert seine Ansage um 1 nach oben oder unten." : null}>
             {order.map((p, i) => {
               const cloud = rd.cloud && rd.cloud.player === p;
               const bid = effectiveBid(rd, p);
@@ -961,11 +1020,11 @@ function RoundView({ game, r, onSave, onDraft, onClose }) {
                 <div key={p} className="res"><Row last={i === n - 1}>
                   {nameCell(p, `sagt ${bid}`)}
                   <Stepper value={rd.tricks[p]} max={Math.max(rd.tricks[p], rd.tricks[p] + need - trickSum)} onChange={(v) => setAt("tricks", p, v)} />
-                  <div style={{ minWidth: 40, textAlign: "right", fontSize: 17, fontWeight: 600, color: hit ? C.good : C.bad }}>{roundScore(rd, p) > 0 ? "+" : ""}{roundScore(rd, p)}</div>
+                  <div style={{ minWidth: 40, textAlign: "right", fontSize: 18, fontWeight: 700, color: hit ? C.good : C.bad }}>{roundScore(rd, p) > 0 ? "+" : ""}{roundScore(rd, p)}</div>
                   {specials && (
                     <button aria-label="Wolke" onClick={() => (cloud ? update({ cloud: null }) : setCloudFor(p))}
-                      style={{ width: 40, height: 44, flexShrink: 0, padding: 0, borderRadius: 12, border: `1px solid ${cloud ? C.accent : C.line}`, background: cloud ? "#8b6cff44" : "transparent", fontSize: 18, cursor: "pointer", opacity: cloud ? 1 : 0.8 }}>
-                      ☁️
+                      style={{ width: 44, height: 44, flexShrink: 0, padding: 0, borderRadius: 8, border: `2px solid ${cloud ? C.gold : "transparent"}`, background: cloud ? "var(--pick)" : "transparent", color: cloud ? C.gold : C.dim, display: "grid", placeItems: "center", cursor: "pointer" }}>
+                      <Icon name="cloud" />
                     </button>
                   )}
                 </Row></div>
@@ -980,7 +1039,7 @@ function RoundView({ game, r, onSave, onDraft, onClose }) {
       )}
 
       {cloudFor !== null && (
-        <Sheet title={`☁️ Wolke – ${game.players[cloudFor]}`} onClose={() => setCloudFor(null)}>
+        <Sheet title={`Wolke: ${game.players[cloudFor]}`} onClose={() => setCloudFor(null)}>
           <div style={{ color: C.dim, textAlign: "center", marginBottom: 14 }}>Ansage war {rd.bids[cloudFor]}. Wie wird sie geändert?</div>
           {rd.bids[cloudFor] < cards && <Choice label={`Ansage um 1 erhöhen (→ ${rd.bids[cloudFor] + 1})`} onClick={() => { update({ cloud: { player: cloudFor, delta: 1 } }); setCloudFor(null); }} />}
           {rd.bids[cloudFor] > 0 && <Choice label={`Ansage um 1 verringern (→ ${rd.bids[cloudFor] - 1})`} onClick={() => { update({ cloud: { player: cloudFor, delta: -1 } }); setCloudFor(null); }} />}
