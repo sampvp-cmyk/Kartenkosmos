@@ -73,6 +73,14 @@ const matches = ([a, b]) => !!a && !!b && (a.c === b.c || a.n === b.n);
 const face = n => ACTIONS[n] ? ACTIONS[n].icon : String(n);
 const cardName = v => `${COLORS[v.c].name} ${ACTIONS[v.n] ? ACTIONS[v.n].name : v.n}`;
 
+// Wohin neue Spalten gelegt werden (⚙️ Einstellungen)
+const LAYOUTS = {
+  links:  { icon:"←", name:"Nach links",   desc:"Neue Karten kommen links dazu, immer zwei Reihen." },
+  rechts: { icon:"→", name:"Nach rechts",  desc:"Neue Karten kommen rechts dazu, immer zwei Reihen." },
+  beide:  { icon:"↔", name:"Beide Seiten", desc:"Du entscheidest jedes Mal: links oder rechts." },
+  reihen: { icon:"↓", name:"In Reihen",    desc:"Ab der fünften Spalte geht es darunter weiter, ohne Wischen." },
+};
+
 // ── Speicher ──────────────────────────────────────────────────────────────────
 const STORE_KEY = "uno-zero-v1";
 function loadStore() {
@@ -299,14 +307,41 @@ function Guide({ onClose }) {
   );
 }
 
+// ── Einstellungen ─────────────────────────────────────────────────────────────
+function SettingsPanel({ layout, onChange, onClose }) {
+  return (
+    <>
+      <Backdrop onClick={onClose} zIndex={100} />
+      <div role="dialog" aria-label="Einstellungen" style={{ position:"fixed", bottom:0, left:"50%", transform:"translateX(-50%)", zIndex:101, width:"100%", maxWidth:440, maxHeight:"92vh", overflowY:"auto", background:"var(--panel)", border:"2px solid #f2a72e", borderRadius:"20px 20px 0 0", padding:"16px 16px calc(env(safe-area-inset-bottom) + 24px)" }}>
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
+          <span style={{ fontSize:18, fontWeight:600 }}>⚙️ Einstellungen</span>
+          <button aria-label="Schließen" onClick={onClose} style={{ width:40, height:40, background:"transparent", border:"none", color:"var(--t2)", fontSize:20, cursor:"pointer" }}>✕</button>
+        </div>
+        <div style={{ fontSize:14, color:"var(--t2)", marginBottom:8 }}>Neue Karten anlegen</div>
+        {Object.entries(LAYOUTS).map(([key, l]) => (
+          <button key={key} aria-pressed={layout === key} onClick={() => onChange(key)}
+            style={{ display:"flex", alignItems:"center", gap:14, width:"100%", textAlign:"left", padding:"12px 14px", marginBottom:8, borderRadius:12, cursor:"pointer", color:"var(--text)", background:layout === key ? "var(--gold-bg)" : "var(--btn)", border:`2px solid ${layout === key ? "#f1c40f" : "var(--border)"}` }}>
+            <span style={{ fontSize:26, width:30, textAlign:"center", color:"var(--tagline)" }}>{l.icon}</span>
+            <span style={{ flex:1 }}><span style={{ display:"block", fontSize:16, fontWeight:600 }}>{l.name}</span><span style={{ display:"block", fontSize:13, color:"var(--t2)", marginTop:2 }}>{l.desc}</span></span>
+            <span style={{ width:18, color:"var(--gold)", fontWeight:700 }}>{layout === key ? "✓" : ""}</span>
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
 // ── App ───────────────────────────────────────────────────────────────────────
 function App() {
-  const [data, setData]   = useState(STORED); // { grid, history }
+  const [data, setData]   = useState(STORED); // { grid, history, layout }
   const [open, setOpen]   = useState(null);   // [Spalte, Reihe]
   const [toast, setToast] = useState(null);
   const [guide, setGuide] = useState(false);
   const [dlg, setDlg]     = useState(null);
+  const [settings, setSettings] = useState(false);
   const { grid, history } = data;
+  const layout = LAYOUTS[data.layout] ? data.layout : "beide";
+  const wrap = layout === "reihen";
 
   useEffect(() => { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch {} }, [data]);
 
@@ -331,21 +366,20 @@ function App() {
     if (!stay) setOpen(null);
   };
   const removeColumn = (i, msg) => { setOpen(null); change({ ...data, grid:grid.filter((_, k) => k !== i) }, msg); };
-  // Neue Spalten kommen nur links oder rechts dazu – es bleiben immer zwei Reihen
   const rowRef = useRef(null);
   const [scrollTo, setScrollTo] = useState(null);
   const addColumn = left => {
-    change({ ...data, grid:left ? [...newGrid(1), ...grid] : [...grid, ...newGrid(1)] }, `2 verdeckte Karten ${left ? "links" : "rechts"} dazugelegt`);
+    change({ ...data, grid:left ? [...newGrid(1), ...grid] : [...grid, ...newGrid(1)] }, `2 verdeckte Karten ${wrap ? "" : left ? "links " : "rechts "}dazugelegt`);
     setScrollTo({ left });
   };
   useEffect(() => { if (scrollTo && rowRef.current) rowRef.current.scrollLeft = scrollTo.left ? 0 : rowRef.current.scrollWidth; }, [scrollTo]);
-  const small = grid.length > 4;
+  const small = !wrap && grid.length > 4;
 
   const confirm = () => {
     const kind = dlg; setDlg(null);
-    if (kind === "round") change({ grid:newGrid(), history:[...history, sum] }, `Runde ${history.length+1} gespeichert: ${sum} Punkte ✓`);
+    if (kind === "round") change({ ...data, grid:newGrid(), history:[...history, sum] }, `Runde ${history.length+1} gespeichert: ${sum} Punkte ✓`);
     if (kind === "reset") change({ ...data, grid:newGrid() }, "Runde neu gestartet");
-    if (kind === "game")  change({ grid:newGrid(), history:[] }, "Neue Partie gestartet");
+    if (kind === "game")  change({ ...data, grid:newGrid(), history:[] }, "Neue Partie gestartet");
   };
 
   const status = !grid.length ? { t:"🎉 Alles abgeräumt – 0 Punkte!", c:"#2ecc71" }
@@ -359,6 +393,7 @@ function App() {
       <div className="stars" style={{ position:"fixed", zIndex:0 }} />
       <div className="fire-glow" style={{ position:"fixed", zIndex:0 }} />
       <button aria-label="Startmenü" onClick={() => { location.href = "../"; }} style={{ ...iconBtn, position:"absolute", left:16 }}>🏠</button>
+      <button aria-label="Einstellungen" onClick={() => { setToast(null); setSettings(true); }} style={{ ...iconBtn, left:68 }}>⚙️</button>
       <button aria-label="Spielanleitung" onClick={() => setGuide(true)} style={{ ...iconBtn, position:"absolute", right:16 }}>📖</button>
 
       <div style={{ textAlign:"center", marginBottom:16 }}>
@@ -376,12 +411,12 @@ function App() {
         <>
           {status && <div role="status" style={{ ...panelBox, border:`2px solid ${status.c}`, textAlign:"center", fontSize:14, fontWeight:600 }}>{status.t}</div>}
 
-          {/* Auslage: immer zwei Reihen; bei vielen Spalten werden die Karten kleiner, danach wischt man seitlich */}
-          <div ref={rowRef} style={{ display:"flex", gap:small ? 6 : 12, width:"100%", maxWidth:560, padding:6, marginBottom:10, overflowX:"auto", WebkitOverflowScrolling:"touch" }}>
+          {/* Auslage: zwei Reihen (viele Spalten: kleinere Karten, dann wischen) oder „In Reihen“ mit Umbruch */}
+          <div ref={rowRef} style={{ display:"flex", gap:small ? 6 : 12, width:"100%", maxWidth:wrap ? 420 : 560, padding:6, marginBottom:10, flexWrap:wrap ? "wrap" : "nowrap", justifyContent:wrap ? "center" : "flex-start", overflowX:wrap ? "visible" : "auto", WebkitOverflowScrolling:"touch" }}>
             {grid.map((pair, i) => {
               const hit = matches(pair);
               return (
-                <div key={i} style={{ flex:"1 0 60px", maxWidth:100, marginLeft:i === 0 ? "auto" : 0, marginRight:i === grid.length-1 ? "auto" : 0, display:"flex", flexDirection:"column", gap:10 }}>
+                <div key={i} style={{ ...(wrap ? { width:grid.length > 3 ? "calc(25% - 9px)" : "calc(33.33% - 8px)", maxWidth:100 } : { flex:"1 0 60px", maxWidth:100, marginLeft:i === 0 ? "auto" : 0, marginRight:i === grid.length-1 ? "auto" : 0 }), display:"flex", flexDirection:"column", gap:10 }}>
                   {pair.map((v, r) => <Card key={r} small={small} value={v} label={`Spalte ${i+1} ${r ? "unten" : "oben"}`} glow={hit} highest={!!v && v === highest} onClick={() => { setToast(null); setOpen([i, r]); }} />)}
                   {hit && <button onClick={() => removeColumn(i, "Spalte abgeräumt ✨")} style={{ background:"#2ecc71", color:"#06301a", border:"none", borderRadius:8, padding:"12px 0", fontSize:small ? 11 : 13, fontWeight:700, cursor:"pointer" }}>Abräumen</button>}
                 </div>
@@ -389,10 +424,10 @@ function App() {
             })}
           </div>
 
-          {grid.length > 5 && <div style={{ fontSize:13, color:"var(--t2)", marginBottom:10 }}>{grid.length} Spalten – seitlich wischen</div>}
+          {!wrap && grid.length > 5 && <div style={{ fontSize:13, color:"var(--t2)", marginBottom:10 }}>{grid.length} Spalten – seitlich wischen</div>}
           <div style={{ display:"flex", gap:10, width:"100%", maxWidth:340, marginBottom:14 }}>
-            <button style={addBtn} onClick={() => addColumn(true)}>← +2 links</button>
-            <button style={addBtn} onClick={() => addColumn(false)}>+2 rechts →</button>
+            {(layout === "links" || layout === "beide") && <button style={addBtn} onClick={() => addColumn(true)}>← +2 links</button>}
+            {layout !== "links" && <button style={addBtn} onClick={() => addColumn(false)}>{wrap ? "+2 Karten" : "+2 rechts →"}</button>}
           </div>
 
           <div style={{ ...panelBox, textAlign:"center" }}>
@@ -410,6 +445,7 @@ function App() {
       <History history={history} onAskNew={() => setDlg("game")} />
       <div style={{ fontSize:12, color:"var(--t3)", textAlign:"center" }}>💾 wird automatisch auf diesem Gerät gespeichert</div>
 
+      {settings && <SettingsPanel layout={layout} onChange={l => setData({ ...data, layout:l })} onClose={() => setSettings(false)} />}
       {guide && <Guide onClose={() => setGuide(false)} />}
       {open && <CardModal title={`Spalte ${open[0]+1}, ${open[1] ? "unten" : "oben"}`} value={grid[open[0]][open[1]]} onSave={saveCard} onRemoveColumn={() => removeColumn(open[0], "Spalte entfernt")} onClose={() => setOpen(null)} />}
       {toast && <Toast key={toast.id} message={toast.msg} type="ok" action={toast.action} onDone={() => setToast(null)} />}
