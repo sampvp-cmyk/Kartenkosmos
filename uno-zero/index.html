@@ -51,17 +51,18 @@ const { useState, useEffect, useRef } = React;
 // ── Karten ────────────────────────────────────────────────────────────────────
 // Die Auslage besteht aus Spalten mit je zwei Karten [oben, unten].
 // null = liegt verdeckt, sonst { c: Farbe, n: Wert }. Neue Karten kommen im Spiel immer offen in die Auslage.
+// rim = heller Rand, body = Innenfläche, oval = Ovalfläche, line = Ovallinie, edge = Kontur der Zahlen (Gelb: rot wie auf den Karten)
 const COLORS = {
-  rot:   { name:"Rot",   body:"#d92b2b", ink:"#fff",    mark:"●" },
-  gelb:  { name:"Gelb",  body:"#f5bd16", ink:"#2a1d00", mark:"✦" },
-  gruen: { name:"Grün",  body:"#2f9e44", ink:"#fff",    mark:"▼" },
-  blau:  { name:"Blau",  body:"#2266d8", ink:"#fff",    mark:"■" },
+  rot:   { name:"Rot",  rim:"#e3202c", body:"#b9141f", oval:"#cf1b27", line:"#df2c37", edge:"#5c0a12", ink:"#fff",    mark:"●" },
+  gelb:  { name:"Gelb", rim:"#fbcb1c", body:"#f1992a", oval:"#f9ad25", line:"#fdd03a", edge:"#d8321f", ink:"#2a1d00", mark:"✦" },
+  gruen: { name:"Grün", rim:"#9ab82c", body:"#3f7f2b", oval:"#4a8f2c", line:"#a6c135", edge:"#1d4216", ink:"#fff",    mark:"▼" },
+  blau:  { name:"Blau", rim:"#5b95da", body:"#25348c", oval:"#2a3a99", line:"#5b95da", edge:"#121a4d", ink:"#fff",    mark:"■" },
 };
 const ACTIONS = {
-  10: { icon:"⇄",   name:"Retour" },
-  11: { icon:"⊘",   name:"Aussetzen" },
-  12: { icon:"+2",  name:"Zwei ziehen" },
-  22: { icon:"2×2", name:"Zweimal zwei ziehen" },
+  10: { name:"Retour" },
+  11: { name:"Aussetzen" },
+  12: { name:"Zwei ziehen" },
+  22: { name:"Zweimal zwei ziehen" },
 };
 const NUMBERS = [0,1,2,3,4,5,6,7,8,9,10,11,12,22];
 const AVG = NUMBERS.reduce((a,b) => a+b, 0) / NUMBERS.length;
@@ -70,7 +71,6 @@ const START_COLS = 3;
 
 const newGrid = (n = START_COLS) => Array.from({ length:n }, () => [null, null]);
 const matches = ([a, b]) => !!a && !!b && (a.c === b.c || a.n === b.n);
-const face = n => ACTIONS[n] ? ACTIONS[n].icon : String(n);
 const cardName = v => `${COLORS[v.c].name} ${ACTIONS[v.n] ? ACTIONS[v.n].name : v.n}`;
 
 // Wohin neue Spalten gelegt werden (⚙️ Einstellungen)
@@ -131,28 +131,85 @@ const panelBox = { width:"100%", maxWidth:340, marginBottom:14, background:"var(
 const wideBtn = { width:"100%", maxWidth:340, borderRadius:10, padding:"12px 0", fontSize:14, fontWeight:700, cursor:"pointer", marginBottom:10 };
 
 // ── Karte ─────────────────────────────────────────────────────────────────────
-function Card({ value, label, onClick, highest, glow, small }) {
-  const base = { position:"relative", display:"block", width:"100%", aspectRatio:"2/3", borderRadius:10, padding:0, cursor:"pointer", overflow:"hidden", userSelect:"none",
-    outline: glow ? "3px solid #2ecc71" : highest ? "3px solid #f1c40f" : "none", outlineOffset:2, boxShadow:"0 4px 10px rgba(0,0,0,0.35)" };
-  if (!value) return (
-    <button aria-label={`${label}: verdeckt`} onClick={onClick} style={{ ...base, background:"#111", border:"4px solid #f2a72e" }}>
-      <span style={{ position:"absolute", left:"4%", right:"4%", top:"20%", bottom:"20%", borderRadius:"50%", background:"linear-gradient(20deg,#ffb52e,#e5412a 65%)", transform:"rotate(-35deg)" }} />
-      <span style={{ position:"absolute", inset:0, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", fontWeight:700, lineHeight:0.95, textShadow:"0 2px 0 #000, 0 0 3px #000" }}>
-        <span style={{ fontSize:small?15:20, color:"#ffe14a" }}>UNO</span><span style={{ fontSize:small?16:22, color:"#fff" }}>ZERO</span>
-      </span>
-    </button>
+// Symbole der Sonderkarten, um den Nullpunkt gezeichnet
+const PairIcon = ({ x = 0, y = 0, k = 1, edge }) => (
+  <g transform={`translate(${x} ${y}) scale(${k})`} fill="#fff" stroke={edge} strokeWidth="2.5">
+    <rect x="-3" y="-23" width="20" height="30" rx="3" /><rect x="-16" y="-8" width="20" height="30" rx="3" />
+  </g>
+);
+function ActionIcon({ n, edge }) {
+  if (n === 10) {
+    const arrow = "M19 -28 L-2 -25 L4 -19 Q-13 -7 -8 5 L11 -12 L17 -6 Z";
+    return <g fill="#fff" stroke={edge} strokeWidth="2.5" strokeLinejoin="round"><path d={arrow} /><path d={arrow} transform="rotate(180)" /></g>;
+  }
+  if (n === 11) return (
+    <g fill="none">
+      <g stroke={edge} strokeWidth="11"><circle r="18" /><path d="M-12 12 L12 -12" /></g>
+      <g stroke="#fff" strokeWidth="7"><circle r="18" /><path d="M-12 12 L12 -12" /></g>
+    </g>
   );
-  const col = COLORS[value.c];
-  const corner = flip => (
-    <span style={{ position:"absolute", ...(flip ? { bottom:4, right:6, transform:"rotate(180deg)" } : { top:4, left:6 }), textAlign:"center", lineHeight:1, color:col.ink }}>
-      <span style={{ display:"block", fontSize:small?14:17, fontWeight:700 }}>{value.n}</span><span style={{ display:"block", fontSize:10, marginTop:2 }}>{col.mark}</span>
-    </span>
+  if (n === 12) return <PairIcon edge={edge} />;
+  return <g><PairIcon x={16} y={-27} k={0.85} edge={edge} /><PairIcon x={-16} y={27} k={0.85} edge={edge} /></g>;
+}
+
+// weißes Farbsymbol oben und unten am Rand (für farbenblinde Spieler)
+const MARKS = {
+  rot:   <circle r="2.9" />,
+  gelb:  <path d="M0 -4.6 L1.2 -1.2 L4.6 0 L1.2 1.2 L0 4.6 L-1.2 1.2 L-4.6 0 L-1.2 -1.2 Z" />,
+  gruen: <path d="M-3.6 -2.8 H3.6 L0 3.4 Z" />,
+  blau:  <rect x="-2.9" y="-2.9" width="5.8" height="5.8" />,
+};
+
+function CardFace({ c, n }) {
+  const k = COLORS[c], under = n === 6 || n === 9; // 6 und 9 haben einen Strich, damit man sie nicht verwechselt
+  const text = { fill:"#fff", stroke:k.edge, strokeLinejoin:"round", paintOrder:"stroke", fontFamily:"Helvetica, Arial, sans-serif", fontWeight:700, textAnchor:"middle" };
+  const corner = (
+    <g>
+      <text x={n > 9 ? 22 : 19} y="29" fontSize="20" strokeWidth="3" {...text}>{n}</text>
+      {under && <path d="M13 34 H25" stroke="#fff" strokeWidth="2.5" />}
+      <g transform="translate(50 5.2)" fill="#fff" stroke={c === "gelb" ? k.edge : "none"} strokeWidth="0.6">{MARKS[c]}</g>
+    </g>
   );
   return (
-    <button aria-label={`${label}: ${cardName(value)}`} onClick={onClick} style={{ ...base, background:col.body, border:"4px solid #fff", color:col.ink }}>
-      <span style={{ position:"absolute", left:"8%", right:"8%", top:"18%", bottom:"18%", borderRadius:"50%", border:`3px solid ${col.ink}`, opacity:0.55, transform:"rotate(20deg)" }} />
-      <span style={{ position:"absolute", inset:0, display:"flex", alignItems:"center", justifyContent:"center", fontSize:(face(value.n).length > 2 ? 26 : 38) * (small ? 0.75 : 1), fontWeight:700 }}>{face(value.n)}</span>
-      {corner(false)}{corner(true)}
+    <svg viewBox="0 0 100 150" style={{ display:"block", width:"100%", height:"100%" }}>
+      <defs><clipPath id="uz-inner"><rect x="8" y="10" width="84" height="130" rx="9" /></clipPath></defs>
+      <rect width="100" height="150" fill={k.rim} />
+      <rect x="8" y="10" width="84" height="130" rx="9" fill={k.body} />
+      <g clipPath="url(#uz-inner)"><ellipse cx="50" cy="75" rx="36" ry="62" transform="rotate(24 50 75)" fill={k.oval} stroke={k.line} strokeWidth="3" /></g>
+      {ACTIONS[n] ? <g transform="translate(50 75)"><ActionIcon n={n} edge={k.edge} /></g> : (
+        <g>
+          <text x="52" y="95" fontSize="56" strokeWidth="6" {...text} fill={k.edge}>{n}</text>
+          <text x="50" y="93" fontSize="56" strokeWidth="5" {...text}>{n}</text>
+          {under && <g><rect x="32" y="99" width="36" height="8" rx="1" fill={k.edge} /><rect x="33.5" y="100.5" width="33" height="5" fill="#fff" /></g>}
+        </g>
+      )}
+      {corner}<g transform="rotate(180 50 75)">{corner}</g>
+    </svg>
+  );
+}
+
+function CardBack() {
+  const text = { fontFamily:"Fredoka, sans-serif", fontWeight:700, textAnchor:"middle", stroke:"#111", strokeWidth:5, strokeLinejoin:"round", paintOrder:"stroke" };
+  return (
+    <svg viewBox="0 0 100 150" style={{ display:"block", width:"100%", height:"100%" }}>
+      <defs>
+        <linearGradient id="uz-back" x1="0.5" y1="0" x2="0.5" y2="1"><stop offset="0.25" stopColor="#e2502b" /><stop offset="0.65" stopColor="#ee7a26" /><stop offset="1" stopColor="#fdc22b" /></linearGradient>
+        <clipPath id="uz-back-inner"><rect x="8" y="10" width="84" height="130" rx="9" /></clipPath>
+      </defs>
+      <rect width="100" height="150" fill="#f3ab2c" />
+      <rect x="8" y="10" width="84" height="130" rx="9" fill="#141214" />
+      <g clipPath="url(#uz-back-inner)"><ellipse cx="50" cy="75" rx="35" ry="60" transform="rotate(24 50 75)" fill="url(#uz-back)" /></g>
+      <g transform="rotate(-5 50 75)"><text x="52" y="73" fontSize="32" fill="#ffe02e" {...text}>UNO</text><text x="50" y="98" fontSize="32" fill="#fff" {...text}>ZERO</text></g>
+    </svg>
+  );
+}
+
+function Card({ value, label, onClick, highest, glow }) {
+  return (
+    <button aria-label={`${label}: ${value ? cardName(value) : "verdeckt"}`} onClick={onClick}
+      style={{ display:"block", width:"100%", aspectRatio:"2/3", borderRadius:"8% / 5.5%", border:"none", padding:0, background:"transparent", cursor:"pointer", overflow:"hidden", userSelect:"none",
+        outline:glow ? "3px solid #2ecc71" : highest ? "3px solid #f1c40f" : "none", outlineOffset:2, boxShadow:"0 4px 10px rgba(0,0,0,0.35)" }}>
+      {value ? <CardFace c={value.c} n={value.n} /> : <CardBack />}
     </button>
   );
 }
@@ -186,7 +243,7 @@ function CardModal({ title, value, onSave, onRemoveColumn, onClose }) {
             return (
               <button key={n} disabled={!c} aria-label={ACTIONS[n] ? `${ACTIONS[n].name}, ${n} Punkte` : String(n)} onClick={() => onSave({ c, n })}
                 style={{ gridColumn:ACTIONS[n] ? "span 5" : "span 4", height:50, borderRadius:12, padding:0, background:col ? col.body : "var(--btn)", color:col ? col.ink : "var(--t3)", border:"none", outline:sel?"3px solid var(--text)":"none", outlineOffset:2, fontSize:20, fontWeight:700, lineHeight:1.05, cursor:c?"pointer":"default", opacity:c?1:0.6 }}>
-                {face(n)}{ACTIONS[n] && <span style={{ display:"block", fontSize:11, fontWeight:500 }}>{n} Pkt.</span>}
+                {ACTIONS[n] ? <><svg viewBox="-36 -50 72 100" style={{ display:"block", height:30, margin:"0 auto" }}><ActionIcon n={n} edge={col ? col.edge : "#555"} /></svg><span style={{ display:"block", fontSize:12, fontWeight:600 }}>{n}</span></> : <span style={n === 6 || n === 9 ? { textDecoration:"underline" } : null}>{n}</span>}
               </button>
             );
           })}
@@ -268,10 +325,10 @@ const GUIDE = [
   ]},
   { t: "⚡ Sonderkarten", b: [
     "Sonderkarten dürfen in deiner Auslage liegen, wirken aber erst, wenn du sie offen ablegst. Ausgeführt wird die Karte, die am Ende des Zuges oben auf dem Ablagestapel liegt.",
-    "⇄ Retour (10 Punkte): Die Spielrichtung dreht sich um.",
-    "⊘ Aussetzen (11 Punkte): Der nächste Spieler setzt aus.",
-    "+2 Zwei ziehen (12 Punkte): Der nächste Spieler legt zwei Karten ungesehen und verdeckt als neue Spalte an und setzt aus.",
-    "2×2 Zweimal zwei ziehen (22 Punkte): Wähle zwei Spieler, die je zwei Karten verdeckt als neue Spalte anlegen – oder einen Spieler, der vier Karten nimmt. Niemand setzt aus.",
+    "Retour (10 Punkte): Die Spielrichtung dreht sich um.",
+    "Aussetzen (11 Punkte): Der nächste Spieler setzt aus.",
+    "Zwei ziehen (12 Punkte): Der nächste Spieler legt zwei Karten ungesehen und verdeckt als neue Spalte an und setzt aus.",
+    "Zweimal zwei ziehen (22 Punkte): Wähle zwei Spieler, die je zwei Karten verdeckt als neue Spalte anlegen – oder einen Spieler, der vier Karten nimmt. Niemand setzt aus.",
   ]},
   { t: "📣 „Uno!“ rufen", b: [
     "Hast du nur noch eine verdeckte Karte, musst du „Uno!“ rufen.",
@@ -417,7 +474,7 @@ function App() {
               const hit = matches(pair);
               return (
                 <div key={i} style={{ ...(wrap ? { width:grid.length > 3 ? "calc(25% - 9px)" : "calc(33.33% - 8px)", maxWidth:100 } : { flex:"1 0 60px", maxWidth:100, marginLeft:i === 0 ? "auto" : 0, marginRight:i === grid.length-1 ? "auto" : 0 }), display:"flex", flexDirection:"column", gap:10 }}>
-                  {pair.map((v, r) => <Card key={r} small={small} value={v} label={`Spalte ${i+1} ${r ? "unten" : "oben"}`} glow={hit} highest={!!v && v === highest} onClick={() => { setToast(null); setOpen([i, r]); }} />)}
+                  {pair.map((v, r) => <Card key={r} value={v} label={`Spalte ${i+1} ${r ? "unten" : "oben"}`} glow={hit} highest={!!v && v === highest} onClick={() => { setToast(null); setOpen([i, r]); }} />)}
                   {hit && <button onClick={() => removeColumn(i, "Spalte abgeräumt ✨")} style={{ background:"#2ecc71", color:"#06301a", border:"none", borderRadius:8, padding:"12px 0", fontSize:small ? 11 : 13, fontWeight:700, cursor:"pointer" }}>Abräumen</button>}
                 </div>
               );
