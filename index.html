@@ -44,6 +44,7 @@
     .stern { fill: var(--stern); stroke: var(--bg); stroke-width: 1.5; paint-order: stroke; } .stern.hell { fill: var(--gold); transform-box: fill-box; transform-origin: center; transform: scale(1.55); }
     .c-wizard { --c: #6f63b8; --t: #574b9e; --h: #e9c25c; --k: #2a2356; } .c-arschmallows { --c: #f4ebe0; --h: #ffffff; --k: #4a2f22; } .c-kniffel { --c: #d3413b; --h: #ee7a6c; --k: #fff6ea; }
     .c-werwolf { --c: #7d919b; --h: #5c707a; --k: #14262f; } .c-uno-zero { --c: #f0b429; --h: #d8432c; --k: #fff6df; } .c-bloops { --c: #ef6a43; --h: #ffffff; --k: #3b1510; }
+    .c-imposter { --c: #3f8a6d; --t: #2b6650; --h: #f3e8c9; --k: #101c22; } .c-imposter .figur .m { fill: #c99a55; } :root[data-theme="light"] .c-imposter { --h: #fffdf2; } :root[data-theme="light"] .c-imposter .figur .h { stroke: #c9b98c; stroke-width: 1.5; }
     :root[data-theme="light"] .c-arschmallows { --c: #fffaf2; } :root[data-theme="light"] .c-arschmallows .figur > path:nth-child(2) { stroke: #c9ab8c; stroke-width: 2; }
     /* Weiterspielen: liest nur die Spielstände, geschrieben wird hier nichts */
     #weiter { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: linear-gradient(transparent, var(--bg) 24px); padding: 32px 16px calc(env(safe-area-inset-bottom) + 14px); }
@@ -110,6 +111,11 @@
         <svg viewBox="-6 -8 152 138" aria-hidden="true"><g class="figur"><path d="M30 64 Q44 28 82 30 Q118 34 126 64 Q116 98 80 98 Q44 98 30 64 Z"/><path d="M38 64 L8 38 Q4 64 10 92 Z"/><path d="M64 33 Q70 12 92 12 Q86 22 92 32 Z"/><circle class="h" cx="96" cy="54" r="13"/><circle class="k" cx="100" cy="55" r="6"/><ellipse class="k" cx="113" cy="76" rx="6" ry="8"/><path class="kl" d="M66 56 Q74 68 64 80"/></g><path class="linie" d="M8 38 L36 60 L48 40 L66 32 L92 12 L92 32 L118 44 L126 64 L108 92 L80 98 L48 90 L34 68 L10 92 L8 38"/><path class="weg" d="M8 38 L36 60 L48 40 L66 32 L92 12 L92 32 L118 44 L126 64 L108 92 L80 98 L48 90 L34 68 L10 92 L8 38"/>
           <path class="stern" data-i="0" d="M8 31 L10.0 36.0 L15 38 L10.0 40.0 L8 45 L6.0 40.0 L1 38 L6.0 36.0 Z"/><path class="stern" data-i="1" d="M36 55 L37.4 58.6 L41 60 L37.4 61.4 L36 65 L34.6 61.4 L31 60 L34.6 58.6 Z"/><path class="stern" data-i="2" d="M48 35 L49.4 38.6 L53 40 L49.4 41.4 L48 45 L46.6 41.4 L43 40 L46.6 38.6 Z"/><path class="stern" data-i="3" d="M66 25 L68.0 30.0 L73 32 L68.0 34.0 L66 39 L64.0 34.0 L59 32 L64.0 30.0 Z"/><path class="stern" data-i="4" d="M92 7 L93.4 10.6 L97 12 L93.4 13.4 L92 17 L90.6 13.4 L87 12 L90.6 10.6 Z"/><path class="stern" data-i="5" d="M92 27 L93.4 30.6 L97 32 L93.4 33.4 L92 37 L90.6 33.4 L87 32 L90.6 30.6 Z"/><path class="stern" data-i="6" d="M118 37 L120.0 42.0 L125 44 L120.0 46.0 L118 51 L116.0 46.0 L111 44 L116.0 42.0 Z"/><path class="stern" data-i="7" d="M126 59 L127.4 62.6 L131 64 L127.4 65.4 L126 69 L124.6 65.4 L121 64 L124.6 62.6 Z"/><path class="stern" data-i="8" d="M108 87 L109.4 90.6 L113 92 L109.4 93.4 L108 97 L106.6 93.4 L103 92 L106.6 90.6 Z"/><path class="stern" data-i="9" d="M80 91 L82.0 96.0 L87 98 L82.0 100.0 L80 105 L78.0 100.0 L73 98 L78.0 96.0 Z"/><path class="stern" data-i="10" d="M48 85 L49.4 88.6 L53 90 L49.4 91.4 L48 95 L46.6 91.4 L43 90 L46.6 88.6 Z"/><path class="stern" data-i="11" d="M34 63 L35.4 66.6 L39 68 L35.4 69.4 L34 73 L32.6 69.4 L29 68 L32.6 66.6 Z"/><path class="stern" data-i="12" d="M10 85 L12.0 90.0 L17 92 L12.0 94.0 L10 99 L8.0 94.0 L3 92 L8.0 90.0 Z"/></svg>
         <span class="name">Bloops</span><span class="desc">Verdeckte Karten merken, kontern</span>
+      </a>
+      <a class="spiel c-imposter" href="imposter/">
+        <svg viewBox="-6 -8 152 138" aria-hidden="true"><g class="figur"><path class="h" d="M44 62 L10 112 Q70 130 130 112 L96 62 Z"/><path class="kl" d="M70 4 V24"/><path class="k" d="M62 20 H78 V30 H62 Z"/><path d="M62 28 H78 Q106 34 114 62 H26 Q34 34 62 28 Z"/><path class="t" d="M26 57 H114 V64 H26 Z"/><path class="m" d="M46 104 L51 92 H66 L69 89 H82 L85 92 H89 L94 104 Z"/></g><path class="linie" d="M70 4 L70 24 L44 36 L26 62 L10 112 L130 112 L114 62 L96 36 L70 24"/><path class="weg" d="M70 4 L70 24 L44 36 L26 62 L10 112 L130 112 L114 62 L96 36 L70 24"/>
+          <path class="stern" data-i="0" d="M70 -3 L72 2 L77 4 L72 6 L70 11 L68 6 L63 4 L68 2 Z"/><path class="stern" data-i="1" d="M70 19 L71.4 22.6 L75 24 L71.4 25.4 L70 29 L68.6 25.4 L65 24 L68.6 22.6 Z"/><path class="stern" data-i="2" d="M44 31 L45.4 34.6 L49 36 L45.4 37.4 L44 41 L42.6 37.4 L39 36 L42.6 34.6 Z"/><path class="stern" data-i="3" d="M26 55 L28 60 L33 62 L28 64 L26 69 L24 64 L19 62 L24 60 Z"/><path class="stern" data-i="4" d="M10 107 L11.4 110.6 L15 112 L11.4 113.4 L10 117 L8.6 113.4 L5 112 L8.6 110.6 Z"/><path class="stern" data-i="5" d="M130 107 L131.4 110.6 L135 112 L131.4 113.4 L130 117 L128.6 113.4 L125 112 L128.6 110.6 Z"/><path class="stern" data-i="6" d="M114 55 L116 60 L121 62 L116 64 L114 69 L112 64 L107 62 L112 60 Z"/><path class="stern" data-i="7" d="M96 31 L97.4 34.6 L101 36 L97.4 37.4 L96 41 L94.6 37.4 L91 36 L94.6 34.6 Z"/></svg>
+        <span class="name">Imposter</span><span class="desc">Alle kennen das Wort, nur einer nicht</span>
       </a>
     </nav>
   </main>
@@ -178,7 +184,11 @@
         return n > 0 && { state: n === 1 ? "1 Karte gemerkt" : n + " Karten gemerkt", part: n / s.cards.filter(function (c) { return c !== "_GAP"; }).length };
       },
       "uno-zero": function () { return gridState("uno-zero-v1"); },
-      bloops: function () { return gridState("bloops-v1"); }
+      bloops: function () { return gridState("bloops-v1"); },
+      imposter: function () { 
+        var s = read("imposter-v1"), g = s && s.game; // nie Wort, Kategorie oder Imposter zeigen
+        return g && g.phase !== "ende" && { state: g.spieler.length + " Spieler · Runde " + g.runde, part: { akten: 0.1, hinweise: 0.35, diskussion: 0.55, wahl: 0.75, urteil: 0.85, raten: 0.95 }[g.phase] };
+      }
     };
     function gridState(key) {
       var s = read(key), n = 0, all = 0;

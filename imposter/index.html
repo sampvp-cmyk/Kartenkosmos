@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Kartenkosmos" />
+  <meta name="theme-color" content="#1d1f20" />
+  <title>Imposter</title>
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png" />
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Big+Shoulders+Stencil:wght@800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    /* Verhörraum: grauer Beton, grüne Emaille-Lampe, Aktenkarton, Stempelrot */
+    :root { --bg: #1d1f20; --card: #2d3031; --line: #ecebe62b; --text: #efede7; --dim: #b1b0aa; --accent: #c4392b; --edge: #7d2017; --on: #ffffff; --dis-bg: #303334; --dis-fg: #8e8f8b; --nr: #ef8a7c;
+      --wand: #232627; --sockel: #1b1e1f; --strich: #34383a; --tisch: #2b2f31; --kante: #131516; --schrift: #a3a29b; --mappe: #6f5c3f; --mappe2: #5c4b32; --rot: #7e3a30;
+      --wand-l: #efe6d0; --sockel-l: #cfd0c0; --strich-l: #8d917f; --tisch-l: #c9c8bf; --schrift-l: #1f2122; --saum: #efe6d01f;
+      --platte: #26292a; --platte2: #343839; --lampe: #2f7259; --lampe2: #215543; --kabel: #0c0d0d; }
+    :root[data-theme="light"] { --bg: #dddcd6; --card: #f1f0eb; --line: #1f21222e; --text: #1f2122; --dim: #55574f; --accent: #a92c20; --edge: #6d1710; --dis-bg: #cbcac3; --dis-fg: #75766f; --nr: #a92c20;
+      --wand: #b3b3ab; --sockel: #9fa299; --strich: #84877d; --tisch: #a3a49d; --kante: #7d7f78; --schrift: #2c2e2d; --mappe: #b99c6c; --mappe2: #a5895b; --rot: #8c2a1f;
+      --wand-l: #fffbef; --sockel-l: #e3e5d6; --strich-l: #a7ab99; --tisch-l: #eeede5; --saum: #fffbef59;
+      --platte: #cfcec8; --platte2: #e6e5df; --kabel: #2c2e2d; }
+    html, body { background: var(--bg); }
+    .mappenplatz { --h: min(250px, 28vh); position: relative; padding: calc(env(safe-area-inset-top) + 74px + var(--h) * 1.09) 20px 0; }
+    .gib { position: absolute; left: 16px; right: 16px; top: calc(env(safe-area-inset-top) + 64px); height: calc(var(--h) * 1.09 - 34px); display: flex; flex-direction: column; justify-content: center; text-align: center; font-size: 24px; line-height: 1.2; }
+    .gib b { font-size: clamp(32px, 11vw, 44px); font-weight: 800; line-height: 1.05; overflow-wrap: anywhere; }
+    .frage { font-size: clamp(34px, 11vw, 44px); line-height: 1; margin-bottom: 14px; }
+    body { color: var(--text); font-family: 'Alegreya Sans', 'Trebuchet MS', sans-serif; font-size: 17px; min-height: 100vh; -webkit-tap-highlight-color: transparent; }
+    button { font-family: inherit; }
+    .titel { font-family: 'Big Shoulders Stencil', 'Alegreya Sans', sans-serif; font-weight: 800; letter-spacing: 0.01em; }
+    .raum { display: block; width: 100%; height: auto; }
+    .rund { cursor: pointer; width: 44px; height: 44px; border-radius: 22px; border: none; background: var(--card); color: var(--text); display: grid; place-items: center; }
+    .stock { width: 100%; min-height: 58px; border: none; border-radius: 8px; background: var(--accent); color: var(--on); box-shadow: 0 3px 0 var(--edge); font-size: 20px; font-weight: 700; padding: 0 12px; }
+    .stock:disabled { background: var(--dis-bg); color: var(--dis-fg); box-shadow: none; }
+    .neben { flex: 1; min-height: 48px; border-radius: 8px; border: 2px solid var(--line); background: transparent; color: var(--text); font-size: 17px; font-weight: 500; }
+    .fuss { position: fixed; left: 0; right: 0; bottom: 0; padding: 14px 16px calc(env(safe-area-inset-bottom) + 14px); background: linear-gradient(transparent, var(--bg) 14px); }
+    .fuss > div { max-width: 528px; margin: 0 auto; }
+    .halten { min-height: 84px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+    /* Akte: Deckel klappt nach oben auf. Der Inhalt ist nur im Dokument, solange gehalten wird */
+    .platte { position: fixed; inset: 0; background: radial-gradient(ellipse 95% 60% at 50% 44%, var(--platte2), var(--platte)); }
+    .akte { position: relative; width: min(100%, 350px); height: var(--h); margin: 0 auto; perspective: 1100px; }
+    .akte .ruecken { position: absolute; inset: 0; border-radius: 4px 4px 8px 8px; background: #c39f66; box-shadow: 0 5px 0 #0003; }
+    .akte .reiter { position: absolute; left: 18px; bottom: 100%; max-width: calc(100% - 36px); height: 38px; padding: 0 16px; border-radius: 9px 9px 0 0; background: #c39f66; color: #1f1a10; font-size: 21px; font-weight: 700; line-height: 38px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .akte .blatt { position: absolute; inset: 14px 12px 12px; padding: 0 8px; background: #fbf8ef; color: #1f2122; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: clamp(15.5px, 4.85vw, 19px); line-height: 1.3; }
+    .akte .wort { font-size: clamp(32px, 10.3vw, 40px); line-height: 1.1; margin: 0 0 10px; white-space: nowrap; }
+    .akte .deckel { position: absolute; inset: 0; border-radius: 4px 4px 8px 8px; background: #d9b67c; transform-origin: 50% 0; transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1); display: grid; place-items: center; }
+    .akte.auf .deckel { transform: rotateX(168deg); background: #cba76d; } .akte.auf .deckel * { visibility: hidden; } .akte.auf .reiter { visibility: hidden; }
+    .stempel { padding: 4px 18px 6px; border: 4px solid #8a2216; border-radius: 6px; color: #8a2216; font-size: 46px; line-height: 1; transform: rotate(-7deg); }
+    @media (max-height: 700px) { .frage { font-size: 27px; margin-bottom: 10px; } .halten { min-height: 72px !important; } .stock { min-height: 54px; } }
+    button, input { font-family: inherit; color: inherit; }
+    button { cursor: pointer; } button:disabled { cursor: default; }
+    button:focus-visible, input:focus-visible, .griff:focus-visible { outline: 3px solid var(--nr); outline-offset: 2px; }
+    .seite { max-width: 560px; min-height: 100vh; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 68px) 16px calc(env(safe-area-inset-bottom) + 150px); }
+    .seite.ganz { position: relative; padding: 0 0 calc(env(safe-area-inset-bottom) + 150px); }
+    .inhalt { padding: 20px 16px 0; }
+    .kopf { position: absolute; z-index: 3; left: 12px; right: 12px; top: calc(env(safe-area-inset-top) + 12px); display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
+    .kopf.fest { position: fixed; left: 0; right: 0; top: 0; max-width: 560px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 10px) 12px 6px; background: var(--bg); }
+    .kopfmitte { text-align: center; font-size: 18px; font-weight: 700; }
+    .stock { cursor: pointer; transition: transform 120ms ease-out, box-shadow 120ms ease-out; } .stock:enabled:active { transform: translateY(3px); box-shadow: none; }
+    .stock + .stock { margin-top: 12px; } .stock.umbruch { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .neben { padding: 0 8px; } .neben:disabled { color: var(--dis-fg); } .neben[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 700; } .neben.voll { width: 100%; }
+    .textknopf { display: block; width: 100%; min-height: 46px; margin-top: 6px; border: none; background: transparent; color: var(--dim); font-size: 17px; font-weight: 500; }
+    .tipp { text-align: center; font-size: 16px; line-height: 1.25; margin-bottom: 10px; font-weight: 500; overflow-wrap: anywhere; }
+    .paar { display: flex; gap: 10px; } .paar .stock { flex: 1; min-height: 52px; font-size: 18px; margin: 0; } .paar.gleich .neben { min-height: 58px; font-size: 19px; }
+    .gross { font-size: clamp(27px, 8vw, 34px); font-weight: 800; line-height: 1.1; overflow-wrap: anywhere; } .oben { margin-top: 8px; }
+    .erklaert { color: var(--dim); font-size: 18px; line-height: 1.35; margin: 10px 0 20px; overflow-wrap: anywhere; }
+    .stand { font-size: 20px; margin-bottom: 10px; }
+    .schritt { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 4px; border-bottom: 1px solid var(--line); line-height: 1.3; } .schritt:last-child { border: none; }
+    .schritt .titel { width: 20px; flex-shrink: 0; font-size: 30px; line-height: 1; color: var(--nr); }
+    .mehr { border-top: 1px solid var(--line); padding-top: 14px; } .mehr p { line-height: 1.4; margin-bottom: 12px; }
+    .abschnitt { margin-bottom: 22px; } .abschnitt h2 { font-size: 16px; font-weight: 500; color: var(--dim); margin: 0 4px 6px; } .abschnitt > p { color: var(--dim); font-size: 15.5px; line-height: 1.35; margin: 8px 4px 0; }
+    .linien { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .zeile { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 6px 4px; border: none; border-bottom: 1px solid var(--line); background: transparent; font-size: 18px; text-align: left; } .zeile:last-child, .zeile.ohne { border-bottom: none; } .zeile.gezogen { background: var(--card); }
+    .breit { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.2; } .rechts { text-align: right; } .was { color: var(--dim); } .breit small { display: block; margin-top: 2px; color: var(--dim); font-size: 15px; line-height: 1.25; }
+    .plus { color: var(--dim); font-size: 16px; } .punkte { min-width: 34px; text-align: right; font-size: 21px; }
+    .zeile input { flex: 1; min-width: 0; height: 44px; border: none; outline-offset: -2px; background: transparent; font-size: 18px; text-overflow: ellipsis; } input::placeholder { color: var(--dim); opacity: 1; }
+    .weg { width: 44px; height: 44px; flex-shrink: 0; margin-right: -8px; border: none; background: transparent; color: var(--dim); display: grid; place-items: center; } .weg.links { margin: 0 -8px 0 -12px; }
+    .griff { width: 44px; height: 44px; flex-shrink: 0; margin-right: -8px; display: grid; place-items: center; color: var(--dim); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .dazu { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 54px; padding: 6px 4px; border: none; background: transparent; color: var(--nr); font-size: 18px; font-weight: 700; }
+    .zaehler { display: flex; align-items: center; gap: 6px; } .zaehler b { min-width: 28px; text-align: center; font-size: 22px; } .zaehler button { width: 44px; height: 44px; border: none; border-radius: 22px; background: var(--card); font-size: 24px; line-height: 1; } .zaehler button:disabled { background: var(--dis-bg); color: var(--dis-fg); }
+    .schalter { position: relative; width: 54px; height: 44px; flex-shrink: 0; border: none; background: transparent; } .schalter::before { content: ""; position: absolute; inset: 6px 0; border-radius: 16px; background: var(--dis-fg); transition: background 150ms; } .schalter i { position: absolute; left: 3px; top: 9px; width: 26px; height: 26px; border-radius: 13px; background: #fff; transition: transform 150ms ease-out; }
+    .schalter[aria-checked="true"]::before { background: var(--accent); } .schalter[aria-checked="true"] i { transform: translateX(22px); }
+    .wahlreihe { display: flex; gap: 4px; padding: 6px 0; } .wahlreihe button { flex: 1 1 auto; min-width: 0; min-height: 46px; padding: 2px 6px; border: none; border-radius: 8px; background: transparent; font-size: 17px; line-height: 1.1; } .wahlreihe button[aria-pressed="true"] { background: var(--text); color: var(--bg); font-weight: 700; }
+    .themen, .namen { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .themen { margin-top: 8px; }
+    .themen button, .namen button { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; min-height: 54px; padding: 6px 10px; border: 2px solid var(--line); border-radius: 8px; background: transparent; font-size: 17px; line-height: 1.15; text-align: left; } .themen span, .namen span { min-width: 0; overflow-wrap: anywhere; } .themen small { font-size: 15px; }
+    .themen button[aria-pressed="false"] { color: var(--dim); } .themen button[aria-pressed="true"], .namen button[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); font-weight: 700; }
+    .neuwort { display: grid; gap: 8px; padding: 10px 0; } .neuwort input { width: 100%; height: 48px; padding: 0 12px; border: 2px solid var(--line); border-radius: 8px; background: var(--card); font-size: 17px; } .fehler { font-size: 16px; font-weight: 500; }
+    .folge { list-style: none; columns: 2; column-gap: 16px; } .folge li { display: flex; gap: 8px; align-items: baseline; padding: 5px 0; break-inside: avoid; font-size: 18px; line-height: 1.2; } .folge i { font-style: normal; min-width: 20px; text-align: right; color: var(--dim); font-size: 16px; } .folge span { min-width: 0; overflow-wrap: anywhere; }
+    .decke { position: fixed; inset: 0; z-index: 20; background: #0009; display: flex; align-items: flex-end; justify-content: center; }
+    .unten { width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px calc(env(safe-area-inset-bottom) + 22px); border-radius: 20px 20px 0 0; border-top: 1px solid var(--line); background: var(--bg); transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1); }
+    @starting-style { .unten { transform: translateY(40px); } }
+    .untenkopf { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; margin-bottom: 12px; } .untenkopf b { grid-column: 2; text-align: center; font-size: 19px; }
+    .fragetext { text-align: center; font-size: 18px; line-height: 1.4; margin: 0 6px 18px; } .paar .neben { min-height: 52px; }
+    .gib small { font-size: 17px; color: var(--dim); margin-top: 4px; } .gib b.lang { font-size: clamp(25px, 8vw, 32px); }
+    .tischseite .fuss { background: none; }
+    @media (max-height: 700px) { .erklaert:not(.immer) { display: none; } .erklaert.immer { font-size: 17px; margin: 6px 0 12px; } .inhalt { padding-top: 14px; } .gross { font-size: 25px; } .tischseite .tipp { margin-bottom: 4px; font-size: 14px; } }
+    @media (prefers-reduced-motion: reduce) { .akte .deckel, .unten, .stock, .schalter::before, .schalter i { transition: none; } }
+  </style>
+  <script src="../theme.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+const STORAGE_KEY = "imposter-v1";
+
+// ── Wörter ────────────────────────────────────────────────────────────────────
+// „Wort/ähnliches Wort“. leicht: auch für jüngere Kinder. Höchstens 16 Zeichen, sonst passt das Wort nicht auf die Akte.
+const THEMEN = [
+  { id: "tiere", name: "Tiere",
+    leicht: "Hund/Wolf, Katze/Tiger, Pferd/Esel, Kuh/Ziege, Schwein/Wildschwein, Huhn/Ente, Maus/Hamster, Elefant/Nashorn, Löwe/Leopard, Affe/Gorilla, Giraffe/Zebra, Pinguin/Möwe, Frosch/Kröte, Schnecke/Wurm, Biene/Wespe, Fisch/Delfin, Hase/Eichhörnchen, Schaf/Lama, Schmetterling/Libelle, Bär/Panda",
+    schwer: "Krokodil/Eidechse, Igel/Stachelschwein, Fledermaus/Eule, Oktopus/Qualle, Känguru/Koala, Hai/Wal, Spinne/Skorpion, Papagei/Kanarienvogel, Kamel/Strauß, Faultier/Schildkröte, Chamäleon/Leguan, Maulwurf/Dachs" },
+  { id: "essen", name: "Essen und Trinken",
+    leicht: "Pizza/Flammkuchen, Nudeln/Reis, Apfel/Birne, Banane/Ananas, Eis/Joghurt, Pommes/Chips, Schokolade/Karamell, Kuchen/Torte, Brot/Brötchen, Käse/Butter, Suppe/Eintopf, Milch/Kakao, Karotte/Gurke, Erdbeere/Himbeere, Pfannkuchen/Waffel, Tomate/Paprika, Honig/Marmelade, Wassermelone/Orange",
+    schwer: "Döner/Burger, Brezel/Croissant, Lasagne/Auflauf, Popcorn/Erdnüsse, Sushi/Fischstäbchen, Kartoffelsalat/Krautsalat, Spinat/Brokkoli, Müsli/Cornflakes, Limonade/Eistee, Knoblauch/Zwiebel, Rührei/Omelett, Leberkäse/Bratwurst, Zimt/Vanille, Knödel/Spätzle" },
+  { id: "orte", name: "Orte",
+    leicht: "Spielplatz/Garten, Zoo/Bauernhof, Strand/Schwimmbad, Wald/Park, Supermarkt/Bäckerei, Krankenhaus/Arztpraxis, Bahnhof/Haltestelle, Kino/Theater, Burg/Schloss, Kirche/Kapelle, Berg/Hügel, Insel/Küste, Küche/Esszimmer, Zirkus/Jahrmarkt",
+    schwer: "Flughafen/Hafen, Museum/Galerie, Bibliothek/Buchladen, Tankstelle/Parkhaus, Wüste/Steppe, Campingplatz/Hotel, Friseursalon/Kosmetikstudio, Freizeitpark/Volksfest, Höhle/Tunnel, Fußballstadion/Turnhalle, Leuchtturm/Aussichtsturm, Aufzug/Rolltreppe, Dachboden/Keller, Eisdiele/Café" },
+  { id: "berufe", name: "Berufe",
+    leicht: "Arzt/Krankenpfleger, Polizist/Detektiv, Feuerwehrmann/Sanitäter, Lehrer/Erzieher, Bäcker/Konditor, Bauer/Gärtner, Koch/Kellner, Pilot/Kapitän, Clown/Zauberer, Friseur/Kosmetiker, Astronaut/Taucher, Maler/Tapezierer",
+    schwer: "Tierarzt/Zoowärter, Zahnarzt/Augenarzt, Schreiner/Dachdecker, Elektriker/Klempner, Richter/Anwalt, Journalist/Autor, Schauspieler/Sänger, Fotograf/Kameramann, Architekt/Maurer, Briefträger/Paketbote, Busfahrer/Lokführer, Programmierer/Ingenieur, Imker/Jäger, Bademeister/Trainer, Müllmann/Straßenkehrer" },
+  { id: "sport", name: "Sport",
+    leicht: "Fußball/Handball, Schwimmen/Tauchen, Turnen/Ballett, Reiten/Kutschfahren, Skifahren/Snowboarden, Rodeln/Bobfahren, Tennis/Federball, Radfahren/Rollerfahren, Seilspringen/Trampolin, Schlittschuhe/Rollschuhe, Tanzen/Gymnastik, Klettern/Wandern",
+    schwer: "Basketball/Volleyball, Eishockey/Hockey, Tischtennis/Squash, Boxen/Ringen, Judo/Karate, Golf/Minigolf, Bogenschießen/Dart, Surfen/Segeln, Rudern/Kanufahren, Marathon/Staffellauf, Weitsprung/Hochsprung, Fechten/Kendo, Kegeln/Bowling, Skateboard/Longboard, Hürdenlauf/Hindernislauf, Yoga/Pilates" },
+  { id: "schule", name: "Schule",
+    leicht: "Tafel/Whiteboard, Schulranzen/Rucksack, Bleistift/Buntstift, Radiergummi/Tintenkiller, Schere/Bastelmesser, Pause/Freistunde, Hausaufgaben/Referat, Schulhof/Sporthalle, Mathe/Physik, Lineal/Geodreieck, Heft/Collegeblock, Federmäppchen/Stifteköcher, Klebestift/Klebeband, Schultüte/Geschenktüte",
+    schwer: "Zeugnis/Urkunde, Stundenplan/Kalender, Klassenfahrt/Wandertag, Diktat/Aufsatz, Taschenrechner/Computer, Mikroskop/Fernrohr, Landkarte/Globus, Direktor/Hausmeister, Spickzettel/Notizzettel, Nachsitzen/Verweis, Ferien/Feiertag, Klassensprecher/Bürgermeister, Zirkel/Winkelmesser, Schulbus/Reisebus" },
+  { id: "filme", name: "Filme und Märchen",
+    leicht: "Rotkäppchen/Schneewittchen, Aschenputtel/Dornröschen, Froschkönig/Gestiefelter Kater, Rapunzel/Frau Holle, Die Eiskönigin/Vaiana, König der Löwen/Dschungelbuch, Pinocchio/Peter Pan, Biene Maja/Heidi, Pumuckl/Michel, Findet Nemo/Arielle, Hexe/Fee, Drache/Einhorn, Prinzessin/Königin, Pirat/Ritter",
+    schwer: "Harry Potter/Herr der Ringe, Star Wars/Star Trek, Spider-Man/Batman, Jurassic Park/King Kong, Toy Story/Cars, Shrek/Minions, Rumpelstilzchen/Räuber Hotzenplotz, Titanic/Fluch der Karibik, Ice Age/Madagascar, Robin Hood/Zorro, Paddington/Pu der Bär, Asterix/Lucky Luke, Aladdin/Ali Baba, Superman/Hulk" },
+  { id: "dinge", name: "Gegenstände",
+    leicht: "Regenschirm/Regenjacke, Zahnbürste/Haarbürste, Bett/Sofa, Lampe/Kerze, Uhr/Wecker, Löffel/Gabel, Teddybär/Puppe, Ball/Luftballon, Brille/Lupe, Schlüssel/Schloss, Spiegel/Fenster, Handy/Tablet, Schaukel/Rutsche, Seife/Shampoo, Buch/Zeitung, Kissen/Bettdecke",
+    schwer: "Hammer/Schraubenzieher, Kühlschrank/Gefriertruhe, Staubsauger/Besen, Fernbedienung/Tastatur, Koffer/Reisetasche, Taschenlampe/Scheinwerfer, Waschmaschine/Spülmaschine, Kompass/Navi, Gitarre/Geige, Klavier/Orgel, Trommel/Trompete, Mikrofon/Lautsprecher, Feuerzeug/Streichholz, Briefmarke/Aufkleber, Fernseher/Beamer, Toaster/Mikrowelle" },
+  { id: "fahrzeuge", name: "Fahrzeuge",
+    leicht: "Auto/Lastwagen, Fahrrad/Dreirad, Feuerwehrauto/Krankenwagen, Traktor/Mähdrescher, Bagger/Kran, Zug/U-Bahn, Flugzeug/Hubschrauber, Schiff/Boot, Rakete/Raumschiff, Bus/Straßenbahn, Polizeiauto/Streifenwagen, Schlitten/Skier",
+    schwer: "Motorrad/Moped, Heißluftballon/Fallschirm, U-Boot/Tauchglocke, Wohnmobil/Wohnwagen, Müllauto/Kehrmaschine, Seilbahn/Sessellift, Rennwagen/Gokart, Kutsche/Rikscha, E-Scooter/Tretroller, Segelboot/Surfbrett, Gabelstapler/Hubwagen, Kreuzfahrtschiff/Fähre, Taxi/Limousine, Dampfwalze/Planierraupe" },
+  { id: "laender", name: "Länder und Städte",
+    leicht: "Deutschland/Österreich, Italien/Spanien, Frankreich/Belgien, Amerika/Kanada, China/Japan, Ägypten/Marokko, Berlin/Hamburg, München/Nürnberg, Paris/London, Nordpol/Südpol, Türkei/Griechenland, Afrika/Asien",
+    schwer: "Australien/Neuseeland, Schweiz/Liechtenstein, Brasilien/Argentinien, Mexiko/Kuba, Indien/Thailand, Norwegen/Schweden, Island/Grönland, Niederlande/Dänemark, New York/Los Angeles, Rom/Venedig, Wien/Salzburg, Köln/Düsseldorf, Schottland/Irland, Polen/Tschechien, Dubai/Katar, Portugal/Kroatien" },
+  { id: "hobbys", name: "Hobbys und Freizeit",
+    leicht: "Malen/Zeichnen, Basteln/Nähen, Lesen/Vorlesen, Singen/Pfeifen, Backen/Kochen, Verstecken/Fangen, Puzzle/Memory, Geburtstag/Hochzeit, Picknick/Grillen, Fernsehen/Videos schauen, Drachen steigen/Seifenblasen, Sandburg/Schneemann, Lagerfeuer/Fackel, Lego/Bauklötze",
+    schwer: "Angeln/Jagen, Schach/Dame, Fotografieren/Filmen, Stricken/Häkeln, Videospiel/Brettspiel, Zaubertrick/Jonglieren, Konzert/Disco, Karaoke/Chor, Flohmarkt/Trödelladen, Urlaub/Ausflug, Schatzsuche/Schnitzeljagd, Zelten/Übernachten, Gartenarbeit/Rasenmähen, Kartenspiel/Würfelspiel, Fasching/Halloween, Sauna/Whirlpool" },
+  { id: "weihnachten", name: "Weihnachten",
+    leicht: "Weihnachtsmann/Nikolaus, Christbaum/Adventskranz, Geschenk/Überraschung, Schneeflocke/Eiszapfen, Rentier/Hirsch, Plätzchen/Lebkuchen, Engel/Christkind, Weihnachtslied/Gedicht, Christbaumkugel/Lametta, Schneeball/Schneemann bauen, Wunschzettel/Brief",
+    schwer: "Adventskalender/Wandkalender, Krippe/Stall, Glühwein/Punsch, Weihnachtsmarkt/Dorffest, Lichterkette/Laterne, Christstollen/Früchtebrot, Nussknacker/Räuchermännchen, Heiligabend/Silvester, Geschenkpapier/Schleife, Weihnachtsgans/Würstchen, Krampus/Knecht Ruprecht, Mistelzweig/Tannenzapfen" },
+];
+const EIGENE = "eigene";
+const paare = (s, leicht) => s.split(", ").map((x) => { const [wort, aehnlich] = x.split("/"); return { wort, aehnlich, leicht }; });
+const WOERTER = THEMEN.flatMap((t) => [...paare(t.leicht, true), ...paare(t.schwer, false)].map((w) => ({ ...w, thema: t.id })));
+const MAX_WORT = 16;
+const wortKey = (w) => w.trim().toLowerCase();
+const themaName = (id) => (id === EIGENE ? "Eigene Wörter" : THEMEN.find((t) => t.id === id).name);
+
+// ── Spiellogik ────────────────────────────────────────────────────────────────
+const MIN_SPIELER = 3, MAX_SPIELER = 20;
+const maxImposter = (n) => Math.max(1, Math.ceil(n / 2) - 1); // immer weniger als die Hälfte
+const vorschlag = (n) => (n >= 12 ? 3 : n >= 7 ? 2 : 1);
+const anzahlImposter = (prefs, n) => Math.min(maxImposter(n), Math.max(1, prefs.imposter || vorschlag(n)));
+
+const mischen = (arr) => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+};
+const auswahl = (prefs) => [
+  ...WOERTER.filter((w) => prefs.themen.includes(w.thema) && (w.leicht || !prefs.leicht)),
+  ...(prefs.themen.includes(EIGENE) ? prefs.eigene.map((w) => ({ ...w, thema: EIGENE })) : []),
+];
+// Ein Wort kommt erst wieder, wenn alle anderen aus der Auswahl dran waren
+function zieheWort(prefs, benutzt) {
+  const alle = auswahl(prefs), keys = new Set(alle.map((w) => wortKey(w.wort)));
+  let frei = alle.filter((w) => !benutzt.includes(wortKey(w.wort)));
+  if (!frei.length) {
+    const letztes = benutzt[benutzt.length - 1];
+    benutzt = benutzt.filter((k) => !keys.has(k));
+    frei = alle.length > 1 ? alle.filter((w) => wortKey(w.wort) !== letztes) : alle;
+  }
+  const wort = frei[Math.floor(Math.random() * frei.length)];
+  return { wort, benutzt: [...benutzt, wortKey(wort.wort)] };
+}
+function neueRunde(prefs, benutzt, spieler, punkte, runde) {
+  const z = zieheWort(prefs, benutzt), n = spieler.length;
+  return { benutzt: z.benutzt, game: {
+    created: Date.now(), runde, spieler, punkte: punkte || spieler.map(() => 0),
+    wort: z.wort.wort, aehnlich: z.wort.aehnlich || null, thema: z.wort.thema,
+    imposter: mischen(spieler.map((_, i) => i)).slice(0, anzahlImposter(prefs, n)).sort((a, b) => a - b),
+    start: Math.floor(Math.random() * n), // unabhängig vom Imposter ausgelost
+    hinweis: prefs.hinweis, hinweisRunden: prefs.runden, minuten: prefs.minuten, geheim: prefs.geheim, mitPunkten: prefs.punkte,
+    phase: "akten", gesehen: 0, hinweisRunde: 1, zeit: null, wahl: null, erwischt: [], urteil: null, sieger: null, wie: null } };
+}
+const imSpiel = (g) => g.spieler.map((_, i) => i).filter((i) => !g.erwischt.includes(i));
+const neueZeit = (g) => (g.minuten ? { rest: g.minuten * 60, ganz: g.minuten * 60, ende: Date.now() + g.minuten * 60000 } : null);
+const zurDiskussion = (g) => ({ ...g, phase: "diskussion", urteil: null, zeit: neueZeit(g) });
+const zurWahl = (g, kandidaten = null) => ({ ...g, phase: "wahl", zeit: null, urteil: null, wahl: { kandidaten, dran: 0, stimmen: {} } });
+const kandidaten = (g) => g.wahl.kandidaten || imSpiel(g);
+
+// Wer vorne liegt, entscheidet; Gleichstand führt einmal zur Stichwahl, danach gewinnen die Imposter
+function auszaehlen(g, vorne, stimmen) {
+  const stich = !!g.wahl.kandidaten;
+  if (vorne.length > 1) return { ...g, phase: "urteil", wahl: null, urteil: { art: stich ? "patt" : "stichwahl", wer: vorne, stimmen } };
+  const wer = vorne[0], ja = g.imposter.includes(wer);
+  return { ...g, phase: "urteil", wahl: null, erwischt: ja ? [...g.erwischt, wer] : g.erwischt, urteil: { art: ja ? "erwischt" : "unschuldig", wer: [wer], stimmen } };
+}
+function stimmeAb(g, fuer) {
+  const stimmen = { ...g.wahl.stimmen, [fuer]: (g.wahl.stimmen[fuer] || 0) + 1 }, dran = g.wahl.dran + 1;
+  if (dran < imSpiel(g).length) return { ...g, wahl: { ...g.wahl, stimmen, dran } };
+  const top = Math.max(...Object.values(stimmen));
+  return auszaehlen(g, kandidaten(g).filter((i) => stimmen[i] === top), stimmen);
+}
+function beenden(g, sieger, wie) {
+  const punkte = g.mitPunkten ? g.punkte.map((p, i) => p + (g.imposter.includes(i) ? (sieger === "imposter" ? 2 : 0) : sieger === "andere" ? 1 : 0)) : g.punkte;
+  return { ...g, phase: "ende", urteil: null, sieger, wie, punkte };
+}
+function nachUrteil(g) {
+  const u = g.urteil;
+  if (u.art === "stichwahl") return zurWahl(g, u.wer);
+  if (u.art !== "erwischt") return beenden(g, "imposter", "entwischt");
+  return g.erwischt.length < g.imposter.length ? zurWahl(g) : { ...g, phase: "raten", urteil: null };
+}
+const geraten = (g, richtig) => beenden(g, richtig ? "imposter" : "andere", richtig ? "erraten" : "erwischt");
+
+// ── Speicher ──────────────────────────────────────────────────────────────────
+const STANDARD = { imposter: null, hinweis: "kategorie", themen: [...THEMEN.map((t) => t.id).filter((x) => x !== "weihnachten"), EIGENE], leicht: false, eigene: [], runden: 1, minuten: 3, geheim: true, punkte: true };
+function laden() {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) {}
+  s = s || {};
+  return { namen: s.namen || [], prefs: { ...STANDARD, ...s.prefs }, benutzt: s.benutzt || [], game: s.game || null };
+}
+function speichern(s) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (e) {} }
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+
+// ── Bausteine ─────────────────────────────────────────────────────────────────
+const ICONS = {
+  home: <path d="M4 11l8-7 8 7M6 9.5V20h12V9.5" />, back: <path d="M15 5l-7 7 7 7" />, weiter: <path d="M9 5l7 7-7 7" />,
+  gear: <><path d="M4 7h8M18 7h2M4 17h2M12 17h8" /><circle cx="15" cy="7" r="2.5" /><circle cx="9" cy="17" r="2.5" /></>,
+  plus: <path d="M12 5v14M5 12h14" />, check: <path d="M5 13l5 5 9-11" />, close: <path d="M6 6l12 12M18 6L6 18" />,
+  grip: <path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" />,
+};
+const Icon = ({ name, size = 21 }) => <svg viewBox="0 0 24 24" width={size} height={size} style={{ flexShrink: 0 }} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[name]}</svg>;
+const Rund = ({ icon, label, onClick }) => <button className="rund" aria-label={label} onClick={onClick}><Icon name={icon} /></button>;
+const Kopf = ({ mitte, zurueck = "home", label = "Startmenü", onBack, onGear, fest }) => (
+  <div className={fest ? "kopf fest" : "kopf"}><Rund icon={zurueck} label={label} onClick={onBack} /><div className="kopfmitte">{mitte}</div>{onGear ? <Rund icon="gear" label="Einstellungen" onClick={onGear} /> : <span />}</div>
+);
+const Fuss = ({ children, tipp }) => <div className="fuss"><div>{tipp && <div className="tipp" role="status">{tipp}</div>}{children}</div></div>;
+function Blatt({ titel, onClose, children }) {
+  useEffect(() => { const k = (e) => { if (e.key === "Escape") onClose(); }; document.addEventListener("keydown", k); return () => document.removeEventListener("keydown", k); });
+  return (
+    <div className="decke" onClick={onClose}>
+      <div className="unten" role="dialog" aria-label={titel} onClick={(e) => e.stopPropagation()}>
+        <div className="untenkopf"><b>{titel}</b><Rund icon="close" label="Schließen" onClick={onClose} /></div>
+        {children}
+      </div>
+    </div>
+  );
+}
+const Frage = ({ titel, text, ja, onJa, onClose }) => (
+  <Blatt titel={titel} onClose={onClose}><p className="fragetext">{text}</p><div className="paar"><button className="neben" onClick={onClose}>Abbrechen</button><button className="stock" onClick={onJa}>{ja}</button></div></Blatt>
+);
+const Schalter = ({ an, onChange, label }) => <button className="schalter" role="switch" aria-checked={an} aria-label={label} onClick={() => onChange(!an)}><i /></button>;
+const Wahlreihe = ({ werte, wert, onChange, label }) => (
+  <div className="wahlreihe" role="group" aria-label={label}>{werte.map(([w, t]) => <button key={String(w)} aria-pressed={w === wert} onClick={() => onChange(w)}>{t}</button>)}</div>
+);
+const Abschnitt = ({ titel, fuss, children }) => <section className="abschnitt">{titel && <h2>{titel}</h2>}<div className="linien">{children}</div>{fuss && <p>{fuss}</p>}</section>;
+
+// ── Verhörraum ────────────────────────────────────────────────────────────────
+// flach: ohne Tisch, damit darunter mehr Platz ist.
+// Der Raum wird zweimal gezeichnet: dunkel und, nur im Lichtkegel, hell. licht: 0 (schmal) bis 1 (weit)
+const TISCH = 356;
+function Szene({ an, text, size }) {
+  const f = (n) => `var(--${n}${an ? "-l" : ""})`;
+  return (
+    <>
+      <rect width="390" height={TISCH} fill={f("wand")} />
+      <rect y="262" width="390" height={TISCH - 262} fill={f("sockel")} /><rect y="258" width="390" height="4" fill={f("strich")} />
+      <text x="195" y="240" textAnchor="middle" className="titel" fontSize={size} fill={f("schrift")}>{text}</text>
+      <path d={`M0 ${TISCH} H390 V430 H0 Z`} fill={f("tisch")} />
+      <g transform="translate(195 389)">
+        <path d="M-66 12 L-54 -16 H-26 L-22 -21 H8 L12 -16 H54 L66 12 Z" fill={an ? "#c39f66" : "var(--mappe2)"} /><path d="M-66 13 L-54 -12 H54 L66 13 Z" fill={an ? "#d9b67c" : "var(--mappe)"} />
+        <path d="M-24 5 L-20 -6 H20 L24 5 Z" fill="none" stroke={an ? "#8a2216" : "var(--rot)"} strokeWidth="2.5" />
+      </g>
+    </>
+  );
+}
+function Raum({ licht, text, size, flach }) {
+  const w = 24 + licht * 200, a = Math.min(50, 7 + w * 0.3);
+  const kegel = (w, a) => `M${195 - a} 118 L${195 - w} 392 A${w} ${8 + w * 0.13} 0 0 0 ${195 + w} 392 L${195 + a} 118 Z`;
+  return (
+    <svg className="raum" viewBox={`0 0 390 ${flach ? 326 : 444}`} aria-hidden="true">
+      <defs><clipPath id="kegel"><path d={kegel(w, a)} /></clipPath></defs>
+      <Szene text={text} size={size} />
+      <path d={kegel(w + 16, Math.min(54, a + 5))} fill="var(--saum)" />
+      <g clipPath="url(#kegel)"><Szene an text={text} size={size} /></g>
+      <rect y="430" width="390" height="14" fill="var(--kante)" />
+      <path d="M195 0 V66" stroke="var(--kabel)" strokeWidth="4" />
+      <ellipse cx="195" cy="119" rx="26" ry="10" fill="#fff6d8" />
+      <path d="M181 64 H209 V78 Q246 86 254 118 H136 Q144 86 181 78 Z" fill="var(--lampe)" /><path d="M136 112 H254 V119 H136 Z" fill="var(--lampe2)" />
+    </svg>
+  );
+}
+
+// ── Ton ───────────────────────────────────────────────────────────────────────
+// Das iPhone erlaubt Töne nur, wenn sie beim Antippen vorbereitet wurden. Läutet nur am Ende der Diskussion.
+let ton = null;
+document.addEventListener("pointerup", () => {
+  const A = window.AudioContext || window.webkitAudioContext;
+  if (!A) return;
+  try { if (!ton) ton = new A(); if (ton.state !== "running") ton.resume().catch(() => {}); } catch (e) {}
+});
+function laeuten() {
+  if (!ton) return;
+  [0, 0.45, 0.9].forEach((t) => {
+    const o = ton.createOscillator(), v = ton.createGain(), at = ton.currentTime + t;
+    o.frequency.value = 660;
+    v.gain.setValueAtTime(0.0001, at); v.gain.exponentialRampToValueAtTime(0.5, at + 0.02); v.gain.exponentialRampToValueAtTime(0.0001, at + 0.4);
+    o.connect(v); v.connect(ton.destination); o.start(at); o.stop(at + 0.42);
+  });
+}
+// App verlassen, gewechselt oder zurückgeholt: alles Geheime sofort verdecken
+function useVerdecken(fn) {
+  const f = useRef(fn); f.current = fn;
+  useEffect(() => {
+    const los = () => f.current(), weg = () => { if (document.hidden) los(); };
+    document.addEventListener("visibilitychange", weg); window.addEventListener("pagehide", los); window.addEventListener("blur", los);
+    return () => { document.removeEventListener("visibilitychange", weg); window.removeEventListener("pagehide", los); window.removeEventListener("blur", los); };
+  }, []);
+}
+
+// ── Anleitung und Einstellungen ───────────────────────────────────────────────
+const HOW = ["Alle sehen heimlich dasselbe Wort. Nur der Imposter sieht es nicht.", "Reihum sagt jeder ein Wort, das dazu passt. Nicht zu deutlich!", "Diskutiert und stimmt ab: Wer hat nur so getan?", "Wird der Imposter erwischt, darf er das Wort einmal raten."];
+const Kurz = () => <div>{HOW.map((t, i) => <div key={i} className="schritt"><span className="titel">{i + 1}</span>{t}</div>)}</div>;
+const Anleitung = ({ onClose }) => (
+  <Blatt titel="Anleitung" onClose={onClose}>
+    <Kurz />
+    <div className="mehr">
+      <p><b>Wer gewinnt?</b> Bleibt der Imposter unentdeckt oder errät er das Wort, gewinnt er. Sonst gewinnen die anderen.</p>
+      <p><b>Mehrere Imposter:</b> Sie wissen nichts voneinander. Es wird für jeden Imposter einmal abgestimmt. Trefft ihr einen Unschuldigen, gewinnen sofort die Imposter. Wer erwischt ist, stimmt nicht mehr mit ab. Erst wenn alle erwischt sind, raten sie zusammen einmal.</p>
+      <p><b>Gleichstand:</b> Es gibt eine Stichwahl. Steht es danach wieder gleich, gewinnen die Imposter.</p>
+      <p><b>Punkte:</b> Gewinnen die anderen, bekommt jeder von ihnen 1 Punkt. Gewinnen die Imposter, bekommt jeder von ihnen 2 Punkte.</p>
+    </div>
+  </Blatt>
+);
+function Regeln({ prefs, setPrefs }) {
+  const set = (x) => setPrefs({ ...prefs, ...x });
+  return (
+    <>
+      <Abschnitt titel="Hinweis für den Imposter" fuss={{ aus: "Der Imposter bekommt keine Hilfe.", kategorie: "Alle sehen die Kategorie, damit jede Akte gleich aussieht.", wort: "Der Imposter bekommt ein ähnliches Wort. Bei „Giraffe“ zum Beispiel „Zebra“." }[prefs.hinweis]}>
+        <Wahlreihe label="Hinweis für den Imposter" werte={[["aus", "Aus"], ["kategorie", "Kategorie"], ["wort", "Ähnliches Wort"]]} wert={prefs.hinweis} onChange={(hinweis) => set({ hinweis })} />
+      </Abschnitt>
+      <Abschnitt titel="Hinweisrunden"><Wahlreihe label="Hinweisrunden" werte={[[1, "1"], [2, "2"], [3, "3"]]} wert={prefs.runden} onChange={(runden) => set({ runden })} /></Abschnitt>
+      <Abschnitt titel="Minuten zum Diskutieren"><Wahlreihe label="Minuten zum Diskutieren" werte={[[0, "Aus"], [1, "1"], [2, "2"], [3, "3"], [5, "5"]]} wert={prefs.minuten} onChange={(minuten) => set({ minuten })} /></Abschnitt>
+      <Abschnitt titel="Abstimmung" fuss={prefs.geheim ? "Das Handy geht reihum, jeder stimmt geheim ab." : "Alle zeigen gleichzeitig mit dem Finger. Ihr tippt ein, auf wen die meisten zeigen."}>
+        <Wahlreihe label="Abstimmung" werte={[[true, "Geheim am Handy"], [false, "Mit dem Finger"]]} wert={prefs.geheim} onChange={(geheim) => set({ geheim })} />
+      </Abschnitt>
+      <Abschnitt><div className="zeile"><div className="breit">Punkte zählen<small>Über mehrere Runden</small></div><Schalter label="Punkte zählen" an={prefs.punkte} onChange={(punkte) => set({ punkte })} /></div></Abschnitt>
+    </>
+  );
+}
+// Passt das Wort in der Schrift der Akte in eine Zeile? (gemessen in Schriftgrößen)
+function zuBreit(wort) {
+  const c = document.createElement("canvas").getContext("2d");
+  c.font = "800 40px 'Big Shoulders Stencil', 'Alegreya Sans', sans-serif";
+  return c.measureText(wort).width / 40 > 7.45;
+}
+function Themen({ prefs, setPrefs, onClose }) {
+  const [wort, setWort] = useState(""), [aehnlich, setAehnlich] = useState("");
+  const set = (x) => setPrefs({ ...prefs, ...x });
+  const um = (id) => set({ themen: prefs.themen.includes(id) ? prefs.themen.filter((t) => t !== id) : [...prefs.themen, id] });
+  const zahl = (id) => (id === EIGENE ? prefs.eigene.length : WOERTER.filter((w) => w.thema === id && (w.leicht || !prefs.leicht)).length);
+  const ids = [...THEMEN.map((t) => t.id), ...(prefs.eigene.length ? [EIGENE] : [])], alleAn = ids.every((id) => prefs.themen.includes(id));
+  const w = wort.trim(), a = aehnlich.trim();
+  const schonDa = w && [...WOERTER, ...prefs.eigene].some((x) => wortKey(x.wort) === wortKey(w)), gleich = w && wortKey(w) === wortKey(a), breit = w && zuBreit(w);
+  const fehler = schonDa ? "Dieses Wort gibt es schon." : gleich ? "Das ähnliche Wort muss ein anderes sein." : breit ? "Dieses Wort ist zu breit für die Akte." : null;
+  const dazu = (e) => { e.preventDefault(); if (!w || fehler) return; set({ eigene: [...prefs.eigene, { wort: w, aehnlich: a }], themen: [...new Set([...prefs.themen, EIGENE])] }); setWort(""); setAehnlich(""); };
+  return (
+    <Blatt titel="Themen" onClose={onClose}>
+      <div className="zeile ohne"><div className="breit">Nur leichte Wörter<small>Für jüngere Kinder</small></div><Schalter label="Nur leichte Wörter" an={prefs.leicht} onChange={(leicht) => set({ leicht })} /></div>
+      <div className="themen">{ids.map((id) => <button key={id} aria-pressed={prefs.themen.includes(id)} onClick={() => um(id)}><span>{themaName(id)}</span><small>{zahl(id)}</small></button>)}</div>
+      <button className="textknopf" onClick={() => set({ themen: alleAn ? [] : ids.includes(EIGENE) ? ids : [...ids, EIGENE] })}>{alleAn ? "Alle abwählen" : "Alle auswählen"}</button>
+      <Abschnitt titel="Eigene Wörter" fuss={`Höchstens ${MAX_WORT} Zeichen, damit das Wort auf die Akte passt.`}>
+        {prefs.eigene.map((x) => <div className="zeile" key={x.wort}><div className="breit">{x.wort}{x.aehnlich && <small>ähnlich: {x.aehnlich}</small>}</div><button className="weg" aria-label={`${x.wort} löschen`} onClick={() => set({ eigene: prefs.eigene.filter((y) => y !== x) })}><Icon name="close" /></button></div>)}
+        <form onSubmit={dazu} className="neuwort">
+          <input value={wort} maxLength={MAX_WORT} onChange={(e) => setWort(e.target.value)} placeholder="Neues Wort" aria-label="Neues Wort" autoComplete="off" />
+          <input value={aehnlich} maxLength={20} onChange={(e) => setAehnlich(e.target.value)} placeholder="Ähnliches Wort (freiwillig)" aria-label="Ähnliches Wort, freiwillig" autoComplete="off" />
+          {fehler && <div className="fehler" role="status">{fehler}</div>}
+          <button className="neben" disabled={!w || !!fehler}>Wort hinzufügen</button>
+        </form>
+      </Abschnitt>
+    </Blatt>
+  );
+}
+
+// ── Spielerliste: umbenennen, entfernen, am Griff verschieben ─────────────────
+let nr = 0;
+const zuZeile = (name) => ({ id: ++nr, name });
+const sauber = (z) => z.map((x) => x.name.trim()).filter(Boolean);
+function Spielerliste({ zeilen, setZeilen }) {
+  const refs = useRef({}), [zug, setZug] = useState(null), [neu, setNeu] = useState(null);
+  const los = (id) => (e) => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); setZug(id); };
+  const tausche = (von, nach) => { if (nach < 0 || nach >= zeilen.length || von === nach) return; const n = [...zeilen]; n.splice(nach, 0, n.splice(von, 1)[0]); setZeilen(n); };
+  const zieh = (e) => {
+    if (zug === null) return;
+    const nach = zeilen.findIndex((x) => { const el = refs.current[x.id]; if (!el) return false; const r = el.getBoundingClientRect(); return e.clientY >= r.top && e.clientY <= r.bottom; });
+    if (nach >= 0) tausche(zeilen.findIndex((x) => x.id === zug), nach);
+  };
+  const dazu = () => { const x = zuZeile(""); setNeu(x.id); setZeilen([...zeilen, x]); };
+  return (
+    <>
+      {zeilen.map((x, i) => (
+        <div key={x.id} ref={(el) => { refs.current[x.id] = el; }} className={zug === x.id ? "zeile gezogen" : "zeile"}>
+          <button className="weg links" aria-label={`${x.name || `Spieler ${i + 1}`} entfernen`} onClick={() => setZeilen(zeilen.filter((y) => y.id !== x.id))}><Icon name="close" /></button>
+          <input value={x.name} maxLength={24} autoFocus={neu === x.id} autoComplete="off" placeholder={`Spieler ${i + 1}`} aria-label={`Name von Spieler ${i + 1}`} onKeyDown={(e) => { if (e.key === "Enter" && x.name.trim() && i === zeilen.length - 1 && zeilen.length < MAX_SPIELER) dazu(); }}
+            onChange={(e) => setZeilen(zeilen.map((y) => (y.id === x.id ? { ...y, name: e.target.value } : y)))} />
+          <span className="griff" role="button" tabIndex="0" aria-label={`${x.name || `Spieler ${i + 1}`} verschieben`} onPointerDown={los(x.id)} onPointerMove={zieh} onPointerUp={() => setZug(null)} onPointerCancel={() => setZug(null)}
+            onKeyDown={(e) => { const d = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (d) { e.preventDefault(); tausche(i, i + d); } }}><Icon name="grip" size={24} /></span>
+        </div>
+      ))}
+      {zeilen.length < MAX_SPIELER && <button className="dazu" onClick={dazu}><Icon name="plus" />Spieler hinzufügen</button>}
+    </>
+  );
+}
+
+// ── Startseite und neues Spiel ────────────────────────────────────────────────
+function Start({ game, onWeiter, onNeu, onGear }) {
+  return (
+    <div className="seite ganz">
+      <Kopf onBack={() => { location.href = "../"; }} onGear={onGear} /><Raum licht={0.78} text="Imposter" size="92" />
+      <div className="inhalt">{game && <p className="stand"><b>Runde {game.runde}</b> mit {game.spieler.length} Spielern{game.phase === "ende" ? " ist zu Ende." : " läuft noch."}</p>}<Kurz /></div>
+      <Fuss>{game ? <><button className="stock" onClick={onWeiter}>Weiterspielen</button><button className="textknopf" onClick={onNeu}>Neues Spiel</button></> : <button className="stock" onClick={onNeu}>Neues Spiel</button>}</Fuss>
+    </div>
+  );
+}
+function Neu({ namen, prefs, setPrefs, setNamen, laeuft, onBack, onStart }) {
+  const [zeilen, setZ] = useState(() => (namen.length ? namen : ["", "", ""]).map(zuZeile));
+  const [blatt, setBlatt] = useState(null);
+  const setZeilen = (z) => { setZ(z); setNamen(sauber(z)); };
+  const da = sauber(zeilen), n = da.length, doppelt = da.find((x, i) => da.findIndex((y) => y.toLowerCase() === x.toLowerCase()) !== i), worte = auswahl(prefs).length;
+  const anz = anzahlImposter(prefs, n), max = maxImposter(n), rat = vorschlag(n);
+  const setAnz = (x) => setPrefs({ ...prefs, imposter: x === rat ? null : x });
+  const fehlt = n < MIN_SPIELER ? `Ihr braucht mindestens ${MIN_SPIELER} Spieler.` : doppelt ? `„${doppelt}“ gibt es zweimal. Gebt euch verschiedene Namen.` : !worte ? "Wählt mindestens ein Thema mit Wörtern aus." : null;
+  const gewaehlt = THEMEN.filter((t) => prefs.themen.includes(t.id)).length + (prefs.themen.includes(EIGENE) && prefs.eigene.length ? 1 : 0);
+  const kurz = [{ aus: "Kein Hinweis", kategorie: "Kategorie als Hinweis", wort: "Ähnliches Wort als Hinweis" }[prefs.hinweis], prefs.runden === 1 ? "1 Hinweisrunde" : `${prefs.runden} Hinweisrunden`, prefs.minuten ? `${prefs.minuten} Min.` : "ohne Timer"].join(", ");
+  return (
+    <div className="seite">
+      <Kopf fest zurueck="back" label="Zurück" mitte="Neues Spiel" onBack={onBack} onGear={() => setBlatt("regeln")} />
+      <Abschnitt titel={`Spieler (${n})`} fuss="In dieser Reihenfolge geht das Handy herum."><Spielerliste zeilen={zeilen} setZeilen={setZeilen} /></Abschnitt>
+      <Abschnitt titel="Spiel">
+        <div className="zeile"><div className="breit">Imposter<small>{anz === rat ? "Vorschlag für eure Runde" : `Vorschlag: ${rat}`}</small></div>
+          <div className="zaehler"><button aria-label="Weniger Imposter" disabled={anz <= 1} onClick={() => setAnz(anz - 1)}>−</button><b>{anz}</b><button aria-label="Mehr Imposter" disabled={anz >= max} onClick={() => setAnz(anz + 1)}>+</button></div></div>
+        <button className="zeile" onClick={() => setBlatt("themen")}><span className="breit">Themen<small>{gewaehlt} ausgewählt, {worte} {prefs.leicht ? "leichte Wörter" : "Wörter"}</small></span><Icon name="weiter" /></button>
+        <button className="zeile" onClick={() => setBlatt("regeln")}><span className="breit">Regeln<small>{kurz}</small></span><Icon name="weiter" /></button>
+      </Abschnitt>
+      <Fuss tipp={fehlt}><button className="stock" disabled={!!fehlt} onClick={() => (laeuft ? setBlatt("ersetzen") : onStart(da))}>Akten verteilen</button></Fuss>
+      {blatt === "themen" && <Themen prefs={prefs} setPrefs={setPrefs} onClose={() => setBlatt(null)} />}
+      {blatt === "regeln" && <Blatt titel="Regeln" onClose={() => setBlatt(null)}><Regeln prefs={prefs} setPrefs={setPrefs} /></Blatt>}
+      {blatt === "ersetzen" && <Frage titel="Laufendes Spiel ersetzen?" text="Das alte Spiel und seine Punkte werden gelöscht." ja="Neu starten" onJa={() => onStart(da)} onClose={() => setBlatt(null)} />}
+    </div>
+  );
+}
+
+// ── Akten ansehen ─────────────────────────────────────────────────────────────
+const LESEZEIT = 600; // so lange muss die Akte mindestens offen gewesen sein
+const Mappe = ({ name, auf, children }) => (
+  <div className={`akte ${auf ? "auf" : ""}`}><div className="ruecken" /><div className="reiter">{name}</div>{auf && children}<div className="deckel"><span className="stempel titel">Geheim</span></div></div>
+);
+// Jede Akte hat gleich viele Zeilen in gleicher Größe und Farbe, egal wer sie öffnet
+function Seite({ g, wer }) {
+  const imp = g.imposter.includes(wer);
+  const hilfe = g.hinweis === "aus" ? null : imp && g.hinweis === "wort" && g.aehnlich ? ["Ähnlich", g.aehnlich] : ["Kategorie", themaName(g.thema)];
+  return <div className="blatt"><div className="titel wort">{imp ? "Imposter" : g.wort}</div><div>{!imp ? "Das ist das geheime Wort." : g.imposter.length > 1 ? "Du bist einer der Imposter." : "Du bist der Imposter."}</div>{hilfe && <div>{hilfe[0]}: <b>{hilfe[1]}</b></div>}</div>;
+}
+const Gib = ({ name, zusatz }) => <div className="gib"><span>Gib das Handy an</span><b className={name.length > 13 ? "lang" : ""}>{name}</b>{zusatz && <small>{zusatz}</small>}</div>;
+function Akten({ g, setGame, kopf }) {
+  const wer = g.gesehen, name = g.spieler[wer];
+  const [ich, setIch] = useState(false), [auf, setAuf] = useState(false), [fertig, setFertig] = useState(false), [kurz, setKurz] = useState(false);
+  const seit = useRef(0);
+  const zu = (zaehlt) => { if (!seit.current) return; if (zaehlt) { if (Date.now() - seit.current >= LESEZEIT) setFertig(true); else setKurz(true); } seit.current = 0; setAuf(false); };
+  useVerdecken(() => { zu(false); setIch(false); });
+  const halten = (e) => { if (e.isPrimary === false || e.button > 0) return; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} seit.current = Date.now(); setKurz(false); setAuf(true); };
+  const taste = (an) => (e) => { if (e.key !== " " && e.key !== "Enter") return; e.preventDefault(); if (!an) zu(true); else if (!e.repeat) { seit.current = Date.now(); setKurz(false); setAuf(true); } };
+  const weiter = () => { setIch(false); setFertig(false); setKurz(false); const gesehen = wer + 1; setGame(gesehen < g.spieler.length ? { ...g, gesehen } : { ...g, gesehen, phase: "hinweise" }); };
+  return (
+    <div className="tischseite"><div className="platte" />{kopf(`${wer + 1} von ${g.spieler.length}`)}
+      <div className="mappenplatz">{!ich && <Gib name={name} />}<Mappe name={name} auf={auf}><Seite g={g} wer={wer} /></Mappe></div>
+      <Fuss tipp={ich && kurz && !fertig ? "Halte etwas länger, damit du alles lesen kannst." : null}>
+        {!ich ? <button className="stock umbruch" onClick={() => setIch(true)}>Ich bin {name}</button> : <>
+          <button className="stock halten" onPointerDown={halten} onPointerUp={() => zu(true)} onPointerCancel={() => zu(false)} onLostPointerCapture={() => zu(true)} onKeyDown={taste(true)} onKeyUp={taste(false)} onContextMenu={(e) => e.preventDefault()}>{auf ? "Loslassen verdeckt sofort" : fertig ? "Noch einmal ansehen" : "Zum Ansehen gedrückt halten"}</button>
+          <button className="stock" disabled={!fertig || auf} onClick={weiter}>{wer + 1 < g.spieler.length ? "Weitergeben" : "Alle haben gesehen"}</button></>}
+      </Fuss>
+    </div>
+  );
+}
+
+// ── Hinweise und Diskussion ───────────────────────────────────────────────────
+function Hinweise({ g, setGame, kopf }) {
+  const n = g.spieler.length, folge = g.spieler.map((_, i) => g.spieler[(g.start + i) % n]), letzte = g.hinweisRunde >= g.hinweisRunden;
+  return (
+    <div className="seite ganz">{kopf()}<Raum flach licht={0.6} text={`Runde ${g.hinweisRunde}`} size="92" />
+      <div className="inhalt">
+        <div className="gross">{folge[0]} fängt an</div>
+        <p className="erklaert immer">Reihum sagt jeder laut ein Wort, das zum geheimen Wort passt.{g.hinweisRunden > 1 && ` Hinweisrunde ${g.hinweisRunde} von ${g.hinweisRunden}.`}</p>
+        <ol className="folge">{folge.map((x, i) => <li key={i}><i>{i + 1}</i><span>{x}</span></li>)}</ol>
+      </div>
+      <Fuss><button className="stock" onClick={() => setGame(letzte ? zurDiskussion(g) : { ...g, hinweisRunde: g.hinweisRunde + 1 })}>{letzte ? "Zur Diskussion" : "Nächste Hinweisrunde"}</button></Fuss>
+    </div>
+  );
+}
+function Diskussion({ g, setGame, kopf }) {
+  const z = g.zeit, [, neu] = useState(0);
+  const rest = !z ? 0 : z.ende ? Math.max(0, (z.ende - Date.now()) / 1000) : z.rest, s = Math.ceil(rest - 0.05), um = !!z && s <= 0;
+  useEffect(() => {
+    if (!z || !z.ende) return;
+    let sperre = null, vorbei = false;
+    if (navigator.wakeLock) navigator.wakeLock.request("screen").then((l) => { if (vorbei) l.release(); else sperre = l; }).catch(() => {});
+    const t = setInterval(() => {
+      const d = z.ende - Date.now();
+      if (d <= 0) { if (d > -3000) laeuten(); setGame({ ...g, zeit: { ...z, rest: 0, ende: null } }); } else neu((x) => x + 1);
+    }, 200);
+    return () => { vorbei = true; clearInterval(t); if (sperre) sperre.release().catch(() => {}); };
+  }, [z && z.ende]);
+  const mehr = () => { const r = rest + 60; setGame({ ...g, zeit: { rest: r, ganz: Math.max(z.ganz, r), ende: z.ende || um ? Date.now() + r * 1000 : null } }); };
+  const pause = () => setGame({ ...g, zeit: { ...z, rest, ende: z.ende ? null : Date.now() + rest * 1000 } });
+  return (
+    <div className="seite ganz">{kopf()}<Raum licht={z ? Math.min(1, rest / z.ganz) : 0.7} text={z ? `${Math.floor(Math.max(0, s) / 60)}:${String(Math.max(0, s) % 60).padStart(2, "0")}` : "Wer?"} size="112" />
+      <div className="inhalt">
+        <div className="titel frage" role="status">{um ? "Die Zeit ist um!" : g.imposter.length > 1 ? "Wer sind die Imposter?" : "Wer ist der Imposter?"}</div>
+        <p className="erklaert">{um ? "Jetzt wird abgestimmt." : "Besprecht, wer das Wort nicht kennt."}{z && !um && " Je schmaler das Licht, desto weniger Zeit."}</p>
+        {z && <div className="paar">{!um && <button className="neben" onClick={pause}>{z.ende ? "Pause" : "Weiter"}</button>}<button className="neben" onClick={mehr}>1 Minute mehr</button></div>}
+      </div>
+      <Fuss><button className="stock" onClick={() => setGame(zurWahl(g))}>Zur Abstimmung</button></Fuss>
+    </div>
+  );
+}
+
+// ── Abstimmung ────────────────────────────────────────────────────────────────
+const Namen = ({ g, ids, an, onTipp }) => <div className="namen">{ids.map((i) => <button key={i} aria-pressed={an.includes(i)} onClick={() => onTipp(i)}><span>{g.spieler[i]}</span>{an.includes(i) && <Icon name="check" />}</button>)}</div>;
+function Wahl({ g, setGame, kopf }) {
+  const dran = imSpiel(g)[g.wahl.dran], stich = !!g.wahl.kandidaten, k = kandidaten(g);
+  const [ich, setIch] = useState(false), [an, setAn] = useState([]);
+  useVerdecken(() => { if (g.geheim) { setIch(false); setAn([]); } });
+  const nummer = g.imposter.length > 1 ? `Abstimmung ${g.erwischt.length + 1} von ${g.imposter.length}` : "Abstimmung";
+  if (!g.geheim) return (
+    <div className="seite">{kopf(stich ? "Stichwahl" : nummer, true)}
+      <div className="titel frage oben">Zeigt auf drei!</div>
+      <p className="erklaert immer">{stich ? "Stichwahl: Zeigt nur auf einen dieser Namen. " : "Alle zeigen gleichzeitig auf jemanden, nicht auf sich selbst. "}Tippt dann an, auf wen die meisten zeigen. Bei Gleichstand tippt alle davon an.</p>
+      <Namen g={g} ids={k} an={an} onTipp={(i) => setAn(an.includes(i) ? an.filter((x) => x !== i) : [...an, i])} />
+      <Fuss><button className="stock umbruch" disabled={!an.length} onClick={() => { setGame(auszaehlen(g, k.filter((i) => an.includes(i)), null)); setAn([]); }}>{an.length > 1 ? `Gleichstand zwischen ${an.length}` : an.length ? `${g.spieler[an[0]]} hat die meisten` : "Wer hat die meisten?"}</button></Fuss>
+    </div>
+  );
+  if (!ich) return (
+    <div className="tischseite"><div className="platte" />{kopf(`${g.wahl.dran + 1} von ${imSpiel(g).length}`)}
+      <div className="mappenplatz"><Gib name={g.spieler[dran]} zusatz={stich ? "Stichwahl" : nummer} /><Mappe name={g.spieler[dran]} /></div>
+      <Fuss><button className="stock umbruch" onClick={() => setIch(true)}>Ich bin {g.spieler[dran]}</button></Fuss></div>
+  );
+  return (
+    <div className="seite">{kopf(`${g.wahl.dran + 1} von ${imSpiel(g).length}`, true)}
+      <div className="gross oben">{g.spieler[dran]}, wen verdächtigst du?</div>
+      <p className="erklaert immer">{stich ? "Stichwahl: Nur noch diese Namen stehen zur Wahl." : "Deine Stimme bleibt geheim."}</p>
+      <Namen g={g} ids={k.filter((i) => i !== dran)} an={an} onTipp={(i) => setAn([i])} />
+      <Fuss><button className="stock" disabled={!an.length} onClick={() => { setIch(false); setAn([]); setGame(stimmeAb(g, an[0])); }}>Stimme abgeben</button></Fuss>
+    </div>
+  );
+}
+const undListe = (a) => (a.length < 2 ? a[0] || "" : a.slice(0, -1).join(", ") + " und " + a[a.length - 1]);
+function Urteil({ g, setGame, kopf }) {
+  const u = g.urteil, name = undListe(u.wer.map((i) => g.spieler[i])), offen = g.imposter.length - g.erwischt.length;
+  const t = { stichwahl: ["Gleich!", "Gleichstand", `${name} haben gleich viele Stimmen. Es gibt eine Stichwahl.`, "Zur Stichwahl"], patt: ["Gleich!", "Wieder Gleichstand", "Auch die Stichwahl hat niemanden überführt. Damit gewinnen die Imposter.", "Zur Auflösung"],
+    unschuldig: ["Falsch!", `${name} ist unschuldig`, "Ihr habt den Falschen verdächtigt.", "Zur Auflösung"],
+    erwischt: ["Erwischt!", g.imposter.length > 1 ? `${name} ist ein Imposter` : `${name} ist der Imposter`, offen ? `Jetzt ${offen === 1 ? "fehlt noch einer" : `fehlen noch ${offen}`}. ${name} stimmt nicht mehr mit ab.` : "Aber noch ist es nicht vorbei: Jetzt wird geraten.", offen ? "Nächste Abstimmung" : "Weiter zum Raten"] }[u.art];
+  if (u.art === "patt" && g.imposter.length === 1) t[2] = "Auch die Stichwahl hat niemanden überführt. Damit gewinnt der Imposter.";
+  return (
+    <div className="seite ganz">{kopf()}<Raum flach licht={0.7} text={t[0]} size="84" />
+      <div className="inhalt"><div className="gross">{t[1]}</div><p className="erklaert immer">{t[2]}</p>
+        {u.stimmen && <Abschnitt titel="Stimmen">{Object.entries(u.stimmen).sort((a, b) => b[1] - a[1]).map(([i, x]) => <div className="zeile" key={i}><span className="breit">{g.spieler[i]}</span><b>{x}</b></div>)}</Abschnitt>}
+        {u.art === "erwischt" && offen > 0 && <button className="neben voll" onClick={() => setGame(zurDiskussion(g))}>Vorher noch einmal diskutieren</button>}
+      </div>
+      <Fuss><button className="stock" onClick={() => setGame(nachUrteil(g))}>{t[3]}</button></Fuss>
+    </div>
+  );
+}
+function Raten({ g, setGame, kopf }) {
+  const [an, setAn] = useState(null), wer = undListe(g.imposter.map((i) => g.spieler[i])), viele = g.imposter.length > 1;
+  return (
+    <div className="seite ganz">{kopf()}<Raum flach licht={0.45} text="Letzte Chance" size="62" />
+      <div className="inhalt"><div className="gross">{wer} {viele ? "raten" : "rät"}</div>
+        <p className="erklaert immer">{viele ? "Einigt euch und sagt zusammen ein Wort." : "Sag laut, was das geheime Wort ist."} Nur ein Versuch! Die anderen entscheiden, ob es stimmt.</p>
+        <div className="paar gleich"><button className="neben" aria-pressed={an === true} onClick={() => setAn(true)}>Richtig</button><button className="neben" aria-pressed={an === false} onClick={() => setAn(false)}>Falsch</button></div></div>
+      <Fuss><button className="stock" disabled={an === null} onClick={() => setGame(geraten(g, an))}>Auflösen</button></Fuss>
+    </div>
+  );
+}
+
+// ── Auflösung ─────────────────────────────────────────────────────────────────
+function Ende({ g, kopf, onNochmal, onNeu }) {
+  const viele = g.imposter.length > 1, imp = g.sieger === "imposter";
+  const rang = g.spieler.map((name, i) => ({ name, i, p: g.punkte[i] })).sort((a, b) => b.p - a.p || a.i - b.i);
+  const plus = (i) => (g.imposter.includes(i) ? (imp ? 2 : 0) : imp ? 0 : 1);
+  return (
+    <div className="seite ganz">{kopf()}<Raum flach licht={0.85} text={{ entwischt: "Entwischt!", erraten: "Erraten!", erwischt: "Erwischt!" }[g.wie]} size="84" />
+      <div className="inhalt">
+        <div className="titel frage">{imp ? (viele ? "Die Imposter gewinnen" : "Der Imposter gewinnt") : "Die anderen gewinnen"}</div>
+        <Abschnitt>
+          <div className="zeile"><span className="was">{viele ? "Imposter waren" : "Imposter war"}</span><b className="breit rechts">{undListe(g.imposter.map((i) => g.spieler[i]))}</b></div>
+          <div className="zeile"><span className="was">Geheimes Wort</span><b className="breit rechts">{g.wort}</b></div>
+        </Abschnitt>
+        {g.mitPunkten && <Abschnitt titel="Punkte">{rang.map((x) => <div className="zeile" key={x.i}><span className="breit">{x.name}</span>{plus(x.i) > 0 && <span className="plus">+{plus(x.i)}</span>}<b className="punkte">{x.p}</b></div>)}</Abschnitt>}
+      </div>
+      <Fuss><button className="stock" onClick={onNochmal}>Noch eine Runde</button><button className="textknopf" onClick={onNeu}>Neues Spiel</button></Fuss>
+    </div>
+  );
+}
+
+// ── Spiel ─────────────────────────────────────────────────────────────────────
+const PHASEN = { akten: Akten, hinweise: Hinweise, diskussion: Diskussion, wahl: Wahl, urteil: Urteil, raten: Raten, ende: Ende };
+function Spiel({ g, setGame, prefs, setPrefs, onHome, onNochmal, onNeu, onAuslosen }) {
+  const [blatt, setBlatt] = useState(null), Phase = PHASEN[g.phase], zu = () => setBlatt(null);
+  const kopf = (mitte, fest) => <Kopf fest={fest} label="Imposter-Start" mitte={mitte} onBack={onHome} onGear={() => setBlatt("menue")} />;
+  return (
+    <>
+      <Phase key={`${g.created}-${g.phase}-${g.gesehen}-${g.wahl ? `${g.wahl.dran}${!!g.wahl.kandidaten}${g.erwischt.length}` : ""}`} g={g} setGame={setGame} kopf={kopf} onNochmal={onNochmal} onNeu={onNeu} />
+      {blatt === "menue" && <Blatt titel={`Runde ${g.runde}`} onClose={zu}><div className="linien">
+        {g.phase !== "ende" && <button className="zeile" onClick={() => setBlatt("los")}><span className="breit">Runde neu auslosen<small>Wenn jemand das Falsche gesehen hat</small></span><Icon name="weiter" /></button>}
+        <button className="zeile" onClick={() => setBlatt("anleitung")}><span className="breit">Anleitung</span><Icon name="weiter" /></button>
+        <button className="zeile" onClick={() => setBlatt("regeln")}><span className="breit">Regeln<small>Gelten ab der nächsten Runde</small></span><Icon name="weiter" /></button>
+        <button className="zeile" onClick={() => setBlatt("themen")}><span className="breit">Themen<small>Gelten ab der nächsten Runde</small></span><Icon name="weiter" /></button>
+        <button className="zeile" onClick={() => setBlatt("aus")}><span className="breit">Spiel beenden</span><Icon name="weiter" /></button></div></Blatt>}
+      {blatt === "los" && <Frage titel="Runde neu auslosen?" text="Ihr bekommt ein neues Wort und neue Akten. Die Punkte bleiben." ja="Neu auslosen" onJa={() => { zu(); onAuslosen(); }} onClose={zu} />}
+      {blatt === "aus" && <Frage titel="Spiel beenden?" text="Das Spiel und seine Punkte werden gelöscht. Eure Namen bleiben gespeichert." ja="Beenden" onJa={() => setGame(null)} onClose={zu} />}
+      {blatt === "anleitung" && <Anleitung onClose={zu} />}
+      {blatt === "themen" && <Themen prefs={prefs} setPrefs={setPrefs} onClose={zu} />}
+      {blatt === "regeln" && <Blatt titel="Regeln" onClose={zu}><Regeln prefs={prefs} setPrefs={setPrefs} /></Blatt>}
+    </>
+  );
+}
+function App() {
+  const [s, setS] = useState(laden), g = s.game;
+  const [sicht, setSicht] = useState(() => (g && g.phase !== "ende" ? "spiel" : "start"));
+  const [blatt, setBlatt] = useState(null), [warn, setWarn] = useState(false);
+  useEffect(() => speichern(s), [s]);
+  useEffect(() => { window.scrollTo(0, 0); }, [sicht, g && g.phase, g && g.gesehen, g && g.wahl && g.wahl.dran, g && g.hinweisRunde]);
+  const setPrefs = (prefs) => setS((x) => ({ ...x, prefs }));
+  const setGame = (game) => { setS((x) => ({ ...x, game })); if (!game) setSicht("start"); };
+  const runde = (spieler, punkte, nr) => {
+    if (!auswahl(s.prefs).length) return setWarn(true);
+    const r = neueRunde(s.prefs, s.benutzt, spieler, punkte, nr);
+    setS((x) => ({ ...x, benutzt: r.benutzt, game: r.game })); setSicht("spiel");
+  };
+  let bild;
+  if (sicht === "spiel" && g) bild = <Spiel g={g} setGame={setGame} prefs={s.prefs} setPrefs={setPrefs} onHome={() => setSicht("start")} onNeu={() => setSicht("neu")} onNochmal={() => runde(g.spieler, g.punkte, g.runde + 1)} onAuslosen={() => runde(g.spieler, g.punkte, g.runde)} />;
+  else if (sicht === "neu") bild = <Neu namen={s.namen} prefs={s.prefs} setPrefs={setPrefs} setNamen={(namen) => setS((x) => ({ ...x, namen }))} laeuft={g && (g.phase !== "ende" || g.mitPunkten)} onBack={() => setSicht("start")} onStart={(spieler) => runde(spieler, null, 1)} />;
+  else bild = <Start game={g} onWeiter={() => setSicht("spiel")} onNeu={() => setSicht("neu")} onGear={() => setBlatt("menue")} />;
+  const zu = () => setBlatt(null);
+  return (
+    <>{bild}
+      {blatt === "menue" && <Blatt titel="Einstellungen" onClose={zu}><div className="linien">{[["anleitung", "Anleitung"], ["regeln", "Regeln"], ["themen", "Themen"]].map(([id, t]) => <button key={id} className="zeile" onClick={() => setBlatt(id)}><span className="breit">{t}</span><Icon name="weiter" /></button>)}</div></Blatt>}
+      {blatt === "anleitung" && <Anleitung onClose={zu} />}
+      {blatt === "regeln" && <Blatt titel="Regeln" onClose={zu}><Regeln prefs={s.prefs} setPrefs={setPrefs} /></Blatt>}
+      {blatt === "themen" && <Themen prefs={s.prefs} setPrefs={setPrefs} onClose={zu} />}
+      {warn && <Blatt titel="Keine Wörter" onClose={() => setWarn(false)}><p className="fragetext">Wählt zuerst unter „Themen“ mindestens ein Thema mit Wörtern aus.</p></Blatt>}
+    </>
+  );
+}
+ReactDOM.createRoot(document.getElementById("app")).render(<App />);
+</script>
+</body>
+</html>

@@ -9,7 +9,7 @@ Kartenkosmos ist eine Web-App für Familie und Freunde am Spieltisch: abends, am
 - **Regeln, Punkte, Siegprüfung und Tipps** nur ändern, wenn das ausdrücklich verlangt ist. Fällt dir dort ein Fehler auf: melden, nicht still ändern.
 - **Speicherschlüssel und Aufbau der Spielstände bleiben.** Alte Spielstände müssen in der neuen Fassung weiterlaufen. Neue Felder brauchen einen Standardwert, falls sie fehlen.
 - **Keine Funktion verschwindet**, auch nicht bei einer reinen Umgestaltung.
-- **Verdeckte Informationen bleiben geheim** (Werwolf-Rollen, geheime Ansagen). Auch Farben, Bilder und Bewegungen dürfen nichts verraten.
+- **Verdeckte Informationen bleiben geheim** (Werwolf-Rollen, geheime Ansagen, Imposter-Akten). Auch Farben, Bilder und Bewegungen dürfen nichts verraten.
 - Gezeichnete Karten von Arschmallows, Uno Zero und Bloops bleiben erkennbar. Keine fremden Logos oder Bilder einbauen.
 
 | Spiel | Ordner | Speicherschlüssel |
@@ -20,6 +20,7 @@ Kartenkosmos ist eine Web-App für Familie und Freunde am Spieltisch: abends, am
 | Arschmallows | `arschmallows/` | `arschmallows2` |
 | Uno Zero | `uno-zero/` | `uno-zero-v1` |
 | Bloops | `bloops/` | `bloops-v1` |
+| Imposter | `imposter/` | `imposter-v1` |
 | alle | `theme.js`, Startmenü | `kartenkosmos-theme`, `kartenkosmos-zuletzt` |
 
 ## Technik
@@ -41,6 +42,7 @@ Jedes Spiel ist eine eigene Welt, die aus dem Spiel selbst kommt, mit eigenen Fa
 | Arschmallows | Lagerfeuer | Chango | Röstgrad = Punkte |
 | Uno Zero | Schwarz, Gelb, Rot | Lilita One | Dicke der Null = Punkte |
 | Bloops | Aquarium | Chewy | Wasserstand = Punkte |
+| Imposter | Verhörraum | Big Shoulders Stencil | Lichtkegel = verbleibende Zeit |
 
 Prüffrage: *Würde das genauso zu einem anderen Spiel passen? Dann ist es zu beliebig.*
 
