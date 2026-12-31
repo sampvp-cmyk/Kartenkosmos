@@ -46,7 +46,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
 <script type="text/babel">
 
-const { useState, useEffect } = React;
+const { useState, useEffect, useRef } = React;
 
 // ── Karten ────────────────────────────────────────────────────────────────────
 // Die Auslage besteht aus Spalten mit je zwei Karten [oben, unten].
@@ -123,27 +123,27 @@ const panelBox = { width:"100%", maxWidth:340, marginBottom:14, background:"var(
 const wideBtn = { width:"100%", maxWidth:340, borderRadius:10, padding:"12px 0", fontSize:14, fontWeight:700, cursor:"pointer", marginBottom:10 };
 
 // ── Karte ─────────────────────────────────────────────────────────────────────
-function Card({ value, label, onClick, highest, glow }) {
+function Card({ value, label, onClick, highest, glow, small }) {
   const base = { position:"relative", display:"block", width:"100%", aspectRatio:"2/3", borderRadius:10, padding:0, cursor:"pointer", overflow:"hidden", userSelect:"none",
     outline: glow ? "3px solid #2ecc71" : highest ? "3px solid #f1c40f" : "none", outlineOffset:2, boxShadow:"0 4px 10px rgba(0,0,0,0.35)" };
   if (!value) return (
     <button aria-label={`${label}: verdeckt`} onClick={onClick} style={{ ...base, background:"#111", border:"4px solid #f2a72e" }}>
       <span style={{ position:"absolute", left:"4%", right:"4%", top:"20%", bottom:"20%", borderRadius:"50%", background:"linear-gradient(20deg,#ffb52e,#e5412a 65%)", transform:"rotate(-35deg)" }} />
       <span style={{ position:"absolute", inset:0, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", fontWeight:700, lineHeight:0.95, textShadow:"0 2px 0 #000, 0 0 3px #000" }}>
-        <span style={{ fontSize:20, color:"#ffe14a" }}>UNO</span><span style={{ fontSize:22, color:"#fff" }}>ZERO</span>
+        <span style={{ fontSize:small?15:20, color:"#ffe14a" }}>UNO</span><span style={{ fontSize:small?16:22, color:"#fff" }}>ZERO</span>
       </span>
     </button>
   );
   const col = COLORS[value.c];
   const corner = flip => (
     <span style={{ position:"absolute", ...(flip ? { bottom:4, right:6, transform:"rotate(180deg)" } : { top:4, left:6 }), textAlign:"center", lineHeight:1, color:col.ink }}>
-      <span style={{ display:"block", fontSize:17, fontWeight:700 }}>{value.n}</span><span style={{ display:"block", fontSize:10, marginTop:2 }}>{col.mark}</span>
+      <span style={{ display:"block", fontSize:small?14:17, fontWeight:700 }}>{value.n}</span><span style={{ display:"block", fontSize:10, marginTop:2 }}>{col.mark}</span>
     </span>
   );
   return (
     <button aria-label={`${label}: ${cardName(value)}`} onClick={onClick} style={{ ...base, background:col.body, border:"4px solid #fff", color:col.ink }}>
       <span style={{ position:"absolute", left:"8%", right:"8%", top:"18%", bottom:"18%", borderRadius:"50%", border:`3px solid ${col.ink}`, opacity:0.55, transform:"rotate(20deg)" }} />
-      <span style={{ position:"absolute", inset:0, display:"flex", alignItems:"center", justifyContent:"center", fontSize:face(value.n).length > 2 ? 26 : 38, fontWeight:700 }}>{face(value.n)}</span>
+      <span style={{ position:"absolute", inset:0, display:"flex", alignItems:"center", justifyContent:"center", fontSize:(face(value.n).length > 2 ? 26 : 38) * (small ? 0.75 : 1), fontWeight:700 }}>{face(value.n)}</span>
       {corner(false)}{corner(true)}
     </button>
   );
@@ -331,7 +331,15 @@ function App() {
     if (!stay) setOpen(null);
   };
   const removeColumn = (i, msg) => { setOpen(null); change({ ...data, grid:grid.filter((_, k) => k !== i) }, msg); };
-  const addColumns = n => change({ ...data, grid:[...grid, ...newGrid(n)] }, `${n*2} verdeckte Karten dazugelegt`);
+  // Neue Spalten kommen nur links oder rechts dazu – es bleiben immer zwei Reihen
+  const rowRef = useRef(null);
+  const [scrollTo, setScrollTo] = useState(null);
+  const addColumn = left => {
+    change({ ...data, grid:left ? [...newGrid(1), ...grid] : [...grid, ...newGrid(1)] }, `2 verdeckte Karten ${left ? "links" : "rechts"} dazugelegt`);
+    setScrollTo({ left });
+  };
+  useEffect(() => { if (scrollTo && rowRef.current) rowRef.current.scrollLeft = scrollTo.left ? 0 : rowRef.current.scrollWidth; }, [scrollTo]);
+  const small = grid.length > 4;
 
   const confirm = () => {
     const kind = dlg; setDlg(null);
@@ -368,22 +376,23 @@ function App() {
         <>
           {status && <div role="status" style={{ ...panelBox, border:`2px solid ${status.c}`, textAlign:"center", fontSize:14, fontWeight:600 }}>{status.t}</div>}
 
-          {/* Auslage: jede Spalte gehört zusammen, ab der fünften geht es darunter weiter */}
-          <div style={{ display:"flex", flexWrap:"wrap", justifyContent:"center", gap:12, width:"100%", maxWidth:grid.length > 3 ? 420 : 330, marginBottom:16 }}>
+          {/* Auslage: immer zwei Reihen; bei vielen Spalten werden die Karten kleiner, danach wischt man seitlich */}
+          <div ref={rowRef} style={{ display:"flex", gap:small ? 6 : 12, width:"100%", maxWidth:560, padding:6, marginBottom:10, overflowX:"auto", WebkitOverflowScrolling:"touch" }}>
             {grid.map((pair, i) => {
               const hit = matches(pair);
               return (
-                <div key={i} style={{ width:grid.length > 3 ? "calc(25% - 9px)" : "calc(33.33% - 8px)", display:"flex", flexDirection:"column", gap:10 }}>
-                  {pair.map((v, r) => <Card key={r} value={v} label={`Spalte ${i+1} ${r ? "unten" : "oben"}`} glow={hit} highest={!!v && v === highest} onClick={() => { setToast(null); setOpen([i, r]); }} />)}
-                  {hit && <button onClick={() => removeColumn(i, "Spalte abgeräumt ✨")} style={{ background:"#2ecc71", color:"#06301a", border:"none", borderRadius:8, padding:"10px 0", fontSize:13, fontWeight:700, cursor:"pointer" }}>Abräumen</button>}
+                <div key={i} style={{ flex:"1 0 60px", maxWidth:100, marginLeft:i === 0 ? "auto" : 0, marginRight:i === grid.length-1 ? "auto" : 0, display:"flex", flexDirection:"column", gap:10 }}>
+                  {pair.map((v, r) => <Card key={r} small={small} value={v} label={`Spalte ${i+1} ${r ? "unten" : "oben"}`} glow={hit} highest={!!v && v === highest} onClick={() => { setToast(null); setOpen([i, r]); }} />)}
+                  {hit && <button onClick={() => removeColumn(i, "Spalte abgeräumt ✨")} style={{ background:"#2ecc71", color:"#06301a", border:"none", borderRadius:8, padding:"12px 0", fontSize:small ? 11 : 13, fontWeight:700, cursor:"pointer" }}>Abräumen</button>}
                 </div>
               );
             })}
           </div>
 
+          {grid.length > 5 && <div style={{ fontSize:13, color:"var(--t2)", marginBottom:10 }}>{grid.length} Spalten – seitlich wischen</div>}
           <div style={{ display:"flex", gap:10, width:"100%", maxWidth:340, marginBottom:14 }}>
-            <button style={addBtn} onClick={() => addColumns(1)}>+2 Karten</button>
-            <button style={addBtn} onClick={() => addColumns(2)}>+4 Karten</button>
+            <button style={addBtn} onClick={() => addColumn(true)}>← +2 links</button>
+            <button style={addBtn} onClick={() => addColumn(false)}>+2 rechts →</button>
           </div>
 
           <div style={{ ...panelBox, textAlign:"center" }}>
