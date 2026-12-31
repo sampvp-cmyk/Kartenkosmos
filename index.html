@@ -164,7 +164,7 @@
       wizard: function () {
         var s = read("wizard-block-2-v1"), done = function (g) { return g.rounds.filter(function (r) { return r && r.done; }).length; };
         var g = s && newestOpen(s.games, function (g) { return done(g) < wizardRounds(g); });
-        return g && { state: "Runde " + (done(g) + 1) + " von " + wizardRounds(g) + " · " + g.name, part: done(g) / wizardRounds(g) };
+        return g && { state: "Runde " + (done(g) + 1) + " von " + wizardRounds(g) + " · " + g.name, part: done(g) / wizardRounds(g), hash: "#spiel=" + g.id };
       },
       kniffel: function () {
         var s = read("kniffel-block-2-v1");
@@ -179,7 +179,7 @@
         return g && g.phase !== "end" && { state: g.players.length + " Spieler · " + (g.phase === "reveal" ? "Karten verteilen" : "Runde " + Math.max(1, g.night)) };
       },
       arschmallows: function () {
-        var s = read("arschmallows2"), n = s && Array.isArray(s.cards) ? s.cards.filter(function (c) { return c != null; }).length : 0;
+        var s = read("arschmallows2"), n = s && Array.isArray(s.cards) ? s.cards.filter(function (c) { return c != null && c !== "_GAP" && c !== "💨"; }).length : 0;
         return n > 0 && { state: n === 1 ? "1 Karte gemerkt" : n + " Karten gemerkt" };
       },
       "uno-zero": function () { return gridState("uno-zero-v1"); },
