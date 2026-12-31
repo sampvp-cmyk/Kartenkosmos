@@ -7,49 +7,58 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Kartenkosmos" />
-  <meta name="theme-color" content="#100e22" />
+  <meta name="theme-color" content="#0f1d24" />
   <title>Werwolf</title>
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png" />
   <link rel="manifest" href="../manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    :root { --bg: #100e22; --card: #1d1a38; --card2: #2a2650; --sheet: #17142e; --line: #ffffff1a; --text: #fff; --dim: #a9a6d0;
-      --gold: #ffd166; --good: #34d399; --bad: #f87171; --dis-bg: #2f2b52; --dis-fg: #827ead; --toggle-off: #45406e; --sel: #6d7dff40; --faint: #ffffff30; }
-    :root[data-theme="light"] { --bg: #f2f1fa; --card: #ffffff; --card2: #e8e6f5; --sheet: #fbfaff; --line: #1d1a381f; --text: #1d1a38; --dim: #6b6890;
-      --gold: #8f6100; --good: #047857; --bad: #dc2626; --dis-bg: #e2e0ee; --dis-fg: #a19eb8; --toggle-off: #d2cfe3; --sel: #4f5dff22; --faint: #1d1a3833; }
-    :root { --pick: #ffd16626; }
-    :root[data-theme="light"] { --pick: #ffd16659; }
-    /* Nachts immer dunkel und gedämpft, auch im hellen Design: der Spielleiter sitzt im Dunkeln */
-    :root[data-nacht][data-theme] { --bg: #0a0918; --card: #15132a; --card2: #1e1b38; --sheet: #12102a; --line: #ffffff1c; --text: #e9e3d3; --dim: #a5a1c4;
-      --gold: #e3b755; --good: #4fc296; --bad: #ee8585; --dis-bg: #211e3b; --dis-fg: #8a86ad; --toggle-off: #3a3660; --sel: #6d7dff33; --faint: #ffffff26; --pick: #e3b75522; }
-    :root[data-nacht] .glow { opacity: .35; }
-    /* kleine Handys: mehr Platz für die Namen */
-    @media (max-height: 700px) { .urteil { height: 50px !important; } .urteil2 { height: 44px !important; } .leben { display: none; } .fakten { padding: 6px 12px !important; gap: 2px !important; } }
+    :root { --bg: #0f1d24; --card: #182b34; --card2: #223a44; --sheet: #14262e; --line: #dfe9df24; --text: #efeadb; --dim: #a3b6b7;
+      --gold: #e8c469; --good: #7fc79a; --bad: #f08a78; --dis-bg: #1d3038; --dis-fg: #7f9497; --toggle-off: #3b525b; --sel: #e8c46926; --solo: #c3a9dc; --faint: #dfe9df30; --pick: #e8c46924;
+      --accent: #e0bb5e; --on: #18221f; --edge: #9a7b2f; --sky1: #0c1a22; --sky2: #2b4d57; --orb: #f0d27e; --orb2: #d9b65c; --tree1: #17303a; --tree2: #0a161b; --house: #050d10; }
+    :root[data-theme="light"] { --bg: #e3e9e2; --card: #f4f6f0; --card2: #d3ddd4; --sheet: #eef2eb; --line: #1a2d2f2e; --text: #17282b; --dim: #4c6163;
+      --gold: #7a5200; --good: #1c6b45; --bad: #a82c1f; --dis-bg: #cfd8d0; --dis-fg: #748486; --toggle-off: #a9b8b0; --sel: #7a520022; --solo: #65448a; --faint: #1a2d2f2b; --pick: #e8c46966;
+      --accent: #1f4b41; --on: #f4f6f0; --edge: #10302a; --sky1: #3d6470; --sky2: #dcc79a; --orb: #f7efcf; --orb2: #e5d7a6; --tree1: #5d8079; --tree2: #2b4c44; --house: #17282b; }
+    :root[data-nacht][data-theme] { --bg: #0a1418; --card: #132229; --card2: #1c2f38; --sheet: #0f1d23; --line: #dfe9df22; --text: #e6e0ce; --dim: #9aadae;
+      --gold: #dcb75c; --good: #7fc79a; --bad: #ea8a78; --dis-bg: #17272e; --dis-fg: #7f9497; --toggle-off: #334850; --sel: #dcb75c22; --solo: #b79fce; --faint: #dfe9df28; --pick: #dcb75c1f;
+      --accent: #cba650; --on: #18221f; --edge: #84682a; --sky1: #081116; --sky2: #20404a; --orb: #e6c873; --orb2: #cda94f; --tree1: #132a33; --tree2: #070f13; --house: #03080a; }
+    /* Tag: Sonne statt Mond, der Himmel wird hell */
+    .himmel.tag { --sky1: #38606c; --sky2: #d49a5a; --orb: #ffd772; --orb2: #ffd77238; --tree1: #35585a; --tree2: #1a3335; --house: #0a171b; }
+    :root[data-theme="light"] .himmel.tag { --sky1: #8fc0cf; --sky2: #f6e5b4; --orb: #f2b632; --orb2: #f2b63240; --tree1: #7fa79b; --tree2: #3b6a5b; --house: #17282b; }
+    svg mask { fill: #fff; } svg mask .g { fill: #000; }
+    .kopf { height: calc(env(safe-area-inset-top) + 128px); }
+    @media (max-height: 700px) { .urteil { height: 50px !important; } .urteil2 { height: 44px !important; } .leben { display: none; } .fakten { gap: 2px !important; margin-bottom: 12px !important; }
+      .kopf { height: calc(env(safe-area-inset-top) + 76px); } .kopfzeile { padding-top: 4px !important; font-size: 15px !important; } .ueber { margin-bottom: 8px !important; } .ueber .titel { font-size: 30px !important; } .ueber svg { width: 34px; height: 34px; }
+      .sagen { margin-bottom: 12px !important; } .sagen > div { margin-bottom: 2px !important; } .sagen > div:nth-child(2) { font-size: 18px !important; line-height: 1.2 !important; }
+      .leiste { padding-top: 8px !important; padding-bottom: calc(env(safe-area-inset-bottom) + 8px) !important; } .leiste .stock { height: 50px !important; } .leiste .urteil2 { height: 44px !important; margin-top: 0; } .vor { font-size: 15px !important; margin-bottom: 6px !important; line-height: 1.2 !important; } }
+    .titel { font-family: 'Grenze Gotisch', 'Alegreya Sans', serif; font-weight: 600; letter-spacing: 0.01em; }
+    /* Knöpfe wie Druckstöcke: harte Kante, die beim Drücken einsinkt */
+    .stock { transition: transform 120ms ease-out, box-shadow 120ms ease-out; }
+    .stock:enabled:active { transform: translateY(3px); box-shadow: none !important; }
+    .fenster { transition: fill 600ms ease-out; }
+    .mond { transition: transform 700ms cubic-bezier(0.77, 0, 0.175, 1); }
     html, body { background: var(--bg); }
-    body { color: var(--text); font-family: 'Fredoka', 'Trebuchet MS', sans-serif; -webkit-tap-highlight-color: transparent; min-height: 100vh; }
+    body { color: var(--text); font-family: 'Alegreya Sans', 'Trebuchet MS', sans-serif; font-size: 17px; -webkit-tap-highlight-color: transparent; min-height: 100vh; }
     button, input { font-family: inherit; }
     input { -webkit-user-select: text; user-select: text; }
-    .glow { position: fixed; left: 50%; top: -30vh; width: 140vw; height: 70vh; transform: translateX(-50%); pointer-events: none; z-index: 0;
-      background: radial-gradient(ellipse at 50% 0%, rgba(255, 209, 102, 0.18) 0%, rgba(109, 125, 255, 0.08) 45%, transparent 70%); }
     #app { position: relative; z-index: 1; }
     @keyframes pop { from { opacity: 0; } to { opacity: 1; } }
     .pop { animation: pop 0.2s ease; }
     @keyframes flip { from { transform: rotateY(90deg); } to { transform: rotateY(0); } }
     .flip { animation: flip 0.35s ease; }
     .bar { height: 5px; border-radius: 3px; background: var(--faint); overflow: hidden; }
-    .bar i { display: block; height: 100%; border-radius: 3px; background: #e0a11b; }
+    .bar i { display: block; height: 100%; border-radius: 3px; background: var(--gold); }
     .kachel { transition: transform .1s; } .kachel:enabled:active { transform: scale(.98); }
     button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-    @media (prefers-reduced-motion: reduce) { .pop, .flip { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { .pop, .flip { animation: none; } .mond, .fenster, .stock, .kachel { transition: none; } }
   </style>
   <script src="../theme.js"></script>
 </head>
 <body>
-<div class="glow"></div>
 <div id="app"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
@@ -62,7 +71,7 @@ const STORAGE_KEY = "werwolf-v2"; // v2: erweiterte Rollen, alte Spiele sind nic
 
 const C = {
   card: "var(--card)", card2: "var(--card2)", line: "var(--line)", text: "var(--text)", dim: "var(--dim)",
-  accent: "#4f5de8", gold: "var(--gold)", good: "var(--good)", bad: "var(--bad)", wolf: "#dc2626",
+  accent: "var(--accent)", gold: "var(--gold)", good: "var(--good)", bad: "var(--bad)", wolf: "#a93226",
 };
 
 // ── Rollen ────────────────────────────────────────────────────────────────────
@@ -368,13 +377,13 @@ function speak(text) {
 }
 
 // ── UI-Bausteine ──────────────────────────────────────────────────────────────
-const page = { maxWidth: 560, margin: "0 auto", padding: "calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 110px)" };
+const page = { maxWidth: 560, margin: "0 auto", padding: "var(--oben, calc(env(safe-area-inset-top) + 12px)) 16px calc(env(safe-area-inset-bottom) + 110px)" };
 
 function TopBar({ left, title, right }) {
   return (
     <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center", minHeight: 48, marginBottom: 12 }}>
       <div style={{ justifySelf: "start" }}>{left}</div>
-      <div style={{ fontSize: 19, fontWeight: 600, textAlign: "center", maxWidth: "52vw", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{title}</div>
+      <div style={{ fontSize: 19, fontWeight: 700, textAlign: "center", maxWidth: "52vw", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{title}</div>
       <div style={{ justifySelf: "end" }}>{right}</div>
     </div>
   );
@@ -389,34 +398,36 @@ const ICONS = {
   info: <><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5M12 8h.01" /></>,
   check: <path d="M5 13l5 5 9-11" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
+  grip: <path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" />,
+  sound: <path d="M4 9.500v5h4l5 4v-13l-5 4zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11" />,
 };
 const Icon = ({ name, size = 21 }) => <svg viewBox="0 0 24 24" width={size} height={size} style={{ flexShrink: 0 }} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[name]}</svg>;
 
 function IconBtn({ children, onClick, label }) {
   return (
-    <button aria-label={label} onClick={onClick} style={{ minWidth: 44, height: 44, padding: 0, borderRadius: 22, display: "grid", placeItems: "center", border: `1px solid ${C.line}`, background: C.card, color: C.text, fontSize: 16, cursor: "pointer" }}>
+    <button aria-label={label} onClick={onClick} style={{ minWidth: 44, height: 44, padding: 0, borderRadius: 22, display: "grid", placeItems: "center", border: "none", background: "var(--card)", color: C.text, fontSize: 16, cursor: "pointer" }}>
       {children}
     </button>
   );
 }
 
 function Label({ children }) {
-  return <div style={{ color: C.dim, fontSize: 16, fontWeight: 500, margin: "0 6px 6px" }}>{children}</div>;
+  return <div style={{ color: C.dim, fontSize: 16, fontWeight: 500, margin: "0 4px 6px" }}>{children}</div>;
 }
 
 function Section({ title, children, footer }) {
   return (
     <div style={{ marginBottom: 20 }}>
       {title && <Label>{title}</Label>}
-      <div style={{ background: C.card, borderRadius: 16, border: `1px solid ${C.line}`, overflow: "hidden" }}>{children}</div>
-      {footer && <div style={{ color: C.dim, fontSize: 13, margin: "8px 6px 0", lineHeight: 1.4 }}>{footer}</div>}
+      <div style={{ borderTop: `1px solid ${C.line}`, borderBottom: `1px solid ${C.line}` }}>{children}</div>
+      {footer && <div style={{ color: C.dim, fontSize: 15, margin: "8px 4px 0", lineHeight: 1.35 }}>{footer}</div>}
     </div>
   );
 }
 
 function Row({ children, onClick, last }) {
   return (
-    <div onClick={onClick} style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 50, padding: "8px 14px", borderBottom: last ? "none" : `1px solid ${C.line}`, cursor: onClick ? "pointer" : "default" }}>
+    <div onClick={onClick} style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 52, padding: "8px 4px", borderBottom: last ? "none" : `1px solid ${C.line}`, cursor: onClick ? "pointer" : "default" }}>
       {children}
     </div>
   );
@@ -424,8 +435,8 @@ function Row({ children, onClick, last }) {
 
 function BigButton({ children, onClick, disabled, color = C.accent, style, className }) {
   return (
-    <button className={className} onClick={disabled ? undefined : onClick} disabled={disabled}
-      style={{ flex: 1, minWidth: 0, height: 50, borderRadius: 14, border: "none", background: disabled ? "var(--dis-bg)" : color, color: disabled ? "var(--dis-fg)" : color === C.card2 ? C.text : "#fff", fontSize: 17, fontWeight: 600, cursor: disabled ? "default" : "pointer", padding: "0 6px", ...style }}>
+    <button className={`stock ${className || ""}`} onClick={disabled ? undefined : onClick} disabled={disabled}
+      style={{ flex: 1, minWidth: 0, height: 50, borderRadius: 8, border: "none", boxShadow: disabled ? "none" : `0 3px 0 ${color === C.accent ? "var(--edge)" : color === C.wolf ? "#6b1d15" : "var(--line)"}`, background: disabled ? "var(--dis-bg)" : color, color: disabled ? "var(--dis-fg)" : color === C.card2 ? C.text : color === C.accent ? "var(--on)" : "#fff", fontSize: 17, fontWeight: 700, cursor: disabled ? "default" : "pointer", padding: "0 6px", ...style }}>
       {children}
     </button>
   );
@@ -433,7 +444,7 @@ function BigButton({ children, onClick, disabled, color = C.accent, style, class
 
 function BottomBar({ children, hint, hintColor }) {
   return (
-    <div style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 5, background: "linear-gradient(transparent, var(--bg) 22px)", padding: "24px 16px calc(env(safe-area-inset-bottom) + 14px)" }}>
+    <div style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 5, background: "linear-gradient(transparent, var(--bg) 22px)", padding: "28px 16px calc(env(safe-area-inset-bottom) + 14px)" }}>
       <div style={{ maxWidth: 560, margin: "0 auto" }}>
         {hint && <div style={{ textAlign: "center", fontSize: 14, marginBottom: 8, color: hintColor || C.dim, fontWeight: 500 }}>{hint}</div>}
         <div style={{ display: "flex", gap: 10 }}>{children}</div>
@@ -447,7 +458,7 @@ function Sheet({ title, onClose, children }) {
     <div onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 20, background: "#0008", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
       <div className="pop" onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 560, background: "var(--sheet)", borderRadius: "20px 20px 0 0", border: `1px solid ${C.line}`, padding: "14px 16px calc(env(safe-area-inset-bottom) + 18px)", maxHeight: "88vh", overflowY: "auto" }}>
         <div style={{ display: "grid", gridTemplateColumns: "44px 1fr 44px", alignItems: "center", marginBottom: 10 }}>
-          <div style={{ gridColumn: 2, fontSize: 19, fontWeight: 600, textAlign: "center" }}>{title}</div>
+          <div style={{ gridColumn: 2, fontSize: 19, fontWeight: 700, textAlign: "center" }}>{title}</div>
           <button aria-label="Schließen" onClick={onClose} style={{ width: 44, height: 44, borderRadius: 22, border: "none", background: C.card2, color: C.text, display: "grid", placeItems: "center", cursor: "pointer" }}><Icon name="close" /></button>
         </div>
         {children}
@@ -459,8 +470,9 @@ function Sheet({ title, onClose, children }) {
 function Toggle({ on, onChange }) {
   return (
     <button aria-pressed={on} onClick={() => onChange(!on)}
-      style={{ width: 52, height: 32, borderRadius: 16, border: "none", background: on ? C.good : "var(--toggle-off)", position: "relative", cursor: "pointer", flexShrink: 0, transition: "background .15s" }}>
-      <span style={{ position: "absolute", top: 3, left: on ? 23 : 3, width: 26, height: 26, borderRadius: 13, background: "#fff", transition: "left .15s" }} />
+      style={{ width: 52, height: 44, border: "none", padding: 0, background: "transparent", position: "relative", cursor: "pointer", flexShrink: 0 }}>
+      <span style={{ position: "absolute", inset: "6px 0", borderRadius: 16, background: on ? C.good : "var(--toggle-off)", transition: "background .15s" }} />
+      <span style={{ position: "absolute", top: 9, left: on ? 23 : 3, width: 26, height: 26, borderRadius: 13, background: "#fff", transition: "left .15s" }} />
     </button>
   );
 }
@@ -480,23 +492,119 @@ function Stepper({ value, onChange, min = 0, max }) {
 }
 
 const TEAM = {
-  wolf: { label: "Team Werwölfe", bg: "linear-gradient(160deg, #7f1d1d, #2a0d14)", border: "#f87171" },
-  village: { label: "Team Dorf", bg: "linear-gradient(160deg, #3b4bd8, #1a1b4b)", border: "#ffd166" },
-  solo: { label: "Spielt allein", bg: "linear-gradient(160deg, #7c3aed, #2a0f4b)", border: "#c4b5fd" },
+  wolf: { label: "Team Werwölfe", bg: "#2a1112", border: "#d9604c" },
+  village: { label: "Team Dorf", bg: "#12302c", border: "#e8c469" },
+  solo: { label: "Spielt allein", bg: "#292036", border: "#c3a9dc" },
 };
+
+const TEAM_INK = { wolf: "var(--bad)", village: "var(--gold)", solo: "var(--solo)" };
+
+// Gezeichnete Rollenzeichen wie Holzstempel: eine Tinte, ausgespart wird mit dem Grund (var(--grund))
+const SIGIL = {
+  wolf: <><path d="M9 5 L23 18 Q32 14 41 18 L55 5 L57 31 L48 41 L40 58 Q32 62 24 58 L16 41 L7 31 Z" /><path className="g" d="M14 14 L20 21 L14 26 Z M50 14 L44 21 L50 26 Z M17 30 L28 35 L20 38 Z M47 30 L36 35 L44 38 Z M27 49 H37 L32 55 Z M30 36 L32 47 L34 36 L32 24 Z" /></>,
+  villager: <><path d="M30 26 H34 V61 H30 Z M14 4 H18 V20 Q18 25 24 25 H30 V4 H34 V25 H40 Q46 25 46 20 V4 H50 V20 Q50 30 40 30 H24 Q14 30 14 20 Z" /></>,
+  seer: <><path d="M3 36 Q32 10 61 36 Q32 62 3 36 Z M30 3 H34 V14 H30 Z M11 8 L15 6 L21 16 L17 18 Z M53 8 L49 6 L43 16 L47 18 Z" /><circle className="g" cx="32" cy="36" r="12.5" /><circle cx="32" cy="36" r="8.5" /><path className="g" d="M36 29 A8 8 0 0 1 39 36 A9 9 0 0 1 33 42 A10 10 0 0 0 36 29 Z" /></>,
+  witch: <><path d="M25 4 H39 V9 H37 V23 L53 49 Q58 60 46 60 H18 Q6 60 11 49 L27 23 V9 H25 Z" /><path className="g" d="M30 10 H34 V24 L42 37 H22 L30 24 Z" /><circle className="g" cx="25" cy="48" r="3.4" /><circle className="g" cx="37" cy="51" r="2.4" /><circle className="g" cx="35" cy="43" r="1.7" /></>,
+  hunter: <><path d="M12 6 Q62 14 58 52 L53 53 Q54 20 12 11 Z M12 6 L58 52 L55.500 54 L10 9 Z" /><path d="M7 60 L4 57 L36 25 L31 21 L50 14 L43 33 L39 28 Z M4 50 L10 51 L13 54 L14 60 L8 62 L2 56 Z" /></>,
+  amor: <><path d="M32 57 L9 33 Q0 17 14 11 Q26 8 32 20 Q38 8 50 11 Q64 17 55 33 Z" /><path className="g" d="M4 47 L49 21 L51 25 L6 51 Z" /><path d="M1 50 L14 42.500 L16 46 L4 54 Z M48 17 L62 13 L54 27 Z" /></>,
+  guard: <><path d="M32 3 Q44 11 57 10 Q59 45 32 61 Q5 45 7 10 Q20 11 32 3 Z" /><path className="g" d="M29 14 H35 V26 H47 V32 H35 V50 L32 52 L29 50 V32 H17 V26 H29 Z" /></>,
+  elder: <><path d="M32 3 Q48 3 48 21 V29 Q57 35 51 47 Q45 60 32 63 Q19 60 13 47 Q7 35 16 29 V21 Q16 3 32 3 Z" /><path className="g" d="M22 17 Q32 12 42 17 V30 Q36 27 32 31 Q28 27 22 30 Z M27 37 Q32 34 37 37 Q32 42 27 37 Z M31 47 H33 V58 H31 Z M22 43 L24 42 L27 54 L25 54 Z M42 43 L40 42 L37 54 L39 54 Z" /><circle cx="27" cy="22.500" r="2.300" /><circle cx="37" cy="22.500" r="2.300" /></>,
+  girl: <><path d="M32 5 Q50 5 50 25 Q57 30 53 38 Q58 44 53 51 L55 60 H45 L47 51 Q43 45 47 39 Q41 46 32 46 Q23 46 17 39 Q21 45 17 51 L19 60 H9 L11 51 Q6 44 11 38 Q7 30 14 25 Q14 5 32 5 Z" /><path className="g" d="M20 24 Q30 23 34 15 Q37 22 44 24 Q45 41 32 41 Q19 41 20 24 Z" /><circle cx="26" cy="29" r="2.600" /><path d="M34.500 28.500 H42 V31 H34.500 Z M28 35 H36 Q32 39 28 35 Z" /></>,
+  idiot: <><path d="M14 45 Q14 27 4 31 Q5 9 21 13 Q29 15 32 30 Q35 15 43 13 Q59 9 60 31 Q50 27 50 45 Z M11 49 H53 V58 H11 Z" /><circle cx="5" cy="36" r="5" /><circle cx="59" cy="36" r="5" /><path className="g" d="M31 24 H33 V45 H31 Z M17 50.500 L20 53.500 L17 56.500 L14 53.500 Z M32 50.500 L35 53.500 L32 56.500 L29 53.500 Z M47 50.500 L50 53.500 L47 56.500 L44 53.500 Z M20 22 L24 27 L20 32 L16 27 Z M44 22 L48 27 L44 32 L40 27 Z" /></>,
+  piper: <><g transform="rotate(-38 32 40)"><rect x="0" y="35" width="64" height="10" rx="4" /><g className="g"><circle className="g" cx="24" cy="40" r="2.400" /><circle className="g" cx="33" cy="40" r="2.400" /><circle className="g" cx="42" cy="40" r="2.400" /><rect className="g" x="9" y="35" width="2.500" height="10" /></g></g><path d="M12 6 L29 3 V20 A5.500 4.500 0 1 1 25.500 16 V9.500 L15.500 11.300 V24 A5.500 4.500 0 1 1 12 20 Z" /></>,
+  wildchild: <><path d="M19 25 Q34 15 44 26 Q50 34 42 43 Q38 49 39 55 Q38 63 29 62 Q19 60 20 47 Q12 33 19 25 Z" /><ellipse cx="15" cy="14" rx="6.500" ry="8" transform="rotate(-14 15 14)" /><ellipse cx="28" cy="9" rx="4.600" ry="6" /><ellipse cx="38.500" cy="10.500" rx="4" ry="5.300" transform="rotate(12 38.500 10.500)" /><ellipse cx="47" cy="15.500" rx="3.600" ry="4.700" transform="rotate(26 47 15.500)" /><ellipse cx="53" cy="23" rx="3.200" ry="4.200" transform="rotate(38 53 23)" /></>,
+  wolfdog: <><path d="M9 3 L24 15 Q34 11 42 15 Q60 12 61 34 Q60 46 52 41 L48 33 L42 49 Q32 58 22 49 L15 38 L6 28 Z M20 55 H44 V60 H20 Z" /><circle cx="32" cy="60" r="4" /><path className="g" d="M14 12 L20 18 L13 24 Z M18 28 L28 33 L20 35 Z M27 43 H37 L32 49 Z" /><circle className="g" cx="39" cy="31" r="3" /><path className="g" d="M46 20 Q50 24 48.500 32 L46.500 32 Q47.500 25 44.500 21 Z" /></>,
+  sister: <><circle cx="19" cy="13" r="8.500" /><circle cx="45" cy="13" r="8.500" /><path d="M19 23 Q26 23 27 30 L32 37 L37 30 Q38 23 45 23 Q52 23 54 32 L62 60 H36 L39 42 L34 47 H30 L25 42 L28 60 H2 L10 32 Q12 23 19 23 Z" /></>,
+  brother: <><circle cx="32" cy="9" r="7.500" /><circle cx="11" cy="19" r="6.500" /><circle cx="53" cy="19" r="6.500" /><path d="M23 19 H41 V44 H38 V62 H33.500 V46 H30.500 V62 H26 V44 H23 Z M3 28 H20 V48 H17.500 V62 H13 V50 H10 V62 H5.500 V48 H3 Z M44 28 H61 V48 H58.500 V62 H54 V50 H51 V62 H46.500 V48 H44 Z" /></>,
+  fox: <><path d="M5 4 L25 18 H39 L59 4 L58 33 L36 58 Q32 62 28 58 L6 33 Z" /><path className="g" d="M11 12 L19 19 L11 25 Z M53 12 L45 19 L53 25 Z M9 35 L25 39 L31 53 L28 54 Z M55 35 L39 39 L33 53 L36 54 Z M18 28 L27 32 L20 34 Z M46 28 L37 32 L44 34 Z" /></>,
+  bear: <><circle cx="13" cy="15" r="10" /><circle cx="51" cy="15" r="10" /><path d="M32 9 Q57 9 57 36 Q57 60 32 60 Q7 60 7 36 Q7 9 32 9 Z" /><circle className="g" cx="13" cy="15" r="4.500" /><circle className="g" cx="51" cy="15" r="4.500" /><circle className="g" cx="22" cy="30" r="3" /><circle className="g" cx="42" cy="30" r="3" /><ellipse className="g" cx="32" cy="45" rx="13" ry="10" /><path d="M26 39 H38 Q37 45 33.200 46 V49 Q36 51.500 39 49 L40 51 Q36 54.500 32 51.500 Q28 54.500 24 51 L25 49 Q28 51.500 30.800 49 V46 Q27 45 26 39 Z" /></>,
+  knight: <><g transform="rotate(38 32 32)"><path d="M27 42 V9 L32 -2 L37 9 V15 L33.500 18 L37 21 V29 L34.500 31 L37 33.500 V42 Z M15 42 H49 V48 H15 Z M29 48 H35 V60 H29 Z" /><circle cx="32" cy="63" r="4.500" /><path className="g" d="M31 10 H33 V15 H31 Z M30 24 H32 V38 H30 Z" /></g></>,
+  judge: <><path d="M29.500 5 H34.500 V11 L55 15 V19 L34.500 16 V53 H46 V60 H18 V53 H29.500 V14 L9 17 V13 L29.500 10 Z M1 39 H23 Q21 49 12 49 Q3 49 1 39 Z M41 41 H63 Q61 51 52 51 Q43 51 41 41 Z M11 16 H13 L22 39 H19.500 L12 21 L4.500 39 H2 Z M51 18 H53 L62 41 H59.500 L52 23 L44.500 41 H42 Z" /></>,
+  angel: <><ellipse cx="32" cy="8" rx="12" ry="5" /><ellipse className="g" cx="32" cy="8" rx="8" ry="2.300" /><circle cx="32" cy="22" r="7" /><path d="M32 31 Q39 31 41 40 L45 61 H19 L23 40 Q25 31 32 31 Z M21 33 Q12 14 2 16 Q0 32 8 37 Q5 38 5 40 Q8 47 18 47 Z M43 33 Q52 14 62 16 Q64 32 56 37 Q59 38 59 40 Q56 47 46 47 Z" /></>,
+  urwolf: <><path d="M17 1 L25 9 L32 0 L39 9 L47 1 L45 16 H19 Z" /><g transform="translate(7 17) scale(.78)"><path d="M9 5 L23 18 Q32 14 41 18 L55 5 L57 31 L48 41 L40 58 Q32 62 24 58 L16 41 L7 31 Z" /><path className="g" d="M14 14 L20 21 L14 26 Z M50 14 L44 21 L50 26 Z M17 30 L28 35 L20 38 Z M47 30 L36 35 L44 38 Z M27 49 H37 L32 55 Z M30 36 L32 47 L34 36 L32 24 Z" /></g></>,
+  bigwolf: <><path d="M3 14 Q32 -4 61 14 L58 30 H6 Z M6 36 H58 Q54 60 32 61 Q10 60 6 36 Z" /><path className="g" d="M9 31 L15 18 L21 31 Z M21 31 L26.500 21 L32 31 Z M32 31 L37.500 21 L43 31 Z M43 31 L49 18 L55 31 Z M12 35 L18 47 L24 35 Z M26 35 L32 45 L38 35 Z M40 35 L46 47 L52 35 Z" /><circle className="g" cx="26" cy="9.500" r="1.800" /><circle className="g" cx="38" cy="9.500" r="1.800" /></>,
+  whitewolf: <><path d="M9 5 L23 18 Q32 14 41 18 L55 5 L57 31 L48 41 L40 58 Q32 62 24 58 L16 41 L7 31 Z" /><g transform="translate(4.500 4.500) scale(.86)"><path className="g" d="M9 5 L23 18 Q32 14 41 18 L55 5 L57 31 L48 41 L40 58 Q32 62 24 58 L16 41 L7 31 Z" /></g><path d="M14 14 L20 21 L14 26 Z M50 14 L44 21 L50 26 Z M17 30 L28 35 L20 38 Z M47 30 L36 35 L44 38 Z M27 49 H37 L32 55 Z M30 36 L32 47 L34 36 L32 24 Z" /></>,
+  raven: <><path d="M2 21 L17 14 Q21 5 31 6 Q42 8 42 20 Q53 30 62 53 L49 47 L51 57 L41 49 Q38 51 36 51 L37 58 H42 V61 H26 V58 H33 L32 51 Q14 46 17 24 Z" /><circle className="g" cx="26" cy="15" r="2.500" /><path className="g" d="M27 29 Q40 28 49 43 Q34 45 27 29 Z" /></>,
+  apprentice: <><path d="M31 24 Q19 16 3 20 V56 Q19 52 31 60 Z M33 24 Q45 16 61 20 V56 Q45 52 33 60 Z M32 1 L34.500 7.500 L41 10 L34.500 12.500 L32 19 L29.500 12.500 L23 10 L29.500 7.500 Z" /><path className="g" d="M8 28 Q18 26 26 30.500 V33.500 Q18 29 8 31 Z M8 37 Q18 35 26 39.500 V42.500 Q18 38 8 40 Z M56 28 Q46 26 38 30.500 V33.500 Q46 29 56 31 Z M56 37 Q46 35 38 39.500 V42.500 Q46 38 56 40 Z" /></>,
+  lycan: <><circle cx="32" cy="32" r="29" /><g transform="translate(13 15) scale(.6)"><path className="g" d="M9 5 L23 18 Q32 14 41 18 L55 5 L57 31 L48 41 L40 58 Q32 62 24 58 L16 41 L7 31 Z" /><path d="M14 14 L20 21 L14 26 Z M50 14 L44 21 L50 26 Z M17 30 L28 35 L20 38 Z M47 30 L36 35 L44 38 Z M27 49 H37 L32 55 Z M30 36 L32 47 L34 36 L32 24 Z" /></g></>,
+  cursed: <><path d="M28 2 H36 V10 H28 Z" /><circle cx="32" cy="36" r="26" /><circle className="g" cx="32" cy="36" r="19" /><circle cx="32" cy="36" r="13" /><circle className="g" cx="32" cy="36" r="6.500" /><circle cx="32" cy="36" r="3" /></>,
+  prince: <><path d="M6 17 L20 30 L32 9 L44 30 L58 17 L53 45 H11 Z M11 49 H53 V57 H11 Z" /><circle cx="6" cy="14" r="4" /><circle cx="32" cy="6.500" r="4.500" /><circle cx="58" cy="14" r="4" /><path className="g" d="M32 28 L37 35.500 L32 43 L27 35.500 Z" /><circle className="g" cx="18" cy="38" r="2.500" /><circle className="g" cx="46" cy="38" r="2.500" /></>,
+  tough: <><rect x="10" y="12" width="10" height="26" rx="5" /><rect x="21.500" y="8" width="10" height="30" rx="5" /><rect x="33" y="9" width="10" height="29" rx="5" /><rect x="44.500" y="13" width="10" height="25" rx="5" /><path d="M10 33 H54.500 V42 Q54 51 47 53 V62 H19 V54 Q10 50 10 40 Z" /><path className="g" d="M9 27.500 H36 Q42 28 42 34 Q42 40 35 40 H27 V37.500 H35 Q39 37 39 34 Q39 30.500 35 30.500 H9 Z M19 56 H47 V58 H19 Z" /></>,
+  captain: <><path d="M15 2 H27 L36 24 H25 Z M37 2 H49 L39 24 H33 Z" /><circle cx="32" cy="42" r="20" /><path className="g" d="M32 28 L36.200 37 L46 38 L38.700 44.500 L40.800 54 L32 49 L23.200 54 L25.300 44.500 L18 38 L27.800 37 Z" /></>,
+  grave: <><path d="M12 56 V26 Q12 5 32 5 Q52 5 52 26 V56 H60 V61 H4 V56 Z" /><path className="g" d="M29.500 15 H34.500 V22 H42 V27 H34.500 V44 H29.500 V27 H22 V22 H29.500 Z" /></>,
+  heart: <><path d="M32 58 L8 33 Q0 17 14 10 Q26 7 32 20 Q38 7 50 10 Q64 17 56 33 Z" /></>,
+  broken: <><path d="M32 58 L8 33 Q0 17 14 10 Q26 7 32 20 Q38 7 50 10 Q64 17 56 33 Z" /><path className="g" d="M34 12 L27 27 L37 34 L29 45 L33 61 L35 61 L33 46 L42 33 L32 26 L37 14 Z" /></>,
+  eye: <><path d="M2 32 Q32 2 62 32 Q32 62 2 32 Z" /><circle className="g" cx="32" cy="32" r="13" /><circle cx="32" cy="32" r="7" /></>,
+  glass: <><path d="M12 4 H52 V11 H48 Q48 24 36 32 Q48 40 48 53 H52 V60 H12 V53 H16 Q16 40 28 32 Q16 24 16 11 H12 Z" /><path className="g" d="M22 12 H42 Q41 20 32 27 Q23 20 22 12 Z M32 37 Q42 43 42.500 52 H38 Q32 44 26 52 H21.500 Q22 43 32 37 Z" /></>,
+  note: <><path d="M20 8 L52 3 V42 A9.500 7.500 0 1 1 46 35 V15 L26 18.500 V50 A9.500 7.500 0 1 1 20 43 Z" /></>,
+  hint: <><path d="M32 3 L62 58 H2 Z" /><path className="g" d="M29 22 H35 L34 42 H30 Z" /><circle className="g" cx="32" cy="49" r="3.200" /></>,
+  cards: <><g transform="rotate(-14 24 36)"><rect x="8" y="12" width="30" height="44" rx="4" /></g><g transform="rotate(12 42 34)"><rect className="g" x="24" y="7" width="35" height="50" rx="6" /><rect x="27" y="10" width="29" height="44" rx="4" /><path className="g" d="M41.500 21 L49 32 L41.500 43 L34 32 Z" /></g></>,
+  scapegoat: <><path d="M23 22 Q8 24 5 10 Q4 4 9 2 Q9 14 24 14 L32 17 L40 14 Q55 14 55 2 Q60 4 59 10 Q56 24 41 22 L55 27 Q52 34 43 32 L39 48 L34 53 V62 L32 58 L30 62 V53 L25 48 L21 32 Q12 34 9 27 Z" /><path className="g" d="M25 28 L30 32 L25 33 Z M39 28 L34 32 L39 33 Z M29 46 H35 L32 50 Z" /></>,
+};
+let sigilNr = 0;
+// Ausgesparte Flächen sind echte Löcher, damit das Zeichen auf jedem Grund passt
+function Sigil({ role, size = 40, ink = "currentColor", style }) {
+  const [id] = useState(() => "sig" + ++sigilNr);
+  return (
+    <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true" style={{ display: "block", flexShrink: 0, overflow: "visible", ...style }}>
+      <mask id={id} maskUnits="userSpaceOnUse" x="-4" y="-6" width="72" height="78">{SIGIL[role]}</mask>
+      <rect x="-4" y="-6" width="72" height="78" fill={ink} mask={`url(#${id})`} />
+    </svg>
+  );
+}
+
+// Gespeicherte Texte enthalten Emojis (der Spielstand bleibt, wie er ist). Angezeigt wird dafür das gezeichnete Zeichen.
+const ZEICHEN = { "🎖️": "captain", "🪦": "grave", "💘": "heart", "💞": "heart", "💔": "broken", "👁️": "eye", "⚠️": "hint", "⏳": "glass", "🎶": "note", "🏹": "hunter", "⚖️": "judge", "☀️": null, "👍": null, "👎": null };
+Object.keys(ROLES).forEach((k) => { ZEICHEN[ROLES[k].emoji] = k; });
+const EMOJI = new RegExp("(" + Object.keys(ZEICHEN).sort((a, b) => b.length - a.length).join("|") + ")", "u");
+function bild(x) {
+  if (Array.isArray(x)) return x.map((y, i) => <React.Fragment key={i}>{bild(y)}</React.Fragment>);
+  if (typeof x !== "string") return x;
+  return x.split(EMOJI).map((s, i) => (i % 2 ? ZEICHEN[s] && <Sigil key={i} role={ZEICHEN[s]} size="1.15em" style={{ display: "inline-block", verticalAlign: "-0.2em" }} /> : s));
+}
+const Zeichen = ({ role, size = 28, ink = "var(--gold)" }) => <Sigil role={role} size={size} ink={ink} />;
+
+// Das Dorf: jeder Spieler ist ein Haus. Licht an = lebt. Der Mond (tags die Sonne) zeigt, wie weit wir sind.
+function Skyline({ at = 0.5, homes, big, day, sign }) {
+  const klein = !big && window.innerHeight < 700; // schmale, kurze Handys: niedriger Kopf
+  const h = big ? 300 : klein ? 93 : 128, n = homes.length, w = Math.min(big ? 30 : 25, 300 / n), x0 = 195 - (n * w) / 2, base = h - (big ? 26 : 12);
+  const r = sign ? 66 : big ? 46 : klein ? 14 : 19, x = sign ? 195 : big ? 262 : 92 + 206 * at, y = sign ? 104 : big ? 92 : klein ? 46 - 20 * Math.sin(Math.PI * at) : 66 - 32 * Math.sin(Math.PI * at);
+  const ridge = (top, step, dy) => { let d = `M-90 ${h} V${top}`; for (let i = 0, px = -90; px < 480; i++, px += step) d += ` L${px + step / 2} ${top - dy * (0.55 + ((i * 37) % 10) / 18)} L${px + step} ${top - ((i * 23) % 7)}`; return d + ` V${h} Z`; };
+  return (
+    <svg viewBox={`0 0 390 ${h}`} className={`himmel ${day ? "tag" : ""}`} preserveAspectRatio="xMidYMax slice" role="img" aria-label={`${homes.filter(Boolean).length} von ${homes.length} Häusern sind beleuchtet`} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block" }}>
+      <defs><linearGradient id="himmel2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--sky1)" /><stop offset="1" stopColor="var(--sky2)" /></linearGradient></defs>
+      <rect x="-90" width="570" height={h} fill="url(#himmel2)" />
+      <g className="mond" style={{ transform: `translate(${x}px, ${y}px)` }}>{day && <circle r={r * 1.5} fill="var(--orb2)" />}<circle r={r} fill="var(--orb)" />
+        {sign ? <g transform={`translate(${-r * 0.62} ${-r * 0.62})`}><Sigil role={sign} size={r * 1.24} ink="#17282b" /></g> : !day && <path d={`M${-r * 0.5} ${-r * 0.35} a${r * 0.22} ${r * 0.22} 0 1 0 1 0 Z M${r * 0.3} ${r * 0.15} a${r * 0.27} ${r * 0.27} 0 1 0 1 0 Z M${r * 0.18} ${-r * 0.7} a${r * 0.12} ${r * 0.12} 0 1 0 1 0 Z`} fill="var(--orb2)" />}</g>
+      <path d={ridge(h - (big ? 62 : klein ? 24 : 30), big ? 34 : 24, big ? 74 : klein ? 22 : 34)} fill="var(--tree1)" />
+      <path d={ridge(h - (big ? 34 : klein ? 12 : 14), big ? 26 : 19, big ? 50 : klein ? 17 : 24)} fill="var(--tree2)" />
+      {homes.map((on, i) => {
+        const hw = w * 0.76, hh = hw * (0.72 + ((i * 7) % 4) * 0.12), hx = x0 + i * w + w * 0.12, top = base - hh, win = hw * 0.3;
+        return (
+          <g key={i}><path d={`M${hx} ${base + 14} V${top} L${hx - 1.5} ${top} L${hx + hw / 2} ${top - hw * 0.68} L${hx + hw + 1.5} ${top} L${hx + hw} ${top} V${base + 14} Z`} fill="var(--house)" stroke="var(--tree1)" strokeWidth=".8" />
+            <rect className="fenster" x={hx + hw / 2 - win / 2} y={top + hh * 0.2} width={win} height={win * 1.25} fill={on ? "#ffd982" : "var(--tree1)"} /></g>
+        );
+      })}
+      <path d={`M-90 ${h} V${base + 3} Q195 ${base - 5} 480 ${base + 3} V${h} Z`} fill="var(--bg)" />
+    </svg>
+  );
+}
 
 // Rollenkarte zum Aufdecken
 function RoleCard({ role, small }) {
   const r = ROLES[role];
   const t = TEAM[r.team];
+  const ink = t.border;
   return (
-    <div className="flip" style={{ margin: "0 auto", width: small ? "100%" : "min(78vw, 300px)", minHeight: small ? undefined : "min(109vw, 420px)", borderRadius: 22, padding: small ? 16 : 22,
-      background: t.bg, color: "#fff", border: `3px solid ${t.border}`, boxShadow: "0 12px 40px #0007",
-      display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", gap: 10 }}>
-      <div style={{ fontSize: small ? 48 : 88, lineHeight: 1 }}>{r.emoji}</div>
-      <div style={{ fontSize: small ? 24 : 28, fontWeight: 700, lineHeight: 1.15 }}>{r.name}</div>
-      <div style={{ fontSize: 14, fontWeight: 600, padding: "3px 12px", borderRadius: 14, background: "#0004" }}>{t.label}</div>
-      <div style={{ fontSize: 15, lineHeight: 1.4, opacity: 0.92 }}>{r.desc}</div>
+    <div className="flip" style={{ position: "relative", margin: "0 auto", width: small ? "100%" : "min(78vw, 300px)", minHeight: small ? undefined : "min(109vw, 420px)", borderRadius: 14, padding: small ? "26px 20px" : "34px 24px 26px",
+      background: t.bg, color: "#f1ebda", border: `2px solid ${ink}`, boxShadow: `inset 0 0 0 6px ${t.bg}, inset 0 0 0 7px ${ink}88`,
+      display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center" }}>
+      {!small && <span style={{ position: "absolute", top: 17, left: 17 }}><Sigil role={role} size={22} ink={ink} /></span>}
+      {!small && <span style={{ position: "absolute", bottom: 17, right: 17, transform: "rotate(180deg)" }}><Sigil role={role} size={22} ink={ink} /></span>}
+      <Sigil role={role} size={small ? 72 : 128} ink={ink} />
+      <div className="titel" style={{ fontSize: small ? 32 : 42, lineHeight: 1, marginTop: small ? 12 : 20 }}>{r.name}</div>
+      <div style={{ fontSize: 16, fontWeight: 700, color: ink, margin: "8px 0 12px" }}>{t.label}</div>
+      <div style={{ fontSize: 17, lineHeight: 1.35, padding: small ? 0 : "0 6px 14px" }}>{r.desc}</div>
     </div>
   );
 }
@@ -519,13 +627,13 @@ function PlayerPicker({ g, value, onChange, max = 1, filter = () => true, mark =
         const m = mark(i);
         return (
           <button key={i} onClick={() => ok && tap(i)} disabled={!ok} aria-pressed={on}
-            style={{ minHeight: 60, padding: "7px 8px", borderRadius: 16, border: `2px ${ok ? "solid" : "dashed"} ${on ? C.gold : C.line}`, background: on ? "var(--pick)" : ok ? C.card : "transparent",
-              color: ok ? C.text : "var(--dis-fg)", fontSize: "clamp(15px, 4.4vw, 17px)", fontWeight: on ? 600 : 500, lineHeight: 1.18, cursor: ok ? "pointer" : "default", textAlign: "left", display: "flex", alignItems: "center", gap: 8 }}>
+            style={{ minHeight: 58, padding: "7px 8px", borderRadius: 8, border: `2px ${ok ? "solid" : "dashed"} ${on ? C.gold : C.line}`, background: on ? "var(--pick)" : ok ? C.card : "transparent",
+              color: ok ? C.text : C.dim, fontSize: "clamp(16px, 4.7vw, 18px)", fontWeight: on ? 700 : 500, lineHeight: 1.12, cursor: ok ? "pointer" : "default", textAlign: "left", display: "flex", alignItems: "center", gap: 8 }}>
             {/* Platznummer in Sitzreihenfolge, bei Auswahl ein Haken an derselben Stelle */}
-            <span aria-hidden="true" style={{ flexShrink: 0, width: 26, height: 26, borderRadius: 13, display: "grid", placeItems: "center", fontSize: 14, fontWeight: 600, background: on ? C.gold : ok ? C.card2 : "transparent", color: on ? "var(--bg)" : ok ? C.dim : "inherit" }}>{on ? <Icon name="check" size={16} /> : i + 1}</span>
+            <span aria-hidden="true" style={{ flexShrink: 0, width: 24, height: 24, borderRadius: 12, display: "grid", placeItems: "center", fontSize: 15, fontWeight: 700, background: on ? C.gold : "transparent", color: on ? "var(--bg)" : ok ? C.dim : "inherit" }}>{on ? <Icon name="check" size={16} /> : i + 1}</span>
             <span style={{ flex: 1, minWidth: 0 }}>
               <span style={{ display: "block", overflowWrap: "anywhere" }}>{p.name}</span>
-              {m && <span style={{ display: "block", fontSize: 14, fontWeight: 500, color: ok ? C.dim : "inherit", marginTop: 2 }}>{m}</span>}
+              {m && <span style={{ display: "block", fontSize: 14, fontWeight: 500, color: ok ? C.dim : "inherit", marginTop: 2 }}>{bild(m)}</span>}
             </span>
           </button>
         );
@@ -536,8 +644,8 @@ function PlayerPicker({ g, value, onChange, max = 1, filter = () => true, mark =
 const candidates = (g, filter) => alive(g).filter(filter);
 
 // Regieanweisung: was der Spielleiter gerade tun soll
-function Cue({ icon, children }) {
-  return <div style={{ color: C.gold, fontSize: 16, fontWeight: 600, margin: "0 4px 8px", lineHeight: 1.3 }}><span aria-hidden="true">{icon}</span> {children}</div>;
+function Cue({ children }) {
+  return <div style={{ color: C.gold, fontSize: 17, fontWeight: 700, margin: "0 0 6px", lineHeight: 1.3 }}>{children}</div>;
 }
 
 function Say({ children }) {
@@ -545,74 +653,42 @@ function Say({ children }) {
   const box = useRef(null);
   useEffect(() => () => { if (canSpeak) speechSynthesis.cancel(); }, []);
   return (
-    <div style={{ background: C.card2, borderRadius: 16, padding: "12px 12px 14px", marginBottom: 18 }}>
-      <Cue icon="🗣️">Laut vorlesen</Cue>
-      <div ref={box} style={{ fontSize: kids ? "clamp(22px, 6.6vw, 27px)" : "clamp(17px, 5.1vw, 20px)", fontWeight: 500, lineHeight: 1.35, padding: "0 4px" }}>„{children}“</div>
+    <div className="sagen" style={{ marginBottom: 20 }}>
+      <Cue>Laut vorlesen</Cue>
+      <div ref={box} style={{ fontSize: kids ? "clamp(24px, 7vw, 29px)" : "clamp(19px, 5.7vw, 23px)", fontWeight: 500, lineHeight: 1.25 }}>„{children}“</div>
       {kids && canSpeak && (
-        <button onClick={() => speak(box.current.textContent)} style={{ width: "100%", minHeight: 56, marginTop: 14, borderRadius: 14, border: `2px solid ${C.gold}`, background: "transparent", color: C.text, fontSize: 18, fontWeight: 600, cursor: "pointer" }}>🔊 Handy liest vor</button>
+        <button onClick={() => speak(box.current.textContent)} style={{ width: "100%", minHeight: 56, marginTop: 14, borderRadius: 8, border: `2px solid ${C.gold}`, background: "transparent", color: C.text, fontSize: 18, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}><Icon name="sound" size={24} />Handy liest vor</button>
       )}
     </div>
   );
 }
 
 function Note({ children, color }) {
-  return <div style={{ color: color || C.dim, lineHeight: 1.45, margin: "12px 4px 0", fontSize: 15 }}>{children}</div>;
+  return <div style={{ color: color || C.dim, lineHeight: 1.4, margin: "12px 0 0", fontSize: 17 }}>{bild(children)}</div>;
 }
 
 // ── Startseite ────────────────────────────────────────────────────────────────
-// Mond über Düsterwald – gleiche Zeichnung wie auf den Kartenrücken, dazu das Dorf
-function Village({ dawn }) {
-  const house = (x, y, w, h) => (
-    <g key={x}><path d={`M${x} ${y} h${w} v${h} h${-w} Z M${x - 3} ${y} L${x + w / 2} ${y - w * 0.55} L${x + w + 3} ${y} Z`} fill="#07061a" />
-      <rect x={x + w / 2 - 2.5} y={y + h * 0.3} width="5" height="6" rx="1" fill="#ffd166" /></g>
-  );
-  return (
-    <svg viewBox="0 0 360 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style={{ display: "block", width: "100%", height: "min(190px, 23vh)", borderRadius: 22, border: "3px solid #ffd166" }}>
-      <defs><linearGradient id="himmel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={dawn ? "#5a4a9c" : "#1a1b4b"} /><stop offset="1" stopColor={dawn ? "#f2a65a" : "#4a4fb0"} /></linearGradient></defs>
-      <rect width="360" height="190" fill="url(#himmel)" />
-      {dawn ? <><circle cx="180" cy="112" r="58" fill="#ffd16644" /><circle cx="180" cy="112" r="40" fill="#ffd166" /></> : <>
-      <circle cx="180" cy="66" r="42" fill="#ffd166" /><circle cx="165" cy="55" r="7" fill="#e9b84a" /><circle cx="193" cy="77" r="10" fill="#e9b84a" /><circle cx="190" cy="47" r="4.5" fill="#e9b84a" />
-      <g fill="#fff">{[[36, 30, 1.6], [84, 58, 1.2], [112, 22, 1.4], [262, 26, 1.7], [308, 52, 1.3], [334, 22, 1.2], [246, 74, 1.1], [58, 84, 1.1]].map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} />)}</g>
-      </>}
-      <path d="M0 190 V126 L18 98 L34 124 L52 88 L72 126 L90 104 L108 130 L128 112 L146 134 L214 134 L232 110 L250 130 L270 92 L290 126 L306 102 L324 124 L342 90 L360 122 V190 Z" fill="#12112e" />
-      <path d="M0 190 V152 L20 128 L38 150 L58 130 L80 158 H280 L302 130 L322 152 L342 128 L360 148 V190 Z" fill="#0a091d" />
-      {house(116, 150, 22, 26)}{house(150, 142, 26, 34)}{house(190, 152, 20, 24)}{house(222, 146, 24, 30)}
-      <path d="M0 190 V174 Q180 164 360 174 V190 Z" fill="#07061a" />
-    </svg>
-  );
-}
-
-const HOW = [["🃏", "Handy reihum weitergeben – jeder schaut heimlich seine Karte an."],
-  ["🌙", "Nachts ruft der Leser die Rollen nacheinander auf und tippt ihre Wahl ein."],
-  ["☀️", "Morgens verkündet die App die Toten, tagsüber stimmt das Dorf ab."],
-  ["🏆", "Die App prüft nach jedem Tod, ob Dorf, Werwölfe oder ein Einzelgänger gewonnen haben."]];
+const HOW = ["Handy reihum weitergeben – jeder schaut heimlich seine Karte an.",
+  "Nachts ruft der Leser die Rollen nacheinander auf und tippt ihre Wahl ein.",
+  "Morgens verkündet die App die Toten, tagsüber stimmt das Dorf ab.",
+  "Die App prüft nach jedem Tod, ob Dorf, Werwölfe oder ein Einzelgänger gewonnen haben."];
 
 function Home({ state, onContinue, onNew, onSettings }) {
   const g = state.game && !state.game.winner ? state.game : null;
   const where = g && (g.phase === "reveal" ? "Karten verteilen" : g.phase === "night" ? `Nacht ${g.night}` : g.phase === "announce" && g.announce.next === "day" ? `Morgen nach Nacht ${g.night}` : `Tag ${g.night}`);
   return (
     <div style={{ ...page, paddingBottom: `calc(env(safe-area-inset-bottom) + ${g ? 160 : 110}px)` }} className="pop">
-      <TopBar left={<IconBtn label="Startmenü" onClick={() => { location.href = "../"; }}><Icon name="home" /></IconBtn>} title="Werwolf" right={<IconBtn label="Einstellungen" onClick={onSettings}><Icon name="gear" /></IconBtn>} />
-      <Village />
-      <div style={{ textAlign: "center", padding: "16px 6px 20px" }}>
-        <div style={{ fontSize: "clamp(20px, 6.4vw, 25px)", fontWeight: 700, lineHeight: 1.2 }}>Die Werwölfe von Düsterwald</div>
-        {!g && <div style={{ color: C.dim, marginTop: 8, lineHeight: 1.45 }}>Das Handy ist euer Spielhelfer: Es verteilt die Karten, führt durch die Nacht und hält die Abstimmungen fest. Mit über 25 Rollen.</div>}
+      <div style={{ position: "relative", height: "calc(env(safe-area-inset-top) + min(300px, 40vh))", margin: "calc(-12px - env(safe-area-inset-top)) -16px 0", overflow: "hidden" }}>
+        <Skyline big day={!!g && (g.phase === "day" || g.phase === "announce")} homes={g ? g.players.map((p) => p.alive) : [1, 1, 1, 1, 1, 1, 1]} />
+        <div style={{ position: "absolute", left: 12, right: 12, top: "calc(env(safe-area-inset-top) + 12px)", display: "flex", justifyContent: "space-between" }}><IconBtn label="Startmenü" onClick={() => { location.href = "../"; }}><Icon name="home" /></IconBtn><IconBtn label="Einstellungen" onClick={onSettings}><Icon name="gear" /></IconBtn></div>
       </div>
-      {g && (
-        <Section title="Euer laufendes Spiel">
-          <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "16px 16px 12px" }}>
-            <span style={{ fontSize: 38, lineHeight: 1 }}>{g.phase === "night" ? "🌙" : g.phase === "reveal" ? "🃏" : "☀️"}</span>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontWeight: 600, fontSize: 21, lineHeight: 1.2 }}>{where}</div>
-              <div style={{ color: C.dim, fontSize: 16, marginTop: 2 }}>{g.phase === "reveal" ? `${Math.min(g.revealIdx, g.players.length)} von ${g.players.length} kennen ihre Karte` : `${alive(g).length} von ${g.players.length} Spielern leben noch`}</div>
-            </div>
-          </div>
-          <div className="bar" style={{ margin: "0 16px 16px" }}><i style={{ width: `${((g.phase === "reveal" ? g.revealIdx : alive(g).length) / g.players.length) * 100}%` }} /></div>
-        </Section>
-      )}
+      <h1 className="titel" style={{ fontSize: "clamp(42px, 13.4vw, 54px)", lineHeight: 0.88, margin: "10px 0 14px" }}>Die Werwölfe von Düsterwald</h1>
+      {g ? (
+        <div style={{ fontSize: 20, lineHeight: 1.3, marginBottom: 28 }}><b>{where}.</b> {g.phase === "reveal" ? `${Math.min(g.revealIdx, g.players.length)} von ${g.players.length} kennen ihre Karte.` : `In ${alive(g).length} von ${g.players.length} Häusern brennt noch Licht.`}</div>
+      ) : <div style={{ color: C.dim, fontSize: 18, marginBottom: 28, lineHeight: 1.35 }}>Das Handy verteilt die Karten, führt durch die Nacht und hält die Abstimmungen fest. Mit über 25 Rollen.</div>}
       <Section title="So geht's" footer="Ein Spieler (oder jemand ohne Karte) ist Leser und behält nachts das Handy. Gespielt werden kann mit beliebig vielen Spielern.">
-        {HOW.map(([e, t], i, a) => (
-          <Row key={i} last={i === a.length - 1}><span style={{ fontSize: 22 }}>{e}</span><span style={{ lineHeight: 1.4 }}>{t}</span></Row>
+        {HOW.map((t, i, a) => (
+          <Row key={i} last={i === a.length - 1}><span className="titel" style={{ fontSize: 30, lineHeight: 1, width: 24, color: C.gold }}>{i + 1}</span><span style={{ lineHeight: 1.3 }}>{t}</span></Row>
         ))}
       </Section>
       <BottomBar>
@@ -630,7 +706,7 @@ function Home({ state, onContinue, onNew, onSettings }) {
 // Rollenname als Knopf für die Beschreibung
 const infoBtn = { flex: 1, minWidth: 0, minHeight: 44, display: "flex", alignItems: "center", gap: 8, textAlign: "left", background: "transparent", border: "none", padding: 0, color: C.text, fontSize: 16, cursor: "pointer" };
 
-// Spielerliste wie im Wizard Block: entfernen, umbenennen, am Griff ⠿ verschieben, Leser festlegen
+// Spielerliste wie im Wizard Block: entfernen, umbenennen, am Griff verschieben, Leser festlegen
 let rowNr = 0;
 const toRow = (name) => ({ id: ++rowNr, name });
 const cleanNames = (rows) => rows.map((x) => x.name.trim()).filter(Boolean);
@@ -663,16 +739,16 @@ function PlayerRows({ rows, setRows, reader, setReader }) {
               {setReader && x.name.trim() && (
                 <button aria-pressed={on} aria-label={`${x.name} als Leser`} onClick={() => setReader(on ? null : x.id)}
                   style={{ height: 44, padding: 0, border: "none", background: "transparent", cursor: "pointer", flexShrink: 0 }}>
-                  <span style={{ display: "block", fontSize: 14, lineHeight: "34px", fontWeight: on ? 600 : 500, color: on ? "#1b1c3a" : C.dim, background: on ? "#ffcc4d" : "transparent", border: `1px solid ${on ? "#ffcc4d" : C.line}`, borderRadius: 18, padding: "0 12px" }}>Leser</span>
+                  <span style={{ display: "block", fontSize: 14, lineHeight: "34px", fontWeight: on ? 700 : 500, color: on ? "var(--on)" : C.dim, background: on ? C.accent : "transparent", border: `1px solid ${on ? C.accent : C.line}`, borderRadius: 8, padding: "0 12px" }}>Leser</span>
                 </button>
               )}
               <span aria-label="Verschieben" role="button" onPointerDown={startDrag(x.id)} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}
-                style={{ touchAction: "none", cursor: drag === null ? "grab" : "grabbing", color: drag === x.id ? C.text : C.dim, fontSize: 24, lineHeight: 1, padding: "10px 4px", userSelect: "none", WebkitUserSelect: "none" }}>⠿</span>
+                style={{ touchAction: "none", cursor: drag === null ? "grab" : "grabbing", color: drag === x.id ? C.text : C.dim, width: 40, height: 44, margin: "0 -8px 0 -4px", display: "grid", placeItems: "center", userSelect: "none", WebkitUserSelect: "none" }}><Icon name="grip" size={24} /></span>
             </Row>
           </div>
         );
       })}
-      <button onClick={add} style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 52, padding: "8px 14px", border: "none", background: "transparent", color: C.good, fontSize: 16, textAlign: "left", cursor: "pointer" }}>
+      <button onClick={add} style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 52, padding: "8px 4px", border: "none", background: "transparent", color: C.good, fontSize: 16, textAlign: "left", cursor: "pointer" }}>
         <span aria-hidden="true" style={{ width: 26, height: 26, borderRadius: 13, border: `2px solid ${C.good}`, display: "grid", placeItems: "center" }}><Icon name="plus" size={14} /></span>
         Neuen Spieler hinzufügen
       </button>
@@ -682,18 +758,18 @@ function PlayerRows({ rows, setRows, reader, setReader }) {
 
 const KidsRow = ({ prefs, setPrefs, last }) => (
   <Row last={last}>
-    <span style={{ fontSize: 22, width: 28, textAlign: "center" }}>🧸</span>
-    <div style={{ flex: 1 }}><div>Kinder-Modus</div><div style={{ color: C.dim, fontSize: 14, lineHeight: 1.35 }}>Auch Kinder können Leser sein: kurze Sätze, große Schrift, eins nach dem anderen – und das Handy kann vorlesen</div></div>
+    <Zeichen role="bear" />
+    <div style={{ flex: 1 }}><div>Kinder-Modus</div><div style={{ color: C.dim, fontSize: 15, lineHeight: 1.3 }}>Auch Kinder können Leser sein: kurze Sätze, große Schrift, eins nach dem anderen – und das Handy kann vorlesen</div></div>
     <Toggle on={prefs.kids} onChange={(kids) => setPrefs({ ...prefs, kids })} />
   </Row>
 );
 
 const TimerSection = ({ prefs, setPrefs }) => (
   <Section title="Zeit zum Diskutieren" footer="Startet jeden Tag vor der Abstimmung mit einem Tipp. Am Ende kommt ein Ton.">
-    <div style={{ display: "flex", gap: 6, padding: 8 }}>
+    <div style={{ display: "flex", gap: 6, padding: "8px 0" }}>
       {[0, 2, 3, 5].map((m) => {
         const on = prefs.timer === m;
-        return <button key={m} aria-pressed={on} onClick={() => setPrefs({ ...prefs, timer: m })} style={{ flex: 1, minWidth: 0, height: 46, borderRadius: 11, border: "none", background: on ? C.accent : "transparent", color: on ? "#fff" : C.text, fontSize: 16, fontWeight: on ? 600 : 500, cursor: "pointer", padding: 0 }}>{m ? `${m} Min` : "Aus"}</button>;
+        return <button key={m} aria-pressed={on} onClick={() => setPrefs({ ...prefs, timer: m })} style={{ flex: 1, minWidth: 0, height: 46, borderRadius: 8, border: "none", background: on ? C.accent : "transparent", color: on ? "var(--on)" : C.text, fontSize: 16, fontWeight: on ? 700 : 500, cursor: "pointer", padding: 0 }}>{m ? `${m} Min` : "Aus"}</button>;
       })}
     </div>
   </Section>
@@ -737,12 +813,12 @@ function TalkTimer({ minutes }) {
     setEnd(Date.now() + s * 1000);
   };
   const more = () => { setLeft(left + 60); if (end != null) setEnd(end + 60000); };
-  const done = left === 0, btn = { height: 46, padding: "0 14px", borderRadius: 23, border: "none", fontSize: 16, fontWeight: 600, cursor: "pointer", flexShrink: 0 };
+  const done = left === 0, btn = { height: 46, padding: "0 14px", borderRadius: 8, border: "none", fontSize: 16, fontWeight: 700, cursor: "pointer", flexShrink: 0 };
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 8px 8px 14px", margin: "-6px 0 16px", borderRadius: 16, border: `2px solid ${done ? C.gold : C.line}`, background: done ? "var(--pick)" : C.card }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 8px 8px 14px", margin: "-6px 0 16px", borderRadius: 8, border: `2px solid ${done ? C.gold : C.line}`, background: done ? "var(--pick)" : C.card }}>
       <div role="timer" style={{ flex: 1, minWidth: 0, fontSize: done ? 18 : 26, fontWeight: 700, lineHeight: 1.15, fontVariantNumeric: "tabular-nums" }}>{done ? "Zeit ist um!" : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`}</div>
       <button onClick={more} aria-label="Eine Minute länger" style={{ ...btn, background: C.card2, color: C.text }}>+1 Min</button>
-      {!done && <button onClick={toggle} style={{ ...btn, background: end != null ? C.card2 : C.accent, color: end != null ? C.text : "#fff" }}>{end != null ? "Pause" : left < minutes * 60 ? "Weiter" : "Start"}</button>}
+      {!done && <button onClick={toggle} style={{ ...btn, background: end != null ? C.card2 : C.accent, color: end != null ? C.text : "var(--on)" }}>{end != null ? "Pause" : left < minutes * 60 ? "Weiter" : "Start"}</button>}
     </div>
   );
 }
@@ -807,7 +883,7 @@ function Setup({ state, prefs, setPrefs, onCancel, onStart }) {
 
   const roleRow = (k, last) => (
     <Row key={k} last={last}>
-      <span style={{ fontSize: 22, width: 28, textAlign: "center" }}>{ROLES[k].emoji}</span>
+      <Zeichen role={k} ink={TEAM_INK[ROLES[k].team]} />
       <button onClick={() => setInfo(k)} style={infoBtn}>{ROLES[k].plural && ROLES[k].count ? ROLES[k].plural : ROLES[k].name}<span style={{ color: C.dim, display: "grid" }}><Icon name="info" /></span></button>
       <Toggle on={!!r[k]} onChange={(on) => setRole(k, on ? 1 : 0)} />
     </Row>
@@ -822,12 +898,12 @@ function Setup({ state, prefs, setPrefs, onCancel, onStart }) {
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             {prefs.players.map((f) => {
               const on = isIn(f);
-              return <button key={f} aria-pressed={on} onClick={() => toggleName(f)} style={{ minHeight: 44, maxWidth: "100%", padding: "8px 16px", borderRadius: 22, fontSize: 16, cursor: "pointer", border: `1px solid ${on ? C.accent : C.line}`, background: on ? C.accent : C.card, color: on ? "#fff" : C.text, overflowWrap: "anywhere" }}>{on ? "✓ " : "+ "}{f}</button>;
+              return <button key={f} aria-pressed={on} onClick={() => toggleName(f)} style={{ minHeight: 44, maxWidth: "100%", padding: "8px 16px", borderRadius: 8, fontSize: 17, cursor: "pointer", border: `1px solid ${on ? C.accent : C.line}`, background: on ? C.accent : C.card, color: on ? "var(--on)" : C.text, overflowWrap: "anywhere" }}>{on ? "✓ " : "+ "}{f}</button>;
             })}
           </div>
         </div>
       )}
-      <Section title={`Spieler (${n}${readerName ? " + Leser" : ""})`} footer="Tippe auf „Leser“, wer das Handy bekommt und vorliest. Er bekommt keine Karte. Reihenfolge = Sitzreihenfolge im Uhrzeigersinn (wichtig für Fuchs, Bärenführer und Ritter), mit ⠿ verschiebst du sie.">
+      <Section title={`Spieler (${n}${readerName ? " + Leser" : ""})`} footer="Tippe auf „Leser“, wer das Handy bekommt und vorliest. Er bekommt keine Karte. Reihenfolge = Sitzreihenfolge im Uhrzeigersinn (wichtig für Fuchs, Bärenführer und Ritter), am Griff rechts verschiebst du sie.">
         <PlayerRows rows={rows} setRows={setRows} reader={reader} setReader={setReader} />
       </Section>
       <Section title="Vorlesen"><KidsRow prefs={prefs} setPrefs={setPrefs} last /></Section>
@@ -835,17 +911,17 @@ function Setup({ state, prefs, setPrefs, onCancel, onStart }) {
 
       <Section title="Werwölfe & Dorf" footer={auto ? "Werwölfe, Seherin, Hexe, Jäger und Amor werden automatisch passend zur Spielerzahl gewählt. Tippe auf eine Rolle für ihre Beschreibung." : "Tippe auf eine Rolle für ihre Beschreibung."}>
         <Row>
-          <span style={{ fontSize: 22, width: 28, textAlign: "center" }}>✨</span><span style={{ flex: 1 }}>Automatisch verteilen</span>
+          <Zeichen role="cards" ink={C.dim} /><span style={{ flex: 1 }}>Automatisch verteilen</span>
           <Toggle on={auto} onChange={(on) => { setAuto(on); if (!on) setPicked(r); }} />
         </Row>
         <Row>
-          <span style={{ fontSize: 22, width: 28, textAlign: "center" }}>{ROLES.wolf.emoji}</span>
+          <Zeichen role="wolf" ink={C.bad} />
           <button onClick={() => setInfo("wolf")} style={infoBtn}>{ROLES.wolf.plural}<span style={{ color: C.dim, display: "grid" }}><Icon name="info" /></span></button>
           <Stepper value={r.wolf} min={0} onChange={(v) => setRole("wolf", v)} />
         </Row>
         <Row last>
-          <span style={{ fontSize: 22, width: 28, textAlign: "center" }}>{ROLES.villager.emoji}</span><span style={{ flex: 1 }}>{ROLES.villager.plural}</span>
-          <span style={{ fontSize: 18, fontWeight: 600, color: villagers < 0 ? C.bad : C.text, paddingRight: 8 }}>{villagers}</span>
+          <Zeichen role="villager" /><span style={{ flex: 1 }}>{ROLES.villager.plural}</span>
+          <span style={{ fontSize: 18, fontWeight: 700, color: villagers < 0 ? C.bad : C.text, paddingRight: 8 }}>{villagers}</span>
         </Row>
       </Section>
 
@@ -857,13 +933,13 @@ function Setup({ state, prefs, setPrefs, onCancel, onStart }) {
 
       <Section title="Optionen">
         <Row>
-          <span style={{ fontSize: 22, width: 28, textAlign: "center" }}>🎖️</span>
-          <div style={{ flex: 1 }}><div>Hauptmann wählen</div><div style={{ color: C.dim, fontSize: 13 }}>Am ersten Tag gewählt, seine Stimme zählt doppelt</div></div>
+          <Zeichen role="captain" ink={C.dim} />
+          <div style={{ flex: 1 }}><div>Hauptmann wählen</div><div style={{ color: C.dim, fontSize: 15, lineHeight: 1.25 }}>Am ersten Tag gewählt, seine Stimme zählt doppelt</div></div>
           <Toggle on={captain} onChange={setCaptain} />
         </Row>
         <Row last>
-          <span style={{ fontSize: 22, width: 28, textAlign: "center" }}>🪦</span>
-          <div style={{ flex: 1 }}><div>Rollen der Toten aufdecken</div><div style={{ color: C.dim, fontSize: 13 }}>Beim Tod wird die Karte allen gezeigt</div></div>
+          <Zeichen role="grave" ink={C.dim} />
+          <div style={{ flex: 1 }}><div>Rollen der Toten aufdecken</div><div style={{ color: C.dim, fontSize: 15, lineHeight: 1.25 }}>Beim Tod wird die Karte allen gezeigt</div></div>
           <Toggle on={showRoles} onChange={setShowRoles} />
         </Row>
       </Section>
@@ -906,28 +982,35 @@ function saveSeen(g, seen) {
   } catch (e) {}
 }
 
-// Kacheln wie im Startmenü. Farbe und Bild hängen nur vom Sitzplatz ab, nie von der Rolle.
-const TILE = ["#5038c4", "#a8481c", "#1c6c9f", "#3d4283", "#9c2f63", "#1f7355"];
-const PICS = [
-  <><circle cx="32" cy="29" r="15" fill="#ffd166" /><circle cx="27" cy="25" r="3" fill="#e9b84a" /><circle cx="37" cy="33" r="4" fill="#e9b84a" /></>,
-  <><path d="M18 34 H46 V54 H18 Z" fill="#6b3f24" /><path d="M13 35 L32 17 L51 35 Z" fill="#c4553a" /><rect x="27" y="39" width="10" height="10" rx="1.5" fill="#ffd166" /></>,
-  <><rect x="29" y="42" width="6" height="12" fill="#6b4a2f" /><path d="M32 10 L45 29 H38 L49 45 H15 L26 29 H19 Z" fill="#2f9e6e" /></>,
-  <><path d="M27 17 a5 5 0 0 1 10 0" fill="none" stroke="#c9c5e8" strokeWidth="2.5" /><path d="M23 19 H41 L44 47 H20 Z" fill="#8d88bb" /><path d="M26 24 H38 L40 42 H24 Z" fill="#ffd166" /><path d="M32 28 q6 7 0 11 q-6 -4 0 -11" fill="#e07b1a" /></>,
-  <><path d="M27 34 H37 L39 54 H25 Z" fill="#f3e6d0" /><path d="M12 36 Q14 15 32 15 Q50 15 52 36 Z" fill="#d6455a" /><g fill="#fff"><circle cx="24" cy="27" r="3" /><circle cx="36" cy="22" r="2.5" /><circle cx="42" cy="31" r="2.8" /></g></>,
-  <><path d="M42 12 A19 19 0 1 0 50 42 A16 16 0 0 1 42 12" fill="#ffd166" /><g fill="#fff"><circle cx="46" cy="22" r="1.8" /><circle cx="50" cy="31" r="1.2" /></g></>,
-];
-const TilePic = ({ i }) => (
-  <svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true" style={{ display: "block", borderRadius: 15 }}>
-    <rect width="64" height="64" fill="#17143a" /><g fill="#fff"><circle cx="9" cy="13" r="1.1" /><circle cx="55" cy="9" r="1.2" /><circle cx="8" cy="42" r=".9" /></g>
-    {PICS[i % PICS.length]}<path d="M0 64 V55 Q32 48 64 55 V64 Z" fill="#0a091d" />
-  </svg>
-);
+// Jeder Spieler hat ein Haus. Farbe hängt nur vom Sitzplatz ab, nie von der Rolle.
+// Tür offen = Karte noch nicht gesehen, Tür zu = schon gesehen. Das Licht oben im Fenster bleibt an: alle leben noch.
+const WAND = [["#2c5a4b", "#17352c"], ["#7d3a2a", "#4c1f15"], ["#29536a", "#142f3f"], ["#735417", "#46320a"], ["#55446f", "#322545"], ["#465f2d", "#283817"]];
+function House({ name, i, seen, onClick }) {
+  const [wand, dach] = WAND[i % WAND.length];
+  return (
+    <button className="kachel" onClick={onClick} style={{ position: "relative", minWidth: 0, minHeight: 164, padding: "58px 10px 10px", border: "none", background: "transparent", color: seen ? C.dim : "#fff", textAlign: "left", display: "flex", flexDirection: "column", cursor: "pointer" }}>
+      <svg viewBox="0 0 170 54" preserveAspectRatio="none" aria-hidden="true" style={{ position: "absolute", left: 0, top: 0, width: "100%", height: 54 }}>
+        <path d="M122 30 V6 H138 V44 Z" fill={seen ? "var(--card2)" : dach} /><path d="M0 54 L85 4 L170 54 Z" fill={seen ? "var(--card2)" : dach} />
+      </svg>
+      <span aria-hidden="true" style={{ position: "absolute", left: 7, right: 7, top: 53, bottom: 0, background: seen ? "var(--card)" : wand }} />
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style={{ position: "absolute", top: 25, left: "calc(50% - 11px)" }}><circle cx="12" cy="12" r="10" fill="#ffd982" /><path d="M12 2 V22 M2 12 H22" stroke={seen ? "var(--card2)" : dach} strokeWidth="2.500" /></svg>
+      <span style={{ position: "relative", display: "block", padding: "4px 4px 0", fontSize: "clamp(18px, 5.4vw, 21px)", fontWeight: 700, lineHeight: 1.08, overflowWrap: "anywhere", marginBottom: "auto" }}>{name}</span>
+      <span style={{ position: "relative", display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 6, padding: "8px 4px 0", marginBottom: -10 }}>
+        <span style={{ fontSize: 15, lineHeight: 1.15, paddingBottom: 12 }}>{seen ? "Gesehen" : "Karte ansehen"}</span>
+        <svg viewBox="0 0 34 46" width="34" height="46" aria-hidden="true" style={{ flexShrink: 0, display: "block" }}>
+          {seen ? <><path d="M3 46 V14 Q17 0 31 14 V46 Z" fill="var(--card2)" stroke="var(--dim)" strokeWidth="2" /><path d="M11 27 l5 5 l8 -10" fill="none" stroke="var(--dim)" strokeWidth="3" /></>
+            : <><path d="M3 46 V14 Q17 0 31 14 V46 Z" fill="#ffd982" /><path d="M3 46 V14 Q5 11 8 9 L14 15 V46 Z" fill={dach} /><circle cx="11" cy="31" r="1.600" fill="#ffd982" /></>}
+        </svg>
+      </span>
+    </button>
+  );
+}
 
 const full = { position: "fixed", inset: 0, zIndex: 10 };
 const HOLD_MS = 900;
 
 // Gedrückt halten, bis der Mond aufgegangen ist – kurzes oder doppeltes Tippen zeigt nichts
-function HoldToSee({ name, note = "Nur du darfst jetzt aufs Display schauen.", backLabel = "Zurück zu den Kacheln", onBack, onShow }) {
+function HoldToSee({ name, note = "Nur du darfst jetzt aufs Display schauen.", backLabel = "Zurück zu den Häusern", onBack, onShow }) {
   const [holding, setHolding] = useState(false);
   useEffect(() => {
     if (!holding) return;
@@ -939,20 +1022,20 @@ function HoldToSee({ name, note = "Nur du darfst jetzt aufs Display schauen.", b
   const key = (on) => (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); setHolding(on); } };
   const move = `transform ${holding ? HOLD_MS : 250}ms ${holding ? "linear" : "ease-out"}`;
   return (
-    <div style={{ ...full, overflow: "hidden", background: "linear-gradient(#0d0c26, #2b2a6b)", color: "#fff" }} className="pop">
+    <div style={{ ...full, overflow: "hidden", background: "linear-gradient(#081116, #28505a)", color: "#fff" }} className="pop">
       <svg viewBox="0 0 100 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}>
         <g fill="#fff">{[[12, 24, .5], [30, 12, .4], [52, 30, .35], [78, 16, .5], [90, 40, .4], [20, 60, .4], [84, 74, .35], [8, 92, .4], [66, 52, .3]].map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} />)}</g>
         <g style={{ transform: holding ? "translateY(0)" : "translateY(112px)", transition: move }}>
           <circle cx="50" cy="48" r="26" fill="#ffd16622" /><circle cx="50" cy="48" r="18" fill="#ffd166" /><circle cx="44" cy="43" r="3" fill="#e9b84a" /><circle cx="56" cy="53" r="4.2" fill="#e9b84a" /><circle cx="54" cy="40" r="2" fill="#e9b84a" />
         </g>
-        <path d="M0 200 V152 L9 138 L17 150 L26 130 L36 152 L44 141 L52 154 L62 132 L72 152 L80 139 L89 154 L100 136 V200 Z" fill="#12112e" />
-        <path d="M0 200 V170 L12 157 L22 170 L34 155 L46 172 L58 159 L70 172 L84 157 L100 172 V200 Z" fill="#0a091d" />
+        <path d="M0 200 V152 L9 138 L17 150 L26 130 L36 152 L44 141 L52 154 L62 132 L72 152 L80 139 L89 154 L100 136 V200 Z" fill="#132a33" />
+        <path d="M0 200 V170 L12 157 L22 170 L34 155 L46 172 L58 159 L70 172 L84 157 L100 172 V200 Z" fill="#070f13" />
       </svg>
       <button aria-label={`${name}: zum Ansehen gedrückt halten`} onPointerDown={start} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onKeyDown={key(true)} onKeyUp={key(false)} onBlur={stop} onContextMenu={(e) => e.preventDefault()}
         style={{ position: "absolute", inset: 0, width: "100%", border: "none", background: "transparent", color: "#fff", padding: "0 20px", cursor: "pointer", touchAction: "none", userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", paddingTop: "12vh" }}>
-        <span style={{ display: "block", maxWidth: "100%", fontSize: name.length > 12 ? "clamp(28px, 9vw, 40px)" : 52, fontWeight: 700, lineHeight: 1.1, overflowWrap: "anywhere", textShadow: "0 2px 14px #0d0c26" }}>{name}</span>
-        <span style={{ display: "block", fontSize: 20, fontWeight: 500, marginTop: 14, textShadow: "0 1px 10px #0d0c26" }}>{holding ? "Weiter halten …" : "Zum Ansehen halten"}</span>
-        <span style={{ display: "block", fontSize: 16, marginTop: 8, color: "#cfcdf0", textShadow: "0 1px 10px #0d0c26" }}>{note}</span>
+        <span style={{ display: "block", maxWidth: "100%", fontSize: name.length > 12 ? "clamp(28px, 9vw, 40px)" : 52, fontWeight: 700, fontFamily: "'Grenze Gotisch', serif", lineHeight: 1, overflowWrap: "anywhere", textShadow: "0 2px 14px #081116" }}>{name}</span>
+        <span style={{ display: "block", fontSize: 20, fontWeight: 500, marginTop: 14, textShadow: "0 1px 10px #081116" }}>{holding ? "Weiter halten …" : "Zum Ansehen halten"}</span>
+        <span style={{ display: "block", fontSize: 16, marginTop: 8, color: "#c3d2d0", textShadow: "0 1px 10px #081116" }}>{note}</span>
       </button>
       <button aria-label={backLabel} onClick={onBack} style={{ position: "absolute", left: 16, top: "calc(env(safe-area-inset-top) + 12px)", width: 48, height: 48, borderRadius: 24, border: "none", background: "#ffffff1f", color: "#fff", display: "grid", placeItems: "center", cursor: "pointer" }}><Icon name="back" /></button>
     </div>
@@ -992,11 +1075,10 @@ function Reveal({ g, reader, update }) {
 
   if (g.revealIdx >= g.players.length && !again) {
     return (
-      <div style={{ ...page, textAlign: "center" }} className="pop">
-        <div style={{ fontSize: 72, marginTop: 60 }}>🌙</div>
-        <div style={{ fontSize: 24, fontWeight: 600, margin: "12px 0 8px" }}>Alle kennen ihre Rolle</div>
-        <div style={{ color: C.dim, lineHeight: 1.45 }}>Gebt das Handy {reader || "dem Leser"}. Dann schließt alle die Augen – die erste Nacht beginnt.</div>
-        <button onClick={() => setAgain(true)} style={{ minHeight: 48, marginTop: 22, padding: "0 18px", borderRadius: 24, border: `1px solid ${C.line}`, background: C.card, color: C.text, fontSize: 16, cursor: "pointer" }}>Jemand hat seine Rolle vergessen</button>
+      <div style={page} className="pop">
+        <div className="titel" style={{ fontSize: "clamp(34px, 10.5vw, 42px)", lineHeight: 0.95, margin: "2px 0 12px" }}>Alle kennen ihre Rolle</div>
+        <div style={{ fontSize: 20, lineHeight: 1.35 }}>Gebt das Handy {reader || "dem Leser"}. Dann schließt alle die Augen – die erste Nacht beginnt.</div>
+        <button onClick={() => setAgain(true)} style={{ minHeight: 48, marginTop: 22, padding: "0 16px", borderRadius: 8, border: `2px solid ${C.line}`, background: "transparent", color: C.text, fontSize: 17, cursor: "pointer" }}>Jemand hat seine Rolle vergessen</button>
         <BottomBar><BigButton onClick={() => update(startNight(g))}>Nacht beginnen</BigButton></BottomBar>
       </div>
     );
@@ -1005,21 +1087,14 @@ function Reveal({ g, reader, update }) {
   if (!p) {
     return (
       <div style={page} className="pop">
-        <div style={{ textAlign: "center", margin: "8px 4px 16px" }}>
-          <div style={{ fontSize: "clamp(20px, 6.4vw, 26px)", fontWeight: 700, lineHeight: 1.15 }}>Wer schaut seine Karte an?</div>
+        <div style={{ margin: "2px 0 16px" }}>
+          <div className="titel" style={{ fontSize: "clamp(31px, 9.4vw, 38px)", lineHeight: 0.98 }}>Wer schaut seine Karte an?</div>
           <div style={{ color: C.dim, fontSize: 16, marginTop: 6, lineHeight: 1.35 }}>Tippe auf deinen Namen und gib das Handy danach weiter.</div>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px 8px" }}>
           {g.players.map((q, i) => {
             const ok = !seen.includes(i);
-            return (
-              <button key={i} className="kachel" onClick={() => (ok ? setWho(i) : setFree(i))}
-                style={{ minHeight: 138, minWidth: 0, padding: 14, borderRadius: 22, border: ok ? "none" : `2px dashed ${C.line}`, background: ok ? TILE[i % TILE.length] : "transparent", color: ok ? "#fff" : C.dim, textAlign: "left", display: "flex", flexDirection: "column", cursor: "pointer" }}>
-                <span style={{ marginBottom: "auto", display: "block", opacity: ok ? 1 : 0.45 }}><TilePic i={i} /></span>
-                <span style={{ display: "block", fontSize: "clamp(16px, 4.8vw, 19px)", fontWeight: 600, lineHeight: 1.15, marginTop: 12, overflowWrap: "anywhere" }}>{q.name}</span>
-                <span style={{ display: "block", fontSize: 14, marginTop: 3 }}>{ok ? "Karte ansehen" : "✓ Gesehen"}</span>
-              </button>
-            );
+            return <House key={i} name={q.name} i={i} seen={!ok} onClick={() => (ok ? setWho(i) : setFree(i))} />;
           })}
         </div>
         {g.revealIdx >= g.players.length && <BottomBar hint="Tippe auf den Namen, der seine Rolle vergessen hat."><BigButton color={C.card2} style={{ height: 56 }} onClick={() => setAgain(false)}>Zurück</BigButton></BottomBar>}
@@ -1048,7 +1123,7 @@ function Reveal({ g, reader, update }) {
   if (!shown) return <HoldToSee name={p.name} onBack={close} onShow={() => setShown(true)} />;
   return (
     <div style={{ ...full, background: "var(--bg)", overflowY: "auto", padding: "calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 130px)", textAlign: "center" }}>
-      <div style={{ fontSize: 22, fontWeight: 600, margin: "0 0 14px", overflowWrap: "anywhere" }}>{p.name}, du bist&nbsp;…</div>
+      <div style={{ fontSize: 22, fontWeight: 700, margin: "0 0 14px", overflowWrap: "anywhere" }}>{p.name}, du bist&nbsp;…</div>
       <RoleCard role={p.role} />
       {extra && <div style={{ marginTop: 14, fontSize: 18, fontWeight: 500, overflowWrap: "anywhere" }}>{extra}</div>}
       <BottomBar hint="Merk dir deine Rolle. Danach ist die Karte gesperrt."><BigButton style={{ height: 60, fontSize: 20 }} onClick={done}>Verstanden!</BigButton></BottomBar>
@@ -1128,9 +1203,9 @@ function Night({ g, update }) {
     const why = kind === "wolf" ? "Es lebt kein Werwolf mehr" : g.powersLost && r.team === "village" ? `${s.title}: Die Dorfbewohner haben ihre Kräfte verloren` :
       kind === "fox" && g.foxLost ? "Der Fuchs hat seine Kraft verloren" : kind === "bigwolf" && g.wolfDied ? "Seit ein Werwolf gestorben ist, frisst der Große böse Wolf nicht mehr extra" : `${s.title}: tot`;
     body = (
-      <div style={{ border: `2px dashed ${C.line}`, borderRadius: 16, padding: "14px 16px", lineHeight: 1.45, fontSize: 17 }}>
-        <Cue icon="🤫">Nur so tun als ob</Cue>
-        <div style={{ padding: "0 4px" }}>{why}. Trotzdem vorlesen und ein paar Sekunden warten, damit niemand etwas merkt.</div>
+      <div style={{ border: `2px dashed ${C.line}`, borderRadius: 8, padding: "14px 16px", lineHeight: 1.4, fontSize: 18 }}>
+        <Cue>Nur so tun als ob</Cue>
+        <div>{why}. Trotzdem vorlesen und ein paar Sekunden warten, damit niemand etwas merkt.</div>
       </div>
     );
   } else if (kind === "amor") {
@@ -1149,12 +1224,12 @@ function Night({ g, update }) {
     body = (
       <div style={{ display: "flex", gap: 10 }}>
         {["villager", "wolf"].map((x) => (
-          <BigButton key={x} color={nd.dog === x ? (x === "wolf" ? C.wolf : C.accent) : C.card2} onClick={() => setNd({ dog: x })}>{ROLES[x].emoji} {ROLES[x].name}</BigButton>
+          <BigButton key={x} style={{ height: 60 }} color={nd.dog === x ? (x === "wolf" ? C.wolf : C.accent) : C.card2} onClick={() => setNd({ dog: x })}><span style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><Sigil role={x} size={26} />{ROLES[x].name}</span></BigButton>
         ))}
       </div>
     );
   } else if (kind === "sister" || kind === "brother") {
-    body = <div style={{ fontSize: 17 }}>{r.emoji} {nameList(g, holders(g, kind).filter((i) => g.players[i].alive))}</div>;
+    body = <div style={{ fontSize: 22, fontWeight: 700, lineHeight: 1.3 }}>{nameList(g, holders(g, kind).filter((i) => g.players[i].alive))}</div>;
   } else if (kind === "guard") {
     ready = nd.protect != null;
     body = <PlayerPicker g={g} value={nd.protect} onChange={(v) => setNd({ protect: v })} filter={(i) => i !== g.lastProtect} mark={(i) => (i === g.lastProtect ? "letzte Nacht" : null)} />;
@@ -1174,7 +1249,7 @@ function Night({ g, update }) {
     body = (
       <>
         <PlayerPicker g={g} value={nd.fox} onChange={(v) => setNd({ fox: v })} />
-        {ready && <Note color={hit ? C.good : C.bad}>{hit ? "👍 Ja – bei " + nameList(g, [nd.fox, ...neighbours(g, nd.fox)]) + " ist ein Werwolf. Der Fuchs behält seine Kraft." : "👎 Nein – kein Werwolf bei " + nameList(g, [nd.fox, ...neighbours(g, nd.fox)]) + ". Der Fuchs verliert seine Kraft."}</Note>}
+        {ready && <Note color={hit ? C.good : C.bad}>{hit ? "Ja – bei " + nameList(g, [nd.fox, ...neighbours(g, nd.fox)]) + " ist ein Werwolf. Der Fuchs behält seine Kraft." : "Nein – kein Werwolf bei " + nameList(g, [nd.fox, ...neighbours(g, nd.fox)]) + ". Der Fuchs verliert seine Kraft."}</Note>}
       </>
     );
   } else if (kind === "wolf") {
@@ -1183,12 +1258,12 @@ function Night({ g, update }) {
     const ur = firstAlive(g, "urwolf");
     body = (
       <>
-        <PlayerPicker g={g} value={nd.victim} onChange={(v) => setVictim({ victim: v, infect: false })} filter={prey} mark={(i) => (prey(i) ? null : "🐺 Rudel")} />
+        <PlayerPicker g={g} value={nd.victim} onChange={(v) => setVictim({ victim: v, infect: false })} filter={prey} mark={(i) => (prey(i) ? null : "Rudel")} />
         {ur != null && !g.infectUsed && nd.victim != null && (
           <div style={{ marginTop: 16 }}><Section>
             <Row last>
-              <span style={{ fontSize: 22 }}>🧛</span>
-              <div style={{ flex: 1 }}><div>Urwolf infiziert {g.players[nd.victim].name}</div><div style={{ color: C.dim, fontSize: 13 }}>Statt zu sterben wird das Opfer heimlich zum Werwolf (einmal pro Spiel)</div></div>
+              <Zeichen role="urwolf" ink={C.bad} />
+              <div style={{ flex: 1 }}><div>Urwolf infiziert {g.players[nd.victim].name}</div><div style={{ color: C.dim, fontSize: 15, lineHeight: 1.25 }}>Statt zu sterben wird das Opfer heimlich zum Werwolf (einmal pro Spiel)</div></div>
               <Toggle on={!!nd.infect} onChange={(on) => setVictim({ infect: on })} />
             </Row>
           </Section></div>
@@ -1257,7 +1332,7 @@ function Night({ g, update }) {
     const p = g.players[nd.seen];
     return (
       <div style={{ position: "fixed", inset: 0, zIndex: 10, overflowY: "auto", background: "var(--bg)", textAlign: "center", padding: "calc(env(safe-area-inset-top) + 24px) 16px calc(env(safe-area-inset-bottom) + 120px)" }}>
-        <Cue icon="🔮">Nur der Seherin zeigen</Cue>
+        <Cue>Nur der Seherin zeigen</Cue>
         <div style={{ fontSize: 24, fontWeight: 700, lineHeight: 1.2, margin: "0 0 16px", overflowWrap: "anywhere" }}>{p.name} ist&nbsp;…</div>
         <RoleCard role={p.role === "lycan" ? "wolf" : p.role} />
         <BottomBar><BigButton style={{ height: 60, fontSize: 19 }} onClick={() => setCard({ key: cardKey, open: false })}>Karte verdecken</BigButton></BottomBar>
@@ -1267,9 +1342,9 @@ function Night({ g, update }) {
 
   if (kids) {
     const title = (
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 12, margin: "10px 0 16px" }}>
-        <div style={{ fontSize: 44, lineHeight: 1 }}>{r.emoji}</div>
-        <div style={{ fontSize: 28, fontWeight: 700, lineHeight: 1.1 }}>{s.title}</div>
+      <div className="ueber" style={{ display: "flex", alignItems: "center", gap: 14, margin: "2px 0 16px" }}>
+        <Sigil role={kind} size={52} ink={C.gold} />
+        <div className="titel" style={{ fontSize: "clamp(34px, 10.5vw, 42px)", lineHeight: 0.95 }}>{s.title}</div>
       </div>
     );
     const goBack = at > 0 ? () => go(at - 1) : g.step > 0 ? back : null;
@@ -1280,15 +1355,15 @@ function Night({ g, update }) {
         {at === 0 && <Say>{g.step === 0 && <>Es wird Nacht. Alle machen die Augen zu.<span style={{ display: "block", height: 10 }}> </span></>}{KID_SAY[kind]}</Say>}
         {at === 1 && (
           <>
-            <div style={{ fontSize: 22, fontWeight: 600, lineHeight: 1.3, margin: "0 4px 6px" }}>{who == null ? "🤫 Diese Karte macht nicht mehr mit" : cue.tap ? `👆 ${cue.tap}` : "👀 Sie schauen sich jetzt an"}</div>
+            <div style={{ fontSize: 22, fontWeight: 700, lineHeight: 1.3, margin: "0 4px 6px" }}>{who == null ? "Diese Karte macht nicht mehr mit" : cue.tap ? cue.tap : "Sie schauen sich jetzt an"}</div>
             <div style={{ fontSize: 17, color: C.dim, margin: "0 4px 16px", lineHeight: 1.35 }}>{who == null ? "Psst! Sag es niemandem. Zähle leise bis 5 und tippe dann auf Weiter." : "Psst! Sag keinen Namen laut."}</div>
             {who != null && body}
           </>
         )}
         {at === 2 && <Say>{cue.end}</Say>}
-        <div style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 5, background: "var(--sheet)", borderTop: `1px solid ${C.line}`, padding: "12px 16px calc(env(safe-area-inset-bottom) + 14px)" }}>
+        <div className="leiste" style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 5, background: "var(--sheet)", borderTop: `1px solid ${C.line}`, padding: "12px 16px calc(env(safe-area-inset-bottom) + 14px)" }}>
           <div style={{ maxWidth: 528, margin: "0 auto" }}>
-            {at === 1 && chosen && <div style={{ fontSize: 17, fontWeight: 600, marginBottom: 8, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>✓ {chosen}</div>}
+            {at === 1 && chosen && <div style={{ fontSize: 17, fontWeight: 700, marginBottom: 8, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>Gewählt: {chosen}</div>}
             <div style={{ display: "flex", gap: 10 }}>
               {goBack && <BigButton color={C.card2} style={{ flex: "0 0 64px", height: 64, display: "grid", placeItems: "center" }} onClick={goBack}><span aria-label="Schritt zurück" style={{ display: "grid" }}><Icon name="back" /></span></BigButton>}
               <BigButton style={{ height: 64, fontSize: 21 }} disabled={at === 1 && !ready} onClick={main[1]}>{main[0]}</BigButton>
@@ -1301,18 +1376,18 @@ function Night({ g, update }) {
 
   return (
     <div style={{ ...page, paddingBottom: "calc(env(safe-area-inset-bottom) + 190px)" }} className="pop" key={g.step}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 12, margin: "10px 0 14px" }}>
-        <div style={{ fontSize: 40, lineHeight: 1 }}>{r.emoji}</div>
-        <div style={{ fontSize: 28, fontWeight: 700, lineHeight: 1.1 }}>{s.title}</div>
+      <div className="ueber" style={{ display: "flex", alignItems: "center", gap: 14, margin: "2px 0 16px" }}>
+        <Sigil role={kind} size={46} ink={C.gold} />
+        <div className="titel" style={{ fontSize: "clamp(34px, 10.5vw, 42px)", lineHeight: 0.95 }}>{s.title}</div>
       </div>
       <Say>{g.step === 0 && <>Es wird Nacht im Dorf. Alle schließen die Augen.<span style={{ display: "block", height: 8 }} /></>}{s.say}</Say>
-      {who != null && cue.tap && <Cue icon="👆">{cue.tap}</Cue>}
+      {who != null && cue.tap && <Cue>{cue.tap}</Cue>}
       {body}
-      <div style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 5, background: "var(--sheet)", borderTop: `1px solid ${C.line}`, padding: "10px 16px calc(env(safe-area-inset-bottom) + 14px)" }}>
+      <div className="leiste" style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 5, background: "var(--sheet)", borderTop: `1px solid ${C.line}`, padding: "10px 16px calc(env(safe-area-inset-bottom) + 14px)" }}>
         <div style={{ maxWidth: 528, margin: "0 auto" }}>
-          {chosen && <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>✓ {chosen}</div>}
-          <div style={{ fontSize: 16, lineHeight: 1.35, marginBottom: 10, color: C.dim }}>
-            {!ready ? `${cue.tap}.` : mustShow ? "Zeig ihr jetzt heimlich die Karte." : <><span style={{ color: C.gold, fontWeight: 600 }}>🗣️ Vorlesen:</span> <span style={{ color: C.text }}>„{cue.end}“</span></>}
+          {chosen && <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>Gewählt: {chosen}</div>}
+          <div className="vor" style={{ fontSize: 17, lineHeight: 1.35, marginBottom: 10, color: C.dim }}>
+            {!ready ? `${cue.tap}.` : mustShow ? "Zeig ihr jetzt heimlich die Karte." : <><span style={{ color: C.gold, fontWeight: 700 }}>Vorlesen:</span> <span style={{ color: C.text }}>„{cue.end}“</span></>}
           </div>
           <div style={{ display: "flex", gap: 10 }}>
             {g.step > 0 && <BigButton color={C.card2} style={{ flex: "0 0 60px", height: 60, display: "grid", placeItems: "center" }} onClick={back}><span aria-label="Schritt zurück" style={{ display: "grid" }}><Icon name="back" /></span></BigButton>}
@@ -1329,7 +1404,7 @@ function Night({ g, update }) {
 
 // ── Todesmeldungen, Jäger & Hauptmann ─────────────────────────────────────────
 function roleText(p) {
-  let t = `${ROLES[p.role].emoji} ${ROLES[p.role].name}`;
+  let t = ROLES[p.role].name;
   if (p.orig) t += ` (früher ${ROLES[p.orig].name})`;
   if (p.infected) t += " – infiziert";
   return t;
@@ -1394,19 +1469,19 @@ function Announce({ g, update }) {
   const died = nameList(g, a.dead).replace(/, ([^,]*)$/, " und $1"), many = a.dead.length > 1;
   return (
     <div style={page} className="pop">
-      {a.next === "day" && <div style={{ marginBottom: 16 }}><Village dawn /></div>}
+      <div className="ueber titel" style={{ fontSize: "clamp(34px, 10.5vw, 42px)", lineHeight: 0.95, margin: "2px 0 14px" }}><span className="titel">{hunter != null ? "Der letzte Schuss" : g.pendingCaptain && !w ? "Neuer Hauptmann" : a.next === "day" ? "Der Morgen graut" : "Das Urteil"}</span></div>
       {hunter == null && !g.pendingCaptain && <Say>{a.next === "day"
         ? <>{kids ? "Alle wachen auf." : "Das Dorf erwacht."} {died ? `Heute Nacht ${many ? "sind" : "ist"} ${died} gestorben.` : "Heute Nacht ist niemand gestorben."}</>
         : died ? `Das Dorf hat entschieden. ${died} ${many ? "sind" : "ist"} tot.` : kids ? "Heute stirbt niemand." : a.notes.length ? "Das Dorf hat entschieden. Niemand stirbt." : a.empty}</Say>}
       {a.dead.length > 0 && (
-        <Section title="Gestorben">
+        <Section title={a.dead.length > 1 ? "Ihre Fenster bleiben dunkel" : "Dieses Fenster bleibt dunkel"}>
           {a.dead.map((i, k) => {
             const p = g.players[i];
             return (
               <Row key={i} last={k === a.dead.length - 1}>
-                <span style={{ fontSize: 24 }}>🪦</span>
+                <Sigil role={g.showRoles ? p.role : "grave"} size={44} ink={g.showRoles ? TEAM_INK[isWolf(p) ? "wolf" : ROLES[p.role].team] : C.dim} />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 21, fontWeight: 600, lineHeight: 1.2, overflowWrap: "anywhere" }}>{p.name}{p.lover ? " 💘" : ""}{i === g.captain ? " 🎖️" : ""}</div>
+                  <div style={{ fontSize: 21, fontWeight: 700, lineHeight: 1.2, overflowWrap: "anywhere" }}>{bild(`${p.name}${p.lover ? " 💘" : ""}${i === g.captain ? " 🎖️" : ""}`)}</div>
                   {g.showRoles && <div style={{ color: isWolf(p) ? C.bad : C.dim, fontSize: 16 }}>war {roleText(p)}</div>}
                 </div>
               </Row>
@@ -1461,9 +1536,9 @@ function Day({ g, timer, update }) {
   if (needCaptain) {
     return (
       <div style={page} className="pop">
-        <div style={{ textAlign: "center", margin: "6px 0 16px" }}>
-          <div style={{ fontSize: 56 }}>🎖️</div>
-          <div style={{ fontSize: 26, fontWeight: 700 }}>Hauptmann-Wahl</div>
+        <div className="ueber" style={{ display: "flex", alignItems: "center", gap: 14, margin: "2px 0 16px" }}>
+          <Sigil role="captain" size={46} ink={C.gold} />
+          <div className="titel" style={{ fontSize: "clamp(34px, 10.5vw, 42px)", lineHeight: 0.95 }}>Hauptmann-Wahl</div>
         </div>
         <Say>Bevor ihr abstimmt, wählt das Dorf einen Hauptmann. Seine Stimme zählt doppelt.</Say>
         <PlayerPicker g={g} value={pick} onChange={setPick} />
@@ -1474,9 +1549,9 @@ function Day({ g, timer, update }) {
 
   const idiots = alive(g).filter((i) => g.players[i].revealed && g.players[i].role === "idiot");
   const facts = [
-    g.captain != null && g.players[g.captain].alive && ["🎖️", `${g.players[g.captain].name} zählt doppelt`],
-    g.raven != null && g.players[g.raven].alive && ["🐦‍⬛", `${g.players[g.raven].name} hat 2 Stimmen mehr`],
-    idiots.length > 0 && ["🤪", `${nameList(g, idiots)} darf nicht abstimmen`],
+    g.captain != null && g.players[g.captain].alive && ["captain", `${g.players[g.captain].name} zählt doppelt`],
+    g.raven != null && g.players[g.raven].alive && ["raven", `${g.players[g.raven].name} hat 2 Stimmen mehr`],
+    idiots.length > 0 && ["idiot", `${nameList(g, idiots)} darf nicht abstimmen`],
   ].filter(Boolean);
   const ask = {
     pick: { title: "Verurteilen?", text: pick != null && <><b style={{ color: C.text }}>{g.players[pick].name}</b> kommt an den Galgen.</>, ok: "Ja, verurteilen", go: () => vote(pick) },
@@ -1486,20 +1561,20 @@ function Day({ g, timer, update }) {
   const tie = hasRole(g, "scapegoat"); // Knopf bleibt auch nach seinem Tod, sonst verrät er ihn
   return (
     <div style={{ ...page, paddingBottom: "calc(env(safe-area-inset-bottom) + 190px)" }} className="pop">
-      <div style={{ textAlign: "center", margin: "6px 0 14px" }}>
-        <div style={{ fontSize: 28, fontWeight: 700, lineHeight: 1.15 }}>⚖️ {g.secondVote ? "2. Abstimmung" : "Abstimmung"}</div>
-        <div className="leben" style={{ color: C.dim, marginTop: 4, fontSize: 16 }}>{alive(g).length} von {g.players.length} Spielern leben noch</div>
+      <div className="ueber" style={{ margin: "2px 0 14px" }}>
+        <div className="titel" style={{ fontSize: "clamp(34px, 10.5vw, 42px)", lineHeight: 0.95 }}>{g.secondVote ? "2. Abstimmung" : "Abstimmung"}</div>
+        <div className="leben" style={{ color: C.dim, marginTop: 6, fontSize: 17 }}>{alive(g).length} von {g.players.length} Spielern leben noch</div>
       </div>
       <Say>{kids ? "Wer ist ein Werwolf? Redet darüber und zeigt dann alle auf einen Spieler." : "Diskutiert, wer ein Werwolf sein könnte – und stimmt dann ab. Wen schickt das Dorf an den Galgen?"}</Say>
       {timer > 0 && <TalkTimer key={timer} minutes={timer} />}
       {facts.length > 0 && (
-        <div className="fakten" style={{ border: `1px solid ${C.line}`, borderRadius: 16, padding: "10px 14px", margin: "-6px 0 16px", display: "grid", gap: 6 }}>
-          {facts.map(([e, t], i) => <div key={i} style={{ display: "flex", gap: 10, fontSize: 16, lineHeight: 1.3 }}><span aria-hidden="true">{e}</span><span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{t}</span></div>)}
+        <div className="fakten" style={{ margin: "-6px 0 18px", display: "grid", gap: 6 }}>
+          {facts.map(([e, t], i) => <div key={i} style={{ display: "flex", gap: 10, fontSize: 16, lineHeight: 1.3 }}><Sigil role={e} size={22} ink={C.gold} /><span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{t}</span></div>)}
         </div>
       )}
-      <Cue icon="👆">Tippe an, wer die meisten Stimmen hat</Cue>
+      <Cue>Tippe an, wer die meisten Stimmen hat</Cue>
       <PlayerPicker g={g} value={pick} onChange={setPick} mark={mark} />
-      <div style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 5, background: "var(--sheet)", borderTop: `1px solid ${C.line}`, padding: "12px 16px calc(env(safe-area-inset-bottom) + 14px)" }}>
+      <div className="leiste" style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 5, background: "var(--sheet)", borderTop: `1px solid ${C.line}`, padding: "12px 16px calc(env(safe-area-inset-bottom) + 14px)" }}>
         <div style={{ maxWidth: 528, margin: "0 auto" }}>
           <BigButton className="urteil" disabled={pick == null} color={C.wolf} style={{ width: "100%", height: 60, fontSize: 19, padding: "0 14px", lineHeight: 1.15 }} onClick={() => setConfirm("pick")}>Verurteilen
             {pick != null && <span style={{ display: "block", fontSize: 15, fontWeight: 500, marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{g.players[pick].name}</span>}</BigButton>
@@ -1522,22 +1597,19 @@ function Day({ g, timer, update }) {
   );
 }
 
-// Farbe der Siegerkarte wie bei den Rollenkarten
-const WIN_CARD = (id) => { const t = TEAM[/wol/i.test(id) ? "wolf" : id === "village" ? "village" : "solo"]; return { background: t.bg, border: `3px solid ${t.border}` }; };
+// Zeichen des Siegers im Mond (beim Dorf in der Sonne)
+const WIN_SIGN = { village: "villager", wolf: "wolf", lovers: "heart", piper: "piper", white: "whitewolf", angel: "angel", none: "grave" };
 
 // ── Spielende ─────────────────────────────────────────────────────────────────
 function End({ g, onNew, onHome }) {
   const w = WIN[g.winner];
   return (
     <div style={page} className="pop">
-      <div className="flip" style={{ position: "relative", overflow: "hidden", textAlign: "center", margin: "8px auto 24px", maxWidth: 340, padding: "28px 18px 104px", borderRadius: 22, color: "#fff", boxShadow: "0 12px 40px #0005", ...WIN_CARD(g.winner) }}>
-        <svg viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, bottom: 0, width: "100%", height: 96 }}>
-          <path d="M0 34 V14 L9 4 L17 14 L26 0 L36 15 L44 8 L52 17 L62 2 L72 15 L80 6 L89 17 L100 3 V34 Z" fill="#12112e" /><path d="M0 34 V24 L12 15 L22 25 L34 13 L46 26 L58 16 L70 26 L84 14 L100 26 V34 Z" fill="#0a091d" />
-        </svg>
-        <div style={{ width: 128, height: 128, margin: "0 auto 16px", borderRadius: 64, background: "#ffd166", boxShadow: "0 0 0 12px #ffd16633", display: "grid", placeItems: "center", fontSize: 76, lineHeight: 1 }}>{w.emoji}</div>
-        <div style={{ fontSize: 29, fontWeight: 700, lineHeight: 1.15, marginTop: 26 }}>{w.title}</div>
-        <div style={{ fontSize: 17, marginTop: 8, lineHeight: 1.4 }}>{w.text}</div>
+      <div style={{ position: "relative", height: "calc(env(safe-area-inset-top) + min(300px, 44vh))", margin: "calc(-12px - env(safe-area-inset-top)) -16px 0", overflow: "hidden" }}>
+        <Skyline big day={g.winner === "village" || g.winner === "angel"} sign={WIN_SIGN[g.winner]} homes={g.players.map((p) => p.alive)} />
       </div>
+      <h1 className="titel" style={{ fontSize: "clamp(40px, 12.4vw, 50px)", lineHeight: 0.9, margin: "10px 0 12px" }}>{w.title}</h1>
+      <div style={{ fontSize: 20, lineHeight: 1.3, marginBottom: 28 }}>{w.text}</div>
       <Overview g={g} />
       <BottomBar>
         <BigButton color={C.card2} style={{ height: 58 }} onClick={onHome}>Fertig</BigButton>
@@ -1551,7 +1623,7 @@ function End({ g, onNew, onHome }) {
 function Overview({ g }) {
   const [info, setInfo] = useState(null);
   const status = [
-    hasRole(g, "witch") && `🧪 Heiltrank ${g.potions.heal ? "✓" : "✗"} · Gifttrank ${g.potions.poison ? "✓" : "✗"}`,
+    hasRole(g, "witch") && `🧪 Heiltrank ${g.potions.heal ? "noch da" : "verbraucht"} · Gifttrank ${g.potions.poison ? "noch da" : "verbraucht"}`,
     hasRole(g, "elder") && `👴 Dorfältester: ${g.elderHit ? "erstes Leben verbraucht" : "hat noch ein Extraleben"}`,
     g.powersLost && "⚠️ Dorfbewohner haben ihre Kräfte verloren",
     hasRole(g, "fox") && g.foxLost && "🦊 Der Fuchs hat seine Kraft verloren",
@@ -1564,10 +1636,10 @@ function Overview({ g }) {
       <Section title="Rollen">
         {g.players.map((p, i) => (
           <Row key={i} last={i === g.players.length - 1} onClick={() => setInfo(i)}>
-            <span style={{ fontSize: 22, opacity: p.alive ? 1 : 0.4 }}>{ROLES[p.role].emoji}</span>
-            <div style={{ flex: 1, opacity: p.alive ? 1 : 0.5 }}>
-              <div style={{ fontWeight: 600, textDecoration: p.alive ? "none" : "line-through" }}>
-                {p.name}{p.lover ? " 💘" : ""}{p.charmed ? " 🎶" : ""}{i === g.captain ? " 🎖️" : ""}{p.revealed ? " 👁️" : ""}
+            <Zeichen role={p.role} size={32} ink={p.alive ? TEAM_INK[isWolf(p) ? "wolf" : ROLES[p.role].team] : C.dim} />
+            <div style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere", color: p.alive ? C.text : C.dim }}>
+              <div style={{ fontWeight: 700, textDecoration: p.alive ? "none" : "line-through" }}>
+                {bild(`${p.name}${p.lover ? " 💘" : ""}${p.charmed ? " 🎶" : ""}${i === g.captain ? " 🎖️" : ""}${p.revealed ? " 👁️" : ""}`)}
               </div>
               <div style={{ color: isWolf(p) ? C.bad : C.dim, fontSize: 15 }}>{roleText(p)}{p.role === "wildchild" && p.model != null ? ` – Vorbild: ${g.players[p.model].name}` : ""}</div>
             </div>
@@ -1575,10 +1647,10 @@ function Overview({ g }) {
           </Row>
         ))}
       </Section>
-      {status.map((t, i) => <div key={i} style={{ color: C.dim, margin: "-8px 6px 14px", fontSize: 14 }}>{t}</div>)}
+      {status.map((t, i) => <div key={i} style={{ color: C.dim, margin: "-8px 4px 14px", fontSize: 16 }}>{bild(t)}</div>)}
       {g.log.length > 0 && (
         <Section title="Verlauf">
-          {g.log.map((l, i) => <Row key={i} last={i === g.log.length - 1}><span style={{ fontSize: 15 }}>{l}</span></Row>)}
+          {g.log.map((l, i) => <Row key={i} last={i === g.log.length - 1}><span style={{ fontSize: 16 }}>{bild(l)}</span></Row>)}
         </Section>
       )}
       {info != null && <PlayerInfo g={g} i={info} onClose={() => setInfo(null)} />}
@@ -1634,27 +1706,28 @@ function Game({ g, reader, timer, update, onHome, onNew }) {
 
   let head = `Tag ${g.night}`, part = 0;
   if (g.phase === "reveal") { head = `${g.revealIdx} von ${g.players.length} gesehen`; part = g.revealIdx / g.players.length; }
-  else if (g.phase === "night") { head = `Nacht ${g.night} · ${g.step + 1} von ${g.steps.length}`; part = (g.step + 1) / g.steps.length; }
-  else if (g.phase === "announce") head = g.announce.title;
+  else if (g.phase === "night") { head = `Nacht ${g.night}, ${g.step + 1} von ${g.steps.length}`; part = (g.step + 0.5) / g.steps.length; }
+  else if (g.phase === "announce") head = g.announce.title.replace(/^[^A-Za-z0-9]+/, "");
+  const at = g.phase === "night" || g.phase === "reveal" ? Math.min(1, part) : g.phase === "day" ? 0.5 : g.announce && g.announce.next === "day" ? 0.12 : 0.85;
 
   return (
     <>
-      {/* Kopfzeile: wo sind wir, dazu die Leser-Übersicht (beim Kartenansehen ausgeblendet, damit niemand spickt) */}
-      <div style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 4, padding: "calc(env(safe-area-inset-top) + 12px) 16px 14px", background: "linear-gradient(var(--bg) 78%, transparent)" }}>
-        <div style={{ maxWidth: 528, margin: "0 auto", display: "grid", gridTemplateColumns: "44px 1fr 44px", alignItems: "center", gap: 10 }}>
+      {/* Kopf: das Dorf. Lichter = wer noch lebt, Mond/Sonne = wie weit wir sind */}
+      <div className="kopf" style={{ position: "relative", maxWidth: 560, margin: "0 auto", overflow: "hidden" }}>
+        <Skyline at={at} day={g.phase === "day" || g.phase === "announce"} homes={g.players.map((p) => p.alive)} />
+        <div style={{ position: "absolute", left: 12, right: 12, top: "calc(env(safe-area-inset-top) + 10px)", display: "flex", justifyContent: "space-between" }}>
           <IconBtn label="Werwolf-Start" onClick={onHome}><Icon name="home" /></IconBtn>
-          <div style={{ textAlign: "center", minWidth: 0 }}>
-            <div style={{ fontSize: "clamp(15px, 4.4vw, 17px)", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{head}</div>
-            {part > 0 && <div className="bar" style={{ maxWidth: 170, margin: "6px auto 0" }}><i style={{ width: `${part * 100}%` }} /></div>}
-          </div>
           {g.phase !== "reveal" && <IconBtn label="Leser-Übersicht" onClick={() => setSheet("gate")}><Icon name="list" /></IconBtn>}
         </div>
       </div>
-      <div style={{ paddingTop: g.phase === "announce" ? 66 : 50 }}>{screen}</div>
+      <div style={{ "--oben": "4px" }}>
+        <div className="kopfzeile" style={{ maxWidth: 560, margin: "0 auto", padding: "8px 16px 0", color: C.dim, fontSize: 17, fontWeight: 500 }}>{head}</div>
+        {screen}
+      </div>
       {sheet === "gate" && <HoldToSee name="Nur für den Leser" note="Hier stehen alle Rollen." backLabel="Zurück zum Spiel" onBack={() => setSheet(null)} onShow={() => setSheet("peek")} />}
       {sheet === "peek" && (
         <Sheet title="Leser-Übersicht" onClose={() => setSheet(null)}>
-          <div style={{ color: C.bad, fontSize: 14, textAlign: "center", marginBottom: 14 }}>Nur für den Leser – niemand sonst darf hinschauen!</div>
+          <div style={{ color: C.bad, fontSize: 16, textAlign: "center", marginBottom: 14 }}>Nur für den Leser – niemand sonst darf hinschauen!</div>
           <Overview g={g} />
           <div style={{ display: "flex", gap: 10 }}>
             <BigButton color={C.wolf} onClick={() => setSheet("quit")}>Spiel beenden</BigButton>
