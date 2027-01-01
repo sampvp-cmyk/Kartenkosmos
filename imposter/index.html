@@ -90,6 +90,12 @@
     .themen, .namen { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .themen { margin-top: 8px; }
     .themen button, .namen button { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; min-height: 54px; padding: 6px 10px; border: 2px solid var(--line); border-radius: 8px; background: transparent; font-size: 17px; line-height: 1.15; text-align: left; } .themen span, .namen span { min-width: 0; overflow-wrap: anywhere; } .themen small { font-size: 15px; }
     .themen button[aria-pressed="false"] { color: var(--dim); } .themen button[aria-pressed="true"], .namen button[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); font-weight: 700; }
+    /* Namen als kleine Akten: angesehene sind ausgegraut */
+    .aktenliste { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 12px; padding-top: 12px; }
+    .aktenliste button { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; min-height: 60px; padding: 6px 12px; border: none; border-radius: 2px 6px 6px 6px; background: #d9b67c; color: #1f1a10; font-size: 19px; font-weight: 700; line-height: 1.1; text-align: left; box-shadow: 0 3px 0 #0003; }
+    .aktenliste button::before { content: ""; position: absolute; left: 0; bottom: 100%; width: 42%; height: 10px; border-radius: 6px 6px 0 0; background: #c39f66; } .aktenliste span { min-width: 0; overflow-wrap: anywhere; }
+    .aktenliste button:disabled { background: var(--dis-bg); color: var(--dim); font-weight: 500; box-shadow: none; } .aktenliste button:disabled::before { background: var(--dis-bg); }
+    :root[data-theme="light"] .aktenliste button:disabled { color: #4b4d46; }
     .neuwort { display: grid; gap: 8px; padding: 10px 0; } .neuwort input { width: 100%; height: 48px; padding: 0 12px; border: 2px solid var(--line); border-radius: 8px; background: var(--card); font-size: 17px; } .fehler { font-size: 16px; font-weight: 500; }
     .folge { list-style: none; columns: 2; column-gap: 16px; } .folge li { display: flex; gap: 8px; align-items: baseline; padding: 5px 0; break-inside: avoid; font-size: 18px; line-height: 1.2; } .folge i { font-style: normal; min-width: 20px; text-align: right; color: var(--dim); font-size: 16px; } .folge span { min-width: 0; overflow-wrap: anywhere; }
     .decke { position: fixed; inset: 0; z-index: 20; background: #0009; display: flex; align-items: flex-end; justify-content: center; }
@@ -196,7 +202,7 @@ function neueRunde(prefs, benutzt, spieler, punkte, runde) {
     imposter: mischen(spieler.map((_, i) => i)).slice(0, anzahlImposter(prefs, n)).sort((a, b) => a - b),
     start: Math.floor(Math.random() * n), // unabhängig vom Imposter ausgelost
     hinweis: prefs.hinweis, hinweisRunden: prefs.runden, minuten: prefs.minuten, geheim: prefs.geheim, mitPunkten: prefs.punkte,
-    phase: "akten", gesehen: 0, hinweisRunde: 1, zeit: null, wahl: null, erwischt: [], urteil: null, sieger: null, wie: null } };
+    phase: "akten", gesehen: 0, gesehenVon: [], hinweisRunde: 1, zeit: null, wahl: null, erwischt: [], urteil: null, sieger: null, wie: null } };
 }
 const imSpiel = (g) => g.spieler.map((_, i) => i).filter((i) => !g.erwischt.includes(i));
 const neueZeit = (g) => (g.minuten ? { rest: g.minuten * 60, ganz: g.minuten * 60, ende: Date.now() + g.minuten * 60000 } : null);
@@ -453,7 +459,7 @@ function Neu({ namen, prefs, setPrefs, setNamen, laeuft, onBack, onStart }) {
   return (
     <div className="seite">
       <Kopf fest zurueck="back" label="Zurück" mitte="Neues Spiel" onBack={onBack} onGear={() => setBlatt("regeln")} />
-      <Abschnitt titel={`Spieler (${n})`} fuss="In dieser Reihenfolge geht das Handy herum."><Spielerliste zeilen={zeilen} setZeilen={setZeilen} /></Abschnitt>
+      <Abschnitt titel={`Spieler (${n})`} fuss="In dieser Reihenfolge seid ihr beim Reden und Abstimmen dran."><Spielerliste zeilen={zeilen} setZeilen={setZeilen} /></Abschnitt>
       <Abschnitt titel="Spiel">
         <div className="zeile"><div className="breit">Imposter<small>{anz === rat ? "Vorschlag für eure Runde" : `Vorschlag: ${rat}`}</small></div>
           <div className="zaehler"><button aria-label="Weniger Imposter" disabled={anz <= 1} onClick={() => setAnz(anz - 1)}>−</button><b>{anz}</b><button aria-label="Mehr Imposter" disabled={anz >= max} onClick={() => setAnz(anz + 1)}>+</button></div></div>
@@ -480,22 +486,36 @@ function Seite({ g, wer }) {
   return <div className="blatt"><div className="titel wort">{imp ? "Imposter" : g.wort}</div><div>{!imp ? "Das ist das geheime Wort." : g.imposter.length > 1 ? "Du bist einer der Imposter." : "Du bist der Imposter."}</div>{hilfe && <div>{hilfe[0]}: <b>{hilfe[1]}</b></div>}</div>;
 }
 const Gib = ({ name, zusatz }) => <div className="gib"><span>Gib das Handy an</span><b className={name.length > 13 ? "lang" : ""}>{name}</b>{zusatz && <small>{zusatz}</small>}</div>;
+// gesehenVon: wer seine Akte schon kennt. Ältere Spielstände haben nur die Anzahl (damals ging es der Reihe nach).
+const gesehenVon = (g) => g.gesehenVon || g.spieler.map((_, i) => i).slice(0, g.gesehen);
 function Akten({ g, setGame, kopf }) {
-  const wer = g.gesehen, name = g.spieler[wer];
-  const [ich, setIch] = useState(false), [auf, setAuf] = useState(false), [fertig, setFertig] = useState(false), [kurz, setKurz] = useState(false);
-  const seit = useRef(0);
-  const zu = (zaehlt) => { if (!seit.current) return; if (zaehlt) { if (Date.now() - seit.current >= LESEZEIT) setFertig(true); else setKurz(true); } seit.current = 0; setAuf(false); };
-  useVerdecken(() => { zu(false); setIch(false); });
+  const [wer, setWer] = useState(null), [auf, setAuf] = useState(false), [kurz, setKurz] = useState(false);
+  const seit = useRef(0), da = gesehenVon(g), n = g.spieler.length, fertig = da.includes(wer), alle = da.length >= n;
+  const zu = (zaehlt) => {
+    if (!seit.current) return;
+    if (zaehlt && !fertig) { if (Date.now() - seit.current >= LESEZEIT) setGame({ ...g, gesehen: da.length + 1, gesehenVon: [...da, wer] }); else setKurz(true); }
+    seit.current = 0; setAuf(false);
+  };
+  const auswaehlen = (i) => { setWer(i); setKurz(false); window.scrollTo(0, 0); };
+  useVerdecken(() => { zu(false); setWer(null); });
   const halten = (e) => { if (e.isPrimary === false || e.button > 0) return; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} seit.current = Date.now(); setKurz(false); setAuf(true); };
   const taste = (an) => (e) => { if (e.key !== " " && e.key !== "Enter") return; e.preventDefault(); if (!an) zu(true); else if (!e.repeat) { seit.current = Date.now(); setKurz(false); setAuf(true); } };
-  const weiter = () => { setIch(false); setFertig(false); setKurz(false); const gesehen = wer + 1; setGame(gesehen < g.spieler.length ? { ...g, gesehen } : { ...g, gesehen, phase: "hinweise" }); };
+  const los = () => setGame({ ...g, phase: "hinweise" });
+  if (wer === null) return (
+    <div className="seite">{kopf(`${da.length} von ${n} gesehen`, true)}
+      <div className="titel frage oben">{alle ? "Alle kennen ihre Akte" : "Wer schaut in seine Akte?"}</div>
+      <p className="erklaert immer">{alle ? "Jetzt kann es losgehen." : "Tippe auf deinen Namen und gib das Handy danach weiter."}</p>
+      <div className="aktenliste">{g.spieler.map((name, i) => <button key={i} disabled={da.includes(i)} aria-label={da.includes(i) ? `${name}, schon gesehen` : `Akte von ${name}`} onClick={() => auswaehlen(i)}><span>{name}</span>{da.includes(i) && <Icon name="check" />}</button>)}</div>
+      {alle && <Fuss><button className="stock" onClick={los}>Los geht's</button></Fuss>}
+    </div>
+  );
+  const name = g.spieler[wer];
   return (
-    <div className="tischseite"><div className="platte" />{kopf(`${wer + 1} von ${g.spieler.length}`)}
-      <div className="mappenplatz">{!ich && <Gib name={name} />}<Mappe name={name} auf={auf}><Seite g={g} wer={wer} /></Mappe></div>
-      <Fuss tipp={ich && kurz && !fertig ? "Halte etwas länger, damit du alles lesen kannst." : null}>
-        {!ich ? <button className="stock umbruch" onClick={() => setIch(true)}>Ich bin {name}</button> : <>
-          <button className="stock halten" onPointerDown={halten} onPointerUp={() => zu(true)} onPointerCancel={() => zu(false)} onLostPointerCapture={() => zu(true)} onKeyDown={taste(true)} onKeyUp={taste(false)} onContextMenu={(e) => e.preventDefault()}>{auf ? "Loslassen verdeckt sofort" : fertig ? "Noch einmal ansehen" : "Zum Ansehen gedrückt halten"}</button>
-          <button className="stock" disabled={!fertig || auf} onClick={weiter}>{wer + 1 < g.spieler.length ? "Weitergeben" : "Alle haben gesehen"}</button></>}
+    <div className="tischseite"><div className="platte" /><Kopf zurueck="back" label="Zurück zu den Namen" mitte={name} onBack={() => setWer(null)} />
+      <div className="mappenplatz"><Mappe name={name} auf={auf}><Seite g={g} wer={wer} /></Mappe></div>
+      <Fuss tipp={kurz && !fertig ? "Halte etwas länger, damit du alles lesen kannst." : null}>
+        <button className="stock halten" onPointerDown={halten} onPointerUp={() => zu(true)} onPointerCancel={() => zu(false)} onLostPointerCapture={() => zu(true)} onKeyDown={taste(true)} onKeyUp={taste(false)} onContextMenu={(e) => e.preventDefault()}>{auf ? "Loslassen verdeckt sofort" : fertig ? "Noch einmal ansehen" : "Zum Ansehen gedrückt halten"}</button>
+        <button className="stock" disabled={!fertig || auf} onClick={() => (alle ? los() : setWer(null))}>{alle ? "Los geht's" : "Fertig, weitergeben"}</button>
       </Fuss>
     </div>
   );
@@ -627,7 +647,7 @@ function Spiel({ g, setGame, prefs, setPrefs, onHome, onNochmal, onNeu, onAuslos
   const kopf = (mitte, fest) => <Kopf fest={fest} label="Imposter-Start" mitte={mitte} onBack={onHome} onGear={() => setBlatt("menue")} />;
   return (
     <>
-      <Phase key={`${g.created}-${g.phase}-${g.gesehen}-${g.wahl ? `${g.wahl.dran}${!!g.wahl.kandidaten}${g.erwischt.length}` : ""}`} g={g} setGame={setGame} kopf={kopf} onNochmal={onNochmal} onNeu={onNeu} />
+      <Phase key={`${g.created}-${g.phase}-${g.wahl ? `${g.wahl.dran}${!!g.wahl.kandidaten}${g.erwischt.length}` : ""}`} g={g} setGame={setGame} kopf={kopf} onNochmal={onNochmal} onNeu={onNeu} />
       {blatt === "menue" && <Blatt titel={`Runde ${g.runde}`} onClose={zu}><div className="linien">
         {g.phase !== "ende" && <button className="zeile" onClick={() => setBlatt("los")}><span className="breit">Runde neu auslosen<small>Wenn jemand das Falsche gesehen hat</small></span><Icon name="weiter" /></button>}
         <button className="zeile" onClick={() => setBlatt("anleitung")}><span className="breit">Anleitung</span><Icon name="weiter" /></button>
@@ -647,7 +667,7 @@ function App() {
   const [sicht, setSicht] = useState(() => (g && g.phase !== "ende" ? "spiel" : "start"));
   const [blatt, setBlatt] = useState(null), [warn, setWarn] = useState(false);
   useEffect(() => speichern(s), [s]);
-  useEffect(() => { window.scrollTo(0, 0); }, [sicht, g && g.phase, g && g.gesehen, g && g.wahl && g.wahl.dran, g && g.hinweisRunde]);
+  useEffect(() => { window.scrollTo(0, 0); }, [sicht, g && g.phase, g && g.wahl && g.wahl.dran, g && g.hinweisRunde]);
   const setPrefs = (prefs) => setS((x) => ({ ...x, prefs }));
   const setGame = (game) => { setS((x) => ({ ...x, game })); if (!game) setSicht("start"); };
   const runde = (spieler, punkte, nr) => {
