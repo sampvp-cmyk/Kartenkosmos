@@ -366,7 +366,7 @@ function Regeln({ prefs, setPrefs }) {
       <Abschnitt titel="Hinweis für den Imposter" fuss={{ aus: "Der Imposter bekommt keine Hilfe.", kategorie: "Alle sehen die Kategorie, damit jede Akte gleich aussieht.", wort: "Der Imposter bekommt ein ähnliches Wort. Bei „Giraffe“ zum Beispiel „Zebra“." }[prefs.hinweis]}>
         <Wahlreihe label="Hinweis für den Imposter" werte={[["aus", "Aus"], ["kategorie", "Kategorie"], ["wort", "Ähnliches Wort"]]} wert={prefs.hinweis} onChange={(hinweis) => set({ hinweis })} />
       </Abschnitt>
-      <Abschnitt titel="Hinweisrunden"><Wahlreihe label="Hinweisrunden" werte={[[1, "1"], [2, "2"], [3, "3"]]} wert={prefs.runden} onChange={(runden) => set({ runden })} /></Abschnitt>
+      <Abschnitt titel="Wie oft reihum ein Wort sagen?"><Wahlreihe label="Wie oft reihum ein Wort sagen?" werte={[[1, "1-mal"], [2, "2-mal"], [3, "3-mal"]]} wert={prefs.runden} onChange={(runden) => set({ runden })} /></Abschnitt>
       <Abschnitt titel="Minuten zum Diskutieren"><Wahlreihe label="Minuten zum Diskutieren" werte={[[0, "Aus"], [1, "1"], [2, "2"], [3, "3"], [5, "5"]]} wert={prefs.minuten} onChange={(minuten) => set({ minuten })} /></Abschnitt>
       <Abschnitt titel="Abstimmung" fuss={prefs.geheim ? "Das Handy geht reihum, jeder stimmt geheim ab." : "Alle zeigen gleichzeitig mit dem Finger. Ihr tippt ein, auf wen die meisten zeigen."}>
         <Wahlreihe label="Abstimmung" werte={[[true, "Geheim am Handy"], [false, "Mit dem Finger"]]} wert={prefs.geheim} onChange={(geheim) => set({ geheim })} />
@@ -458,7 +458,7 @@ function Neu({ namen, prefs, setPrefs, setNamen, laeuft, onBack, onStart }) {
   const setAnz = (x) => setPrefs({ ...prefs, imposter: x === rat ? null : x });
   const fehlt = n < MIN_SPIELER ? `Ihr braucht mindestens ${MIN_SPIELER} Spieler.` : doppelt ? `„${doppelt}“ gibt es zweimal. Gebt euch verschiedene Namen.` : !worte ? "Wählt mindestens ein Thema mit Wörtern aus." : null;
   const gewaehlt = THEMEN.filter((t) => prefs.themen.includes(t.id)).length + (prefs.themen.includes(EIGENE) && prefs.eigene.length ? 1 : 0);
-  const kurz = [{ aus: "Kein Hinweis", kategorie: "Kategorie als Hinweis", wort: "Ähnliches Wort als Hinweis" }[prefs.hinweis], prefs.runden === 1 ? "1 Hinweisrunde" : `${prefs.runden} Hinweisrunden`, prefs.minuten ? `${prefs.minuten} Min.` : "ohne Timer"].join(", ");
+  const kurz = [{ aus: "Kein Hinweis", kategorie: "Kategorie als Hinweis", wort: "Ähnliches Wort als Hinweis" }[prefs.hinweis], `${prefs.runden}-mal reihum`, prefs.minuten ? `${prefs.minuten} Min.` : "ohne Timer"].join(", ");
   return (
     <div className="seite">
       <Kopf fest zurueck="back" label="Zurück" mitte="Neues Spiel" onBack={onBack} onGear={() => setBlatt("regeln")} />
@@ -717,13 +717,13 @@ function Akten({ g, setGame, kopf }) {
 function Hinweise({ g, setGame, kopf }) {
   const n = g.spieler.length, folge = g.spieler.map((_, i) => g.spieler[(g.start + i) % n]), letzte = g.hinweisRunde >= g.hinweisRunden;
   return (
-    <div className="seite ganz">{kopf()}<Raum flach licht={0.6} text={`Runde ${g.hinweisRunde}`} size="92" />
+    <div className="seite ganz">{kopf()}<Raum flach licht={0.6} text={`Runde ${g.runde}`} size="92" />
       <div className="inhalt">
         <div className="gross">{folge[0]} fängt an</div>
-        <p className="erklaert immer">Reihum sagt jeder laut ein Wort, das zum geheimen Wort passt.{g.hinweisRunden > 1 && ` Hinweisrunde ${g.hinweisRunde} von ${g.hinweisRunden}.`}</p>
+        <p className="erklaert immer">Reihum sagt jeder laut ein Wort, das zum geheimen Wort passt.{g.hinweisRunden > 1 && <> Das macht ihr {g.hinweisRunden}-mal, jetzt zum <b>{g.hinweisRunde}. Mal</b>.</>}</p>
         <ol className="folge">{folge.map((x, i) => <li key={i}><i>{i + 1}</i><span>{x}</span></li>)}</ol>
       </div>
-      <Fuss><button className="stock" onClick={() => setGame(letzte ? zurDiskussion(g) : { ...g, hinweisRunde: g.hinweisRunde + 1 })}>{letzte ? "Zur Diskussion" : "Nächste Hinweisrunde"}</button></Fuss>
+      <Fuss><button className="stock" onClick={() => setGame(letzte ? zurDiskussion(g) : { ...g, hinweisRunde: g.hinweisRunde + 1 })}>{letzte ? "Zur Diskussion" : "Noch einmal reihum"}</button></Fuss>
     </div>
   );
 }
