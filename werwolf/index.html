@@ -615,11 +615,16 @@ let sigilNr = 0;
 // Ausgesparte Flächen sind echte Löcher, damit das Zeichen auf jedem Grund passt
 function Sigil({ role, size = 40, ink = "currentColor", style }) {
   const [id] = useState(() => "sig" + ++sigilNr);
+  // Safari auf dem iPhone rechnet SVG-Masken nur in der Grundgröße und zieht sie dann hoch (pixelig).
+  // Deshalb wird dreifach groß gezeichnet und wieder herunterskaliert.
+  const K = 3;
   return (
-    <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true" style={{ display: "block", flexShrink: 0, overflow: "visible", ...style }}>
-      <mask id={id} maskUnits="userSpaceOnUse" x="-4" y="-6" width="72" height="78">{SIGIL[role]}</mask>
-      <rect x="-4" y="-6" width="72" height="78" fill={ink} mask={`url(#${id})`} />
-    </svg>
+    <span aria-hidden="true" style={{ display: "block", position: "relative", width: size, height: size, flexShrink: 0, ...style }}>
+      <svg viewBox="0 0 64 64" width={size * K} height={size * K} style={{ position: "absolute", left: 0, top: 0, overflow: "visible", transform: `scale(${1 / K})`, transformOrigin: "0 0" }}>
+        <mask id={id} maskUnits="userSpaceOnUse" x="-4" y="-6" width="72" height="78">{SIGIL[role]}</mask>
+        <rect x="-4" y="-6" width="72" height="78" fill={ink} mask={`url(#${id})`} />
+      </svg>
+    </span>
   );
 }
 
