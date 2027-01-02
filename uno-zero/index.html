@@ -504,6 +504,8 @@ function App() {
   const [dlg, setDlg]     = useState(null);
   const [settings, setSettings] = useState(false);
   const { grid, history } = data;
+  // „Partie beenden“ auf der Startseite blendet die Partie nur bei „Weiterspielen“ aus; beim Öffnen gilt sie wieder als laufend, die Karten bleiben
+  useEffect(() => { if (data.beendet) setData(d => ({ ...d, beendet:false })); }, []);
   const layout = LAYOUTS[data.layout] ? data.layout : "beide";
   const houseRule = !!data.clearHidden;
   const forget = typeof data.forget === "number" ? data.forget : 0; // Vergesslichkeit: Standard 0 %
