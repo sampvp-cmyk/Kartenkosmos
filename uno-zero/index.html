@@ -261,6 +261,12 @@ function CardBack() {
   );
 }
 
+const PlusSpalte = ({ label, wrap, many, onClick, links }) => (
+  <div style={{ ...(wrap ? { width:many ? "calc(25% - 9px)" : "calc(33.33% - 8px)", maxWidth:116 } : { flex:"1 0 60px", maxWidth:116, ...(links ? { marginLeft:"auto" } : { marginRight:"auto" }) }), display:"flex", flexDirection:"column", gap:10 }}>
+    <button aria-label={label} onClick={onClick} style={{ aspectRatio:"2/3", padding:0, borderRadius:"8% / 5.5%", border:"2px dashed var(--green-ink)", background:"var(--green-bg)", color:"var(--green-ink)", fontSize:30, fontWeight:700, cursor:"pointer", display:"grid", placeItems:"center" }}>＋</button>
+  </div>
+);
+
 function Card({ value, label, onClick, highest, glow, shaking }) {
   const forgot = value === 0; // vergessene Karte: ausgegraut mit Wölkchen, wie bei Arschmallows
   return (
@@ -503,6 +509,7 @@ function App() {
   const [open, setOpen]   = useState(null);   // [Spalte, Reihe]
   const [toast, setToast] = useState(null);
   const [shake, setShake] = useState(null); // Karte, die gerade wackelt (vergessen)
+  const [placeMode, setPlaceMode] = useState(false); // „Spalte hinzufügen“: erst auf ein ＋ tippen, wo sie hin soll
   const [guide, setGuide] = useState(false);
   const [dlg, setDlg]     = useState(null);
   const [settings, setSettings] = useState(false);
@@ -513,6 +520,7 @@ function App() {
   const houseRule = !!data.clearHidden;
   const forget = typeof data.forget === "number" ? data.forget : 0; // Vergesslichkeit: Standard 0 %
   const wrap = layout === "reihen";
+  const canLeft = layout === "links" || layout === "beide", canRight = layout !== "links";
 
   useEffect(() => { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch {} }, [data]);
 
@@ -607,23 +615,29 @@ function App() {
 
           {/* Auslage: zwei Reihen (viele Spalten: kleinere Karten, dann wischen) oder „In Reihen“ mit Umbruch */}
           <div ref={rowRef} style={{ display:"flex", gap:small ? 6 : 12, width:"100%", maxWidth:wrap ? 420 : 560, padding:6, marginBottom:10, flexWrap:wrap ? "wrap" : "nowrap", justifyContent:wrap ? "center" : "flex-start", overflowX:wrap ? "visible" : "auto", WebkitOverflowScrolling:"touch" }}>
+            {placeMode && canLeft && <PlusSpalte links label="Spalte links einfügen" wrap={wrap} many={grid.length > 3} onClick={() => { setPlaceMode(false); addColumn(true); }} />}
             {grid.map((pair, i) => {
               const hit = canClear(pair, houseRule);
               return (
-                <div key={i} style={{ ...(wrap ? { width:grid.length > 3 ? "calc(25% - 9px)" : "calc(33.33% - 8px)", maxWidth:116 } : { flex:"1 0 60px", maxWidth:116, marginLeft:i === 0 ? "auto" : 0, marginRight:i === grid.length-1 ? "auto" : 0 }), display:"flex", flexDirection:"column", gap:10 }}>
+                <div key={i} style={{ ...(wrap ? { width:grid.length > 3 ? "calc(25% - 9px)" : "calc(33.33% - 8px)", maxWidth:116 } : { flex:"1 0 60px", maxWidth:116, marginLeft:i === 0 && !(placeMode && canLeft) ? "auto" : 0, marginRight:i === grid.length-1 && !(placeMode && canRight) ? "auto" : 0 }), display:"flex", flexDirection:"column", gap:10 }}>
                   {pair.map((v, r) => <Card key={r} value={v} label={`Spalte ${i+1} ${r ? "unten" : "oben"}`} glow={hit} shaking={!!shake && shake[0] === i && shake[1] === r} highest={!!v && v === highest} onClick={() => { setToast(null); setOpen([i, r]); }} />)}
                   {hit && <button onClick={() => removeColumn(i, "Spalte abgeräumt")} style={{ background:"var(--green-ink)", color:"var(--bg)", border:"none", borderRadius:8, minHeight:44, padding:0, fontSize:small ? 13.5 : 17, fontWeight:700, cursor:"pointer" }}>Abräumen</button>}
                 </div>
               );
             })}
+            {placeMode && canRight && <PlusSpalte label="Spalte rechts einfügen" wrap={wrap} many={grid.length > 3} onClick={() => { setPlaceMode(false); addColumn(false); }} />}
           </div>
 
           {!wrap && grid.length > 5 && <div style={{ fontSize:15, color:"var(--t2)", marginBottom:10 }}>{grid.length} Spalten – seitlich wischen</div>}
           {forgotC > 0 && <div role="status" style={{ fontSize:15, color:"var(--red-ink)", textAlign:"center", marginBottom:12 }}>{forgotC} vergessen</div>}
-          <div style={{ display:"flex", gap:10, width:"100%", maxWidth:420, marginBottom:14 }}>
-            {(layout === "links" || layout === "beide") && <button style={addBtn} onClick={() => addColumn(true)}>← +2 links</button>}
-            {layout !== "links" && <button style={addBtn} onClick={() => addColumn(false)}>{wrap ? "+2 Karten" : "+2 rechts →"}</button>}
-          </div>
+          {placeMode
+            ? <div style={{ width:"100%", maxWidth:420, marginBottom:14 }}>
+                <div role="status" style={{ fontSize:15, color:"var(--green-ink)", textAlign:"center", lineHeight:1.4, marginBottom:10 }}>Tippe auf ein ＋, wo die zwei Karten hin sollen.</div>
+                <button style={{ ...addBtn, width:"100%" }} onClick={() => setPlaceMode(false)}>Abbrechen</button>
+              </div>
+            : <div style={{ display:"flex", gap:10, width:"100%", maxWidth:420, marginBottom:14 }}>
+                <button style={addBtn} onClick={() => setPlaceMode(true)}>+ Spalte hinzufügen</button>
+              </div>}
 
           {noted > 0 && <button onClick={() => change({ ...data, grid:grid.map(pair => pair.map(v => v && { ...v, o:true })) }, "Alle gemerkten Karten umgedreht")}
             style={{ ...wideBtn, background:"transparent", color:"var(--t2)", border:"1px solid var(--border)", fontWeight:500 }}>Rundenende: alle gemerkten umdrehen ({noted})</button>}
