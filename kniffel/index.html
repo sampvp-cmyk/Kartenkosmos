@@ -130,7 +130,7 @@ function playerScore(sheet, extraKniffel) {
 const filledCount = (sheet) => FIELDS.filter((f) => sheet[f.id] != null).length;
 const turnsDone = (game) => game.sheets.reduce((a, s) => a + filledCount(s), 0);
 const totalTurns = (game) => game.players.length * FIELDS.length;
-const isFinished = (game) => turnsDone(game) >= totalTurns(game);
+const isFinished = (game) => turnsDone(game) >= totalTurns(game) || !!game.beendet; // beendet = von Hand beendet, Stand bleibt gespeichert
 const roundNo = (game) => Math.min(13, Math.min(...game.sheets.map(filledCount)) + 1);
 // Reihum: wer am wenigsten Felder hat, ist dran (bei Gleichstand der Erste in der Reihe)
 function currentPlayer(game) {
@@ -181,6 +181,7 @@ const ICONS = {
   gear: <><path d="M4 7h8M18 7h2M4 17h2M12 17h8" /><circle cx="15" cy="7" r="2.5" /><circle cx="9" cy="17" r="2.5" /></>,
   plus: <path d="M12 5v14M5 12h14" />,
   back: <path d="M15 5l-7 7 7 7" />,
+  grip: <path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
   up: <path d="M6 15l6-7 6 7" />,
   down: <path d="M6 9l6 7 6-7" />,
@@ -262,9 +263,9 @@ function Sheet({ title, onClose, children }) {
   );
 }
 
-function Toggle({ on, onChange }) {
+function Toggle({ on, onChange, label }) {
   return (
-    <button aria-pressed={on} onClick={() => onChange(!on)}
+    <button aria-pressed={on} aria-label={label} onClick={() => onChange(!on)}
       style={{ width: 52, height: 44, border: "none", padding: 0, background: "transparent", position: "relative", cursor: "pointer", flexShrink: 0 }}>
       <span style={{ position: "absolute", inset: "6px 0", borderRadius: 16, background: on ? C.good : "var(--toggle-off)", transition: "background .15s" }} />
       <span style={{ position: "absolute", top: 9, left: on ? 23 : 3, width: 26, height: 26, borderRadius: 13, background: on ? "var(--card)" : "#fff", transition: "left .15s" }} />
@@ -376,25 +377,60 @@ function GameOptions({ opts, setOpts, children }) {
   return (
     <Section title="Allgemein" footer="Zusatz-Kniffel: Wer schon 50 Punkte im Kniffel-Feld hat, bekommt für jeden weiteren Kniffel 50 Bonuspunkte. Würfel in der App: Ihr könnt direkt im Block würfeln – ohne echte Würfel.">
       {children}
-      <Row><span style={{ flex: 1 }}>Zusatz-Kniffel (+50)</span><Toggle on={opts.extraKniffel} onChange={(v) => set({ extraKniffel: v })} /></Row>
-      <Row last><span style={{ flex: 1 }}>Würfel in der App</span><Toggle on={opts.dice} onChange={(v) => set({ dice: v })} /></Row>
+      <Row><span style={{ flex: 1 }}>Zusatz-Kniffel (+50)</span><Toggle label="Zusatz-Kniffel (+50)" on={opts.extraKniffel} onChange={(v) => set({ extraKniffel: v })} /></Row>
+      <Row last><span style={{ flex: 1 }}>Würfel in der App</span><Toggle label="Würfel in der App" on={opts.dice} onChange={(v) => set({ dice: v })} /></Row>
     </Section>
   );
 }
 
 function PlayerRows({ players, setPlayers }) {
+  const rowRefs = useRef([]);
+  const [drag, setDrag] = useState(null);
   const setPlayer = (i, v) => setPlayers(players.map((p, j) => (j === i ? v : p)));
-  const move = (i, d) => { const n = [...players]; [n[i], n[i + d]] = [n[i + d], n[i]]; setPlayers(n); };
+  // Verschieben wie in den anderen Spielen: am Griff ziehen; mit der Tastatur geht es mit Pfeil hoch und runter
+  const startDrag = (i) => (e) => {
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDrag(i);
+  };
+  const moveDrag = (e) => {
+    if (drag === null) return;
+    let target = drag;
+    rowRefs.current.forEach((el, j) => {
+      if (!el || j >= players.length) return;
+      const r = el.getBoundingClientRect();
+      if (e.clientY >= r.top && e.clientY <= r.bottom) target = j;
+    });
+    if (target === drag) return;
+    const next = [...players];
+    const [moved] = next.splice(drag, 1);
+    next.splice(target, 0, moved);
+    setPlayers(next);
+    setDrag(target);
+  };
+  const endDrag = () => setDrag(null);
+  const key = (i) => (e) => {
+    const d = { ArrowUp: -1, ArrowDown: 1 }[e.key];
+    if (!d || i + d < 0 || i + d >= players.length) return;
+    e.preventDefault();
+    const n = [...players];
+    [n[i], n[i + d]] = [n[i + d], n[i]];
+    setPlayers(n);
+    setTimeout(() => { const el = rowRefs.current[i + d]; el && el.querySelector("[role=button][aria-label$=verschieben]").focus(); }, 0);
+  };
   const small = { width: 44, height: 44, border: "none", background: "transparent", color: C.dim, display: "grid", placeItems: "center", cursor: "pointer", flexShrink: 0, padding: 0, margin: "0 -5px" };
   return (
     <>
       {players.map((p, i) => (
-        <Row key={i}>
-          <button aria-label="Entfernen" onClick={() => setPlayers(players.filter((_, j) => j !== i))} style={{ ...small, marginLeft: -10 }}><Icon name="close" /></button>
-          <input style={textInput} autoComplete="off" placeholder={`Spieler ${i + 1}`} value={p} onChange={(e) => setPlayer(i, e.target.value)} />
-          <button aria-label="Nach oben" disabled={i === 0} onClick={() => move(i, -1)} style={{ ...small, opacity: i === 0 ? 0.3 : 1 }}><Icon name="up" /></button>
-          <button aria-label="Nach unten" disabled={i === players.length - 1} onClick={() => move(i, 1)} style={{ ...small, opacity: i === players.length - 1 ? 0.3 : 1 }}><Icon name="down" /></button>
-        </Row>
+        <div key={i} ref={(el) => (rowRefs.current[i] = el)}
+          style={{ background: drag === i ? "var(--cur)" : "transparent", boxShadow: drag === i ? `inset 0 0 0 2px ${C.text}` : "none", transition: "background .15s" }}>
+          <Row>
+            <button aria-label={`${p.trim() || `Spieler ${i + 1}`} entfernen`} onClick={() => setPlayers(players.filter((_, j) => j !== i))} style={{ ...small, marginLeft: -10 }}><Icon name="close" /></button>
+            <input style={textInput} autoComplete="off" aria-label={`Name von Spieler ${i + 1}`} placeholder={`Spieler ${i + 1}`} value={p} onChange={(e) => setPlayer(i, e.target.value)} />
+            <span aria-label={`${p.trim() || `Spieler ${i + 1}`} verschieben`} role="button" tabIndex={0} onPointerDown={startDrag(i)} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onKeyDown={key(i)}
+              style={{ touchAction: "none", cursor: drag === null ? "grab" : "grabbing", color: drag === i ? C.text : C.dim, width: 44, height: 44, marginRight: -4, display: "grid", placeItems: "center", flexShrink: 0, userSelect: "none", WebkitUserSelect: "none" }}><Icon name="grip" /></span>
+          </Row>
+        </div>
       ))}
       <Row onClick={() => setPlayers([...players, ""])} last>
         <span style={{ color: C.good, display: "grid", marginLeft: 2 }}><Icon name="plus" /></span>
@@ -431,7 +467,7 @@ function NewGame({ defaults, onCancel, onCreate }) {
     <div style={page} className="pop">
       <TopBar left={<IconBtn label="Spiele" onClick={onCancel}><Icon name="back" /></IconBtn>} title="Neues Spiel" />
       <GameOptions opts={opts} setOpts={setOpts}>
-        <Row><span style={{ color: C.dim, width: 64 }}>Name</span><input style={textInput} autoComplete="off" placeholder="z. B. Spieleabend" value={name} onChange={(e) => { setName(e.target.value); setError(""); }} /></Row>
+        <Row><span style={{ color: C.dim, width: 64 }}>Name</span><input style={textInput} autoComplete="off" aria-label="Name des Spiels" placeholder="z. B. Spieleabend" value={name} onChange={(e) => { setName(e.target.value); setError(""); }} /></Row>
       </GameOptions>
 
       {favorites.length > 0 && (
@@ -451,7 +487,7 @@ function NewGame({ defaults, onCancel, onCreate }) {
         </div>
       )}
 
-      <Section title={`Spieler (${n})`} footer="Gib die Spieler in der Reihenfolge ein, in der gewürfelt wird – der Erste fängt an. Mit den Pfeilen kannst du sie verschieben.">
+      <Section title={`Spieler (${n})`} footer="Gib die Spieler in der Reihenfolge ein, in der gewürfelt wird – der Erste fängt an. Am Griff rechts kannst du sie verschieben.">
         <PlayerRows players={players} setPlayers={(p) => { setPlayers(p); setError(""); }} />
       </Section>
 
@@ -565,7 +601,7 @@ function EntrySheet({ game, p, fieldId, onClose, onSet }) {
       {opts && <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8, marginBottom: 12 }}>{opts.map((v) => chip(v, String(v)))}</div>}
       {!opts && (
         <div style={{ display: "flex", gap: 10, marginBottom: 12 }}>
-          <input type="number" inputMode="numeric" placeholder="Augensumme (5–30)" value={free} onChange={(e) => setFree(e.target.value)}
+          <input type="number" inputMode="numeric" aria-label="Augensumme (5 bis 30)" placeholder="Augensumme (5–30)" value={free} onChange={(e) => setFree(e.target.value)}
             style={{ flex: 1, minWidth: 0, height: 50, borderRadius: 4, border: `1px solid ${C.line}`, background: C.card, color: C.text, fontSize: 18, padding: "0 14px" }} />
           <BigButton disabled={!freeOk} onClick={() => onSet(freeVal)} style={{ flex: "0 0 110px" }}>Eintragen</BigButton>
         </div>
@@ -644,12 +680,13 @@ function Leader({ rank, fin }) {
   );
 }
 
-function GameView({ game, onBack, onUpdate, onDelete, justFinished, onEndSeen, onFinish }) {
+function GameView({ game, onBack, onSettings, onUpdate, onDelete, justFinished, onEndSeen, onFinish }) {
   const [tab, setTab] = useState("block");
   const [entry, setEntry] = useState(null);
   const [dice, setDice] = useState(false);
   const [extraFor, setExtraFor] = useState(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmEnd, setConfirmEnd] = useState(false);
   const fin = isFinished(game);
   const cur = fin ? -1 : currentPlayer(game);
   const rank = ranking(game);
@@ -669,7 +706,7 @@ function GameView({ game, onBack, onUpdate, onDelete, justFinished, onEndSeen, o
 
   return (
     <div style={tab === "block" ? { ...page, height: "100dvh", display: "flex", flexDirection: "column", paddingBottom: `calc(env(safe-area-inset-bottom) + ${!fin && game.dice ? 78 : 14}px)` } : page} className="pop">
-      <TopBar left={<IconBtn label="Spiele" onClick={onBack}><Icon name="back" /></IconBtn>} title={game.name} />
+      <TopBar left={<IconBtn label="Spiele" onClick={onBack}><Icon name="back" /></IconBtn>} title={game.name} right={<IconBtn label="Einstellungen" onClick={onSettings}><Icon name="gear" /></IconBtn>} />
       <div style={{ marginBottom: 12 }}>
         <Segmented value={tab} onChange={setTab} options={[{ id: "block", name: "Block" }, { id: "stand", name: "Stand" }, { id: "info", name: "Info" }]} />
       </div>
@@ -703,12 +740,13 @@ function GameView({ game, onBack, onUpdate, onDelete, justFinished, onEndSeen, o
           <Section title="Allgemein">
             <Row><span style={{ flex: 1 }}>Spieler</span><span style={{ color: C.dim }}>{game.players.length}</span></Row>
             <Row><span style={{ flex: 1 }}>Zusatz-Kniffel</span><span style={{ color: C.dim }}>{game.extraKniffel ? "an" : "aus"}</span></Row>
-            <Row><span style={{ flex: 1 }}>Würfel in der App</span><Toggle on={game.dice} onChange={(v) => onUpdate({ ...game, dice: v })} /></Row>
+            <Row><span style={{ flex: 1 }}>Würfel in der App</span><Toggle label="Würfel in der App" on={game.dice} onChange={(v) => onUpdate({ ...game, dice: v })} /></Row>
             <Row last><span style={{ flex: 1 }}>Erstellt</span><span style={{ color: C.dim }}>{formatDate(game.created)}</span></Row>
           </Section>
           <Section title="Punkte" footer={`Tippe im Block auf ein Feld, um einen Wert von Hand einzutragen, zu streichen oder zu korrigieren. Oben zählen nur die Augen der jeweiligen Zahl. Ab ${BONUS_LIMIT} Punkten oben gibt es ${BONUS} Bonuspunkte. Pasche und Chance zählen alle Augen. Full House 25, kleine Straße (4 in Folge) 30, große Straße (5 in Folge) 40, Kniffel (5 gleiche) 50.`}>
             <Row last><span style={{ flex: 1 }}>Felder pro Spieler</span><span style={{ color: C.dim }}>13</span></Row>
           </Section>
+          {!fin && <BigButton color={C.card2} onClick={() => setConfirmEnd(true)} style={{ width: "100%", marginBottom: 10 }}>Partie beenden</BigButton>}
           <BigButton color="#98241b" onClick={() => setConfirmDelete(true)} style={{ width: "100%" }}>Spiel löschen</BigButton>
         </>
       )}
@@ -762,6 +800,16 @@ function GameView({ game, onBack, onUpdate, onDelete, justFinished, onEndSeen, o
         </Sheet>
       )}
 
+      {confirmEnd && (
+        <Sheet title="Partie beenden?" onClose={() => setConfirmEnd(false)}>
+          <div style={{ color: C.dim, textAlign: "center", marginBottom: 16 }}>„{game.name}" wird gespeichert und steht dann unter „Beendet“. Die Punkte bleiben, nichts wird gelöscht.</div>
+          <div style={{ display: "flex", gap: 10 }}>
+            <BigButton color={C.card2} onClick={() => setConfirmEnd(false)}>Abbrechen</BigButton>
+            <BigButton onClick={() => { setConfirmEnd(false); onUpdate({ ...game, beendet: true }); }}>Beenden</BigButton>
+          </div>
+        </Sheet>
+      )}
+
       {confirmDelete && (
         <Sheet title="Spiel löschen?" onClose={() => setConfirmDelete(false)}>
           <div style={{ color: C.dim, textAlign: "center", marginBottom: 16 }}>„{game.name}" wird endgültig gelöscht.</div>
@@ -795,7 +843,7 @@ function App() {
   if (view.name === "game" && !game) return list;
 
   if (view.name === "settings")
-    return <Settings defaults={defaults} setDefaults={(d) => setState((s) => ({ ...s, defaults: d }))} onBack={() => setView({ name: "list" })} />;
+    return <Settings defaults={defaults} setDefaults={(d) => setState((s) => ({ ...s, defaults: d }))} onBack={() => setView(view.back || { name: "list" })} />;
 
   if (view.name === "new")
     return <NewGame defaults={defaults} onCancel={() => setView({ name: "list" })}
@@ -806,6 +854,7 @@ function App() {
       onFinish={() => setView({ name: "game", gameId: game.id, finished: true })}
       onEndSeen={() => setView({ name: "game", gameId: game.id })}
       onBack={() => setView({ name: "list" })}
+      onSettings={() => setView({ name: "settings", back: { name: "game", gameId: game.id } })}
       onUpdate={(g) => setState((s) => ({ ...s, games: s.games.map((x) => (x.id === g.id ? g : x)) }))}
       onDelete={() => { setState((s) => ({ ...s, games: s.games.filter((g) => g.id !== game.id) })); setView({ name: "list" }); }} />;
 
