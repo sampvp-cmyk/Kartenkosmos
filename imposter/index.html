@@ -17,6 +17,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Big+Shoulders+Stencil:wght@800&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    /* Knöpfe, Karten und Kacheln dürfen beim langen Halten nicht markiert oder kopiert werden; Eingabefelder bleiben normal */
+    body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    input, textarea { -webkit-user-select: text; user-select: text; }
     /* Verhörraum: grauer Beton, grüne Emaille-Lampe, Aktenkarton, Stempelrot */
     :root { --bg: #1d1f20; --card: #2d3031; --line: #ecebe62b; --text: #efede7; --dim: #b1b0aa; --accent: #c4392b; --edge: #7d2017; --on: #ffffff; --dis-bg: #303334; --dis-fg: #8e8f8b; --nr: #ef8a7c;
       --wand: #232627; --sockel: #1b1e1f; --strich: #34383a; --tisch: #2b2f31; --kante: #131516; --schrift: #a3a29b; --mappe: #6f5c3f; --mappe2: #5c4b32; --rot: #7e3a30;
