@@ -156,9 +156,9 @@
       <button class="aktion" id="beenden" aria-describedby="beendenhinweis" onclick="beendenFragen()">Alle laufenden Partien beenden</button>
       <div class="frage" id="beendenfrage" hidden>
         <p id="beendentext"></p>
-        <div class="theme"><button onclick="beendenAbbruch()">Abbrechen</button><button aria-pressed="true" onclick="beendenJa()">Beenden</button></div>
+        <div class="theme"><button id="beendennein" onclick="beendenAbbruch()">Abbrechen</button><button aria-pressed="true" onclick="beendenJa()">Beenden</button></div>
       </div>
-      <p class="hinweis" id="beendenhinweis">Für Wizard und Kniffel. Sie werden gespeichert und stehen dann unter „Beendet“, nichts wird gelöscht.</p>
+      <p class="hinweis" id="beendenhinweis">Für alle Spiele. Sie werden gespeichert, nichts wird gelöscht. Wizard und Kniffel stehen dann unter „Beendet“, bei den anderen verschwindet „Weiterspielen“.</p>
     </div>
   </div>
   <script>
@@ -169,24 +169,29 @@
     // ── Laufende Partien beenden ── einzige Stelle, an der das Startmenü Spielstände schreibt: nur wenn du es bestätigst,
     // und nur das Feld „beendet“ bei Wizard und Kniffel. Punkte und Runden bleiben unverändert.
     var PARTIEN = [
-      { key: "wizard-block-2-v1", kat: "bloecke", offen: function (g) { return g.rounds.filter(function (r) { return r && r.done; }).length < wizardRounds(g) && !g.beendet; } },
-      { key: "kniffel-block-2-v1", kat: "spiele", offen: function (g) { var f = function (sh) { return Object.keys(sh).filter(function (k) { return k !== "extra" && sh[k] != null; }).length; }; return g.sheets.reduce(function (a, sh) { return a + f(sh); }, 0) < g.players.length * 13 && !g.beendet; } }
+      { id: "wizard", key: "wizard-block-2-v1", kat: "bloecke", offen: function (s) { return (s.games || []).filter(function (g) { return g.rounds.filter(function (r) { return r && r.done; }).length < wizardRounds(g) && !g.beendet; }); } },
+      { id: "kniffel", key: "kniffel-block-2-v1", kat: "spiele", offen: function (s) { var f = function (sh) { return Object.keys(sh).filter(function (k) { return k !== "extra" && sh[k] != null; }).length; }; return (s.games || []).filter(function (g) { return g.sheets.reduce(function (a, sh) { return a + f(sh); }, 0) < g.players.length * 13 && !g.beendet; }); } },
+      { id: "werwolf", key: "werwolf-v2", kat: "spiele", offen: function (s) { return s.game && RUNNING.werwolf() ? [s.game] : []; } },
+      { id: "imposter", key: "imposter-v1", kat: "spiele", offen: function (s) { return s.game && RUNNING.imposter() ? [s.game] : []; } },
+      { id: "arschmallows", key: "arschmallows2", kat: "merk", offen: function (s) { return RUNNING.arschmallows() ? [s] : []; } },
+      { id: "uno-zero", key: "uno-zero-v1", kat: "merk", offen: function (s) { return RUNNING["uno-zero"]() ? [s] : []; } },
+      { id: "bloops", key: "bloops-v1", kat: "merk", offen: function (s) { return RUNNING.bloops() ? [s] : []; } }
     ];
     function imBereich(p) { var k = currentKat(); return !k || p.kat === k; } // Startseite: alle Bereiche, im Bereich nur dessen Partien
-    function offenePartien() { var n = 0; PARTIEN.filter(imBereich).forEach(function (p) { var s = read(p.key); if (s && Array.isArray(s.games)) try { n += s.games.filter(p.offen).length; } catch (e) {} }); return n; }
+    function offenePartien() { var n = 0; PARTIEN.filter(imBereich).forEach(function (p) { var s = read(p.key); if (s) try { n += p.offen(s).length; } catch (e) {} }); return n; }
     function beendenFragen() {
       var n = offenePartien(), t = document.getElementById("beendentext");
-      if (!n) { t.textContent = currentKat() ? "In diesem Bereich läuft gerade keine Partie." : "Es läuft gerade keine Partie."; document.querySelector("#beendenfrage .theme button:last-child").hidden = true; }
-      else { t.textContent = (n === 1 ? "1 Partie wird" : n + " Partien werden") + (currentKat() ? " in diesem Bereich" : "") + " beendet und gespeichert."; document.querySelector("#beendenfrage .theme button:last-child").hidden = false; }
+      if (!n) { document.getElementById("beendennein").textContent = "Schließen"; t.textContent = currentKat() ? "In diesem Bereich läuft gerade keine Partie." : "Es läuft gerade keine Partie."; document.querySelector("#beendenfrage .theme button:last-child").hidden = true; }
+      else { document.getElementById("beendennein").textContent = "Abbrechen"; t.textContent = (n === 1 ? "1 Partie wird" : n + " Partien werden") + (currentKat() ? " in diesem Bereich" : "") + " beendet und gespeichert."; document.querySelector("#beendenfrage .theme button:last-child").hidden = false; }
       document.getElementById("beendenfrage").hidden = false; document.getElementById("beenden").hidden = true;
     }
     function beendenAbbruch() { document.getElementById("beendenfrage").hidden = true; document.getElementById("beenden").hidden = false; }
     function beendenJa() {
       PARTIEN.filter(imBereich).forEach(function (p) {
-        var s = read(p.key); if (!s || !Array.isArray(s.games)) return;
-        var geaendert = false;
-        s.games.forEach(function (g) { try { if (p.offen(g)) { g.beendet = true; geaendert = true; } } catch (e) {} });
-        if (geaendert) try { localStorage.setItem(p.key, JSON.stringify(s)); } catch (e) {}
+        var s = read(p.key); if (!s) return;
+        var liste = []; try { liste = p.offen(s); } catch (e) {}
+        liste.forEach(function (g) { g.beendet = true; });
+        if (liste.length) try { localStorage.setItem(p.key, JSON.stringify(s)); } catch (e) {}
       });
       beendenAbbruch(); showRunning();
     }
@@ -234,23 +239,23 @@
       },
       werwolf: function () {
         var s = read("werwolf-v2"), g = s && s.game;
-        return g && g.phase !== "end" && { state: g.players.length + " Spieler · " + (g.phase === "reveal" ? "Karten verteilen" : "Runde " + Math.max(1, g.night)),
+        return g && g.phase !== "end" && !g.beendet && { state: g.players.length + " Spieler · " + (g.phase === "reveal" ? "Karten verteilen" : "Runde " + Math.max(1, g.night)),
           part: g.phase === "reveal" ? 0 : g.players.filter(function (p) { return !p.alive; }).length / g.players.length };
       },
       arschmallows: function () {
         var s = read("arschmallows2"), n = s && Array.isArray(s.cards) ? s.cards.filter(function (c) { return c != null && c !== "_GAP" && c !== "💨"; }).length : 0;
-        return n > 0 && { state: n === 1 ? "1 Karte gemerkt" : n + " Karten gemerkt", part: n / s.cards.filter(function (c) { return c !== "_GAP"; }).length };
+        return n > 0 && !s.beendet && { state: n === 1 ? "1 Karte gemerkt" : n + " Karten gemerkt", part: n / s.cards.filter(function (c) { return c !== "_GAP"; }).length };
       },
       "uno-zero": function () { return gridState("uno-zero-v1"); },
       bloops: function () { return gridState("bloops-v1"); },
       imposter: function () { 
         var s = read("imposter-v1"), g = s && s.game; // nie Wort, Kategorie oder Imposter zeigen
-        return g && g.phase !== "ende" && { state: g.spieler.length + " Spieler · Runde " + g.runde, part: { akten: 0.1, hinweise: 0.35, diskussion: 0.55, wahl: 0.75, urteil: 0.85, raten: 0.95 }[g.phase] };
+        return g && g.phase !== "ende" && !g.beendet && { state: g.spieler.length + " Spieler · Runde " + g.runde, part: { akten: 0.1, hinweise: 0.35, diskussion: 0.55, wahl: 0.75, urteil: 0.85, raten: 0.95 }[g.phase] };
       }
     };
     function gridState(key) {
       var s = read(key), n = 0, all = 0;
-      if (!s || s.ended || !Array.isArray(s.grid)) return null;
+      if (!s || s.ended || s.beendet || !Array.isArray(s.grid)) return null;
       s.grid.forEach(function (col) { (Array.isArray(col) ? col : [col]).forEach(function (c) { if (c !== false) all++; if (c) n++; }); });
       return n > 0 && { state: n === 1 ? "1 Karte eingetragen" : n + " Karten eingetragen", part: n / all };
     }
@@ -331,7 +336,7 @@
       document.getElementById("spiele").hidden = !kat;
       document.getElementById("zurueck").hidden = !kat;
       document.getElementById("beenden").textContent = kat ? "Laufende Partien in diesem Bereich beenden" : "Alle laufenden Partien beenden";
-      document.getElementById("beendenhinweis").textContent = kat ? "Nur die Partien dieses Bereichs. Sie werden gespeichert, nichts wird gelöscht." : "Alle Bereiche: Wizard und Kniffel. Sie werden gespeichert und stehen dann unter „Beendet“, nichts wird gelöscht.";
+      document.getElementById("beendenhinweis").textContent = kat ? "Nur die Partien dieses Bereichs. Sie werden gespeichert, nichts wird gelöscht." : "Alle Spiele. Sie werden gespeichert, nichts wird gelöscht. Wizard und Kniffel stehen dann unter „Beendet“, bei den anderen verschwindet „Weiterspielen“.";
       document.getElementById("titel").textContent = info ? info.name : "Kartenkosmos";
       document.getElementById("spiele").setAttribute("aria-label", info ? info.name : "Spiele");
       document.querySelectorAll(".spiel").forEach(function (t) {
