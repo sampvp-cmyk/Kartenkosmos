@@ -159,9 +159,12 @@ const roleName = (r) => ROLES[r].short || ROLES[r].name;
 
 const autoWolves = (n, roles) => {
   const extra = ["urwolf", "bigwolf", "whitewolf"].filter((r) => roles[r]).length;
-  return Math.max(extra ? 0 : 1, Math.round(n / 4.5) - extra);
+  // gängige Verteilung: bis 5 Spieler ein Werwolf, ab 6 Spielern zwei, ab 12 drei und so weiter
+  const basis = n >= 6 ? Math.max(2, Math.round(n / 4.5)) : 1;
+  return Math.max(extra ? 0 : 1, basis - extra);
 };
-const autoRoles = (n) => ({ seer: n >= 5 ? 1 : 0, witch: n >= 6 ? 1 : 0, hunter: n >= 7 ? 1 : 0, amor: n >= 8 ? 1 : 0 });
+// Quellen (Gruppenspiel-Anleitungen): 5 Spieler Werwolf + Seherin; 6 Spieler 2 Werwölfe, Hexe, Jäger, Amor; 7 Spieler dazu die Seherin
+const autoRoles = (n) => ({ seer: n === 5 || n >= 7 ? 1 : 0, witch: n >= 6 ? 1 : 0, hunter: n >= 6 ? 1 : 0, amor: n >= 6 ? 1 : 0 });
 const cardCount = (roles) => Object.entries(roles).reduce((a, [r, on]) => a + (r === "wolf" ? on : on ? ROLES[r].count || 1 : 0), 0);
 const wolfTeam = (roles) => roles.wolf + ["urwolf", "bigwolf", "whitewolf"].filter((r) => roles[r]).length;
 
@@ -1206,6 +1209,54 @@ function Reveal({ g, reader, update }) {
   );
 }
 
+// Lesermenü: jeder kann seine Karte noch einmal ansehen (zum Beispiel nach einer Unterbrechung). Ändert nichts am Spielstand.
+function KartenNochmal({ g, onClose }) {
+  const [who, setWho] = useState(null);
+  const [shown, setShown] = useState(false);
+  const p = g.players[who];
+  const close = () => { setShown(false); setWho(null); };
+  // App weggelegt oder gewechselt: Karte sofort verdecken
+  useEffect(() => {
+    const hide = () => { if (document.hidden) close(); };
+    document.addEventListener("visibilitychange", hide);
+    return () => document.removeEventListener("visibilitychange", hide);
+  }, []);
+  const hull = { position: "fixed", inset: 0, zIndex: 25, background: "var(--bg)", overflowY: "auto" };
+  if (!p) {
+    return (
+      <div style={hull}>
+        <div style={page} className="pop">
+          <div style={{ margin: "2px 0 16px" }}>
+            <div className="titel" style={{ fontSize: "clamp(31px, 9.4vw, 38px)", lineHeight: 0.98 }}>Karten noch mal anschauen</div>
+            <div style={{ color: C.dim, fontSize: 16, marginTop: 6, lineHeight: 1.35 }}>Tippe auf deinen Namen und gib das Handy danach weiter.</div>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px 8px" }}>
+            {g.players.map((q, i) => <House key={i} name={q.name} i={i} seen={false} onClick={() => setWho(i)} />)}
+          </div>
+          <BottomBar hint="Es ändert sich nichts am Spiel."><BigButton color={C.card2} style={{ height: 56 }} onClick={onClose}>Fertig</BigButton></BottomBar>
+        </div>
+      </div>
+    );
+  }
+  const others = (pred) => g.players.filter((q, i) => i !== who && pred(q)).map((q) => q.name);
+  let extra = null;
+  if (WOLF_ROLES.includes(p.role)) {
+    const pack = others((q) => WOLF_ROLES.includes(q.role));
+    extra = pack.length ? `Dein Rudel: ${pack.join(", ")}` : "Du bist der einzige Werwolf.";
+  } else if (p.role === "sister" || p.role === "brother") {
+    extra = `Deine Geschwister: ${others((q) => q.role === p.role).join(", ")}`;
+  }
+  if (!shown) return <div style={hull}><HoldToSee name={p.name} onBack={close} onShow={() => setShown(true)} /></div>;
+  return (
+    <div style={{ ...hull, padding: "calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 130px)", textAlign: "center" }}>
+      <div style={{ fontSize: 22, fontWeight: 700, margin: "0 0 14px", overflowWrap: "anywhere" }}>{p.name}, du bist&nbsp;…</div>
+      <RoleCard role={p.role} />
+      {extra && <div style={{ marginTop: 14, fontSize: 18, fontWeight: 500, overflowWrap: "anywhere" }}>{extra}</div>}
+      <BottomBar hint="Merk dir deine Rolle. Danach ist die Karte wieder verdeckt."><BigButton style={{ height: 60, fontSize: 20 }} onClick={close}>Verstanden!</BigButton></BottomBar>
+    </div>
+  );
+}
+
 // ── Nacht ─────────────────────────────────────────────────────────────────────
 const STEP = {
   amor: { title: "Amor", say: "Amor erwacht und zeigt auf zwei Spieler, die sich unsterblich ineinander verlieben." },
@@ -1830,11 +1881,13 @@ function Game({ g, reader, timer, update, onHome, onNew }) {
         <Sheet title="Leser-Übersicht" onClose={() => setSheet(null)}>
           <div style={{ color: C.bad, fontSize: 16, textAlign: "center", marginBottom: 14 }}>Nur für den Leser – niemand sonst darf hinschauen!</div>
           <PeekInhalt g={g} />
+          <BigButton color={C.card2} style={{ width: "100%", marginBottom: 10 }} onClick={() => setSheet("karten")}>Karten noch mal anschauen</BigButton>
           <div style={{ display: "flex", gap: 10 }}>
             <BigButton color={C.wolf} onClick={() => setSheet("quit")}>Spiel beenden</BigButton>
           </div>
         </Sheet>
       )}
+      {sheet === "karten" && <KartenNochmal g={g} onClose={() => setSheet(null)} />}
       {sheet === "quit" && (
         <Sheet title="Spiel wirklich beenden?" onClose={() => setSheet(null)}>
           <div style={{ color: C.dim, textAlign: "center", marginBottom: 14 }}>Das laufende Spiel wird gelöscht.</div>
