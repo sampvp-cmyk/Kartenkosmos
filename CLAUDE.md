@@ -54,6 +54,7 @@ Prüffrage: *Würde das genauso zu einem anderen Spiel passen? Dann ist es zu be
 - Leseschrift ist Alegreya Sans. Die eigene Schrift (Klasse `.titel`) nur für große Überschriften, nie für Spielernamen.
 - Nachfragen und Einstellungen kommen als Blatt von unten, mit rundem Schließen-Knopf.
 - **Einstellungen sind in allen Spielen gleich aufgebaut.** Bevor du die Einstellungen eines neuen Spiels baust, sieh dir die aller bestehenden Spiele an und übernimm Aufbau, Reihenfolge und Wortlaut gleicher Punkte. Spiele mit Spielern haben „Standardspieler“ (erscheinen bei „Neues Spiel“ zum Antippen) an derselben Stelle wie die anderen. Nur was es in einem Spiel wirklich nicht gibt, entfällt (zum Beispiel „Vergesslichkeit“ gibt es nur bei Arschmallows). Bei Unsicherheit dem Besitzer kurz zeigen.
+- Karten hinzufügen geht immer über ein Raster: erst „+ Karte hinzufügen“, dann auf ein ＋ tippen, wo die Karte hin soll, oder „Abbrechen“. Nie direkt beim ersten Tippen anlegen.
 - Markieren und Kopieren ist überall aus: `body { user-select: none; -webkit-touch-callout: none }`, nur Eingabefelder ausgenommen. Sonst zeigt das iPhone beim langen Halten „Kopieren“ und verrät geheime Karten. Jede neue Seite bekommt diese Regel.
 - Symbole als SVG zeichnen, keine Emojis in der Oberfläche. Ausnahme: 💨 ist bei Arschmallows ein gespeicherter Wert und muss bleiben.
 - Pro Bildschirm nur eine auffällige Sache. Kisten nur, wo sie wirklich etwas zusammenfassen.
