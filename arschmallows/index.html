@@ -16,6 +16,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Chango&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    /* Knöpfe, Karten und Kacheln dürfen beim langen Halten nicht markiert oder kopiert werden; Eingabefelder bleiben normal */
+    body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    input, textarea { -webkit-user-select: text; user-select: text; }
     html { scroll-padding-bottom: 120px; } /* die feste Leiste unten darf beim Springen zu einem Knopf nichts verdecken */
     /* Lagerfeuer: Ruß und Glut, hell wie Marshmallow. */
     :root { --bg: #1f100b; --panel: #2d1912; --box: #2d1912; --btn: #45291d; --border: #ffd9b833; --text: #fff0e0; --title: #fff0e0; --t2: #dfbfa8; --t3: #c9a58e; --t4: #a07c67;
