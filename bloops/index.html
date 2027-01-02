@@ -362,6 +362,12 @@ const BloopsCard = () => (
 const cardBtn = { position:"relative", display:"block", width:"100%", aspectRatio:"2/3", borderRadius:"8% / 5.5%", border:"none", padding:0, background:"transparent", cursor:"pointer", overflow:"hidden", userSelect:"none" };
 const strip = (bg, color) => ({ position:"absolute", left:0, right:0, bottom:0, background:bg, color, fontSize:"min(15px, 3.6vw)", fontWeight:700, lineHeight:"19px" });
 
+const PlusSpalte = ({ label, wrap, many, onClick, links }) => (
+  <div style={{ ...(wrap ? { width:many ? "calc(25% - 9px)" : "calc(33.33% - 8px)", maxWidth:116 } : { flex:"1 0 60px", maxWidth:116, ...(links ? { marginLeft:"auto" } : { marginRight:"auto" }) }), display:"flex", flexDirection:"column", gap:10 }}>
+    <button aria-label={label} onClick={onClick} style={{ aspectRatio:"2/3", padding:0, borderRadius:"8% / 5.5%", border:"2px dashed var(--green-ink)", background:"var(--green-bg)", color:"var(--green-ink)", fontSize:30, fontWeight:700, cursor:"pointer", display:"grid", placeItems:"center" }}>＋</button>
+  </div>
+);
+
 function Card({ value, label, onClick, highest, glow, aside, moving, shaking }) {
   if (value === false) return <button aria-label={`${label}: leerer Platz`} onClick={onClick} style={{ ...cardBtn, border:`2px dashed ${moving ? "var(--green-ink)" : "var(--t4)"}`, color:"var(--t2)", fontSize:22 }}>{moving ? "↓" : "+"}</button>;
   const forgot = value === 0; // vergessene Karte: ausgegraut mit Wölkchen, wie bei Arschmallows
@@ -581,6 +587,7 @@ function App() {
   const [moving, setMoving] = useState(null); // Karte, die gerade verschoben wird
   const [toast, setToast] = useState(null);
   const [shake, setShake] = useState(null); // Karte, die gerade wackelt (vergessen)
+  const [placeMode, setPlaceMode] = useState(false); // „Karte hinzufügen“: erst auf ein ＋ tippen, wo sie hin soll
   const [guide, setGuide] = useState(false);
   const [dlg, setDlg]     = useState(null);
   const [settings, setSettings] = useState(false);
@@ -589,6 +596,7 @@ function App() {
   useEffect(() => { if (data.beendet) setData(d => ({ ...d, beendet:false })); }, []);
   const layout = LAYOUTS[data.layout] ? data.layout : "beide";
   const wrap = layout === "reihen";
+  const canLeft = layout === "links" || layout === "beide", canRight = layout !== "links";
   const forget = typeof data.forget === "number" ? data.forget : 0; // Vergesslichkeit: Standard 0 %
 
   useEffect(() => { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch {} }, [data]);
@@ -714,12 +722,14 @@ function App() {
 
       {/* Auslage: zwei Reihen (viele Spalten: kleinere Karten, dann wischen) oder „In Reihen“ mit Umbruch */}
       <div ref={rowRef} style={{ display:"flex", gap:small ? 6 : 12, width:"100%", maxWidth:wrap ? 420 : 560, padding:6, marginBottom:10, flexWrap:wrap ? "wrap" : "nowrap", justifyContent:wrap ? "center" : "flex-start", overflowX:wrap ? "visible" : "auto", WebkitOverflowScrolling:"touch" }}>
+        {placeMode && !ended && canLeft && <PlusSpalte links label="Karte links einfügen" wrap={wrap} many={grid.length > 3} onClick={() => { setPlaceMode(false); setMoving(null); addCard(true); }} />}
         {grid.map((col, i) => (
-          <div key={i} style={{ ...(wrap ? { width:grid.length > 3 ? "calc(25% - 9px)" : "calc(33.33% - 8px)", maxWidth:116 } : { flex:"1 0 60px", maxWidth:116, marginLeft:i === 0 ? "auto" : 0, marginRight:i === grid.length-1 ? "auto" : 0 }), display:"flex", flexDirection:"column", gap:10 }}>
+          <div key={i} style={{ ...(wrap ? { width:grid.length > 3 ? "calc(25% - 9px)" : "calc(33.33% - 8px)", maxWidth:116 } : { flex:"1 0 60px", maxWidth:116, marginLeft:i === 0 && !(placeMode && !ended && canLeft) ? "auto" : 0, marginRight:i === grid.length-1 && !(placeMode && !ended && canRight) ? "auto" : 0 }), display:"flex", flexDirection:"column", gap:10 }}>
             {col.map((v, r) => <Card key={r} value={v} label={`Spalte ${i+1} ${r ? "unten" : "oben"}`} moving={!!moving} shaking={!!shake && shake[0] === i && shake[1] === r} aside={ended && !!v && off && isStar(v.n)}
               glow={(moving && moving[0] === i && moving[1] === r) || (!ended && !!v && pairs.some(p => p[0] === v.n))} highest={!ended && !!v && v === highest} onClick={() => tapCard([i, r])} />)}
           </div>
         ))}
+        {placeMode && !ended && canRight && <PlusSpalte label="Karte rechts einfügen" wrap={wrap} many={grid.length > 3} onClick={() => { setPlaceMode(false); setMoving(null); addCard(false); }} />}
       </div>
       {!wrap && grid.length > 5 && <div style={{ fontSize:15, color:"var(--t2)", marginBottom:10 }}>{grid.length} Spalten – seitlich wischen</div>}
 
@@ -727,10 +737,14 @@ function App() {
 
       {!ended && <>
         {pairs.map(([n, c]) => <button key={n} onClick={() => { setMoving(null); discard(null, n); }} style={{ ...wideBtn, background:"var(--green-ink)", color:"var(--bg)", fontSize:18, border:"none" }}>Kontern: {c} × {n} abwerfen</button>)}
-        <div style={{ display:"flex", gap:10, width:"100%", maxWidth:420, marginBottom:14 }}>
-          {(layout === "links" || layout === "beide") && <button style={addBtn} onClick={() => { setMoving(null); addCard(true); }}>← +1 links</button>}
-          {layout !== "links" && <button style={addBtn} onClick={() => { setMoving(null); addCard(false); }}>{wrap ? "+1 Karte" : "+1 rechts →"}</button>}
-        </div>
+        {placeMode
+          ? <div style={{ width:"100%", maxWidth:420, marginBottom:14 }}>
+              <div role="status" style={{ fontSize:15, color:"var(--green-ink)", textAlign:"center", lineHeight:1.4, marginBottom:10 }}>Tippe auf ein ＋, wo die Karte hin soll.</div>
+              <button style={{ ...addBtn, width:"100%" }} onClick={() => setPlaceMode(false)}>Abbrechen</button>
+            </div>
+          : <div style={{ display:"flex", gap:10, width:"100%", maxWidth:420, marginBottom:14 }}>
+              <button style={addBtn} onClick={() => { setMoving(null); setPlaceMode(true); }}>+ Karte hinzufügen</button>
+            </div>}
       </>}
 
       {ended ? <button onClick={() => { setToast(null); setData({ ...data, ended:false }); }} style={plainBtn}>Doch noch weiterspielen</button> : <>
