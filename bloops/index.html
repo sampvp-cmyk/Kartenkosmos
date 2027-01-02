@@ -16,6 +16,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Chewy&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    .forget-slider { -webkit-appearance:none; appearance:none; width:100%; height:10px; border-radius:5px; outline:none; cursor:pointer; margin:8px 0 20px; touch-action:pan-y; } /* senkrechtes Wischen scrollt das Blatt, nur seitliches Ziehen verstellt den Regler */
+    .forget-slider::-webkit-slider-thumb { -webkit-appearance:none; width:32px; height:32px; border-radius:50%; background:var(--gold); border:2px solid #fff; cursor:pointer; }
+    .forget-slider::-moz-range-thumb { width:32px; height:32px; border-radius:50%; background:var(--gold); border:2px solid #fff; cursor:pointer; }
+    html { scroll-padding-bottom: 120px; } /* die feste Leiste unten darf beim Springen zu einem Knopf nichts verdecken */
     /* Aquarium: Türkis und Koralle */
     :root { --bg: #06262b; --panel: #0d363c; --box: #0d363c; --btn: #17494f; --border: #a8f0e633; --text: #e8fffa; --tagline: #ff9b80; --t2: #a9d8d2; --t3: #94c4be; --t4: #4f8a88;
       --gold: #ffd76a; --green-ink: #7fe3a8; --red-ink: #ffa08a; --green-bg: #11442f; --red-bg: #56201a; --red-border: #9a4436; --gold-bg: #ffd76a22;
@@ -26,6 +30,15 @@
     html, body { background: var(--bg); }
     body { color: var(--text); font-family: 'Alegreya Sans', 'Trebuchet MS', sans-serif; font-size: 17px; font-variant-numeric: lining-nums; -webkit-tap-highlight-color: transparent; }
     .titel { font-family: 'Chewy', 'Alegreya Sans', sans-serif; font-weight: 400; line-height: 1.02; letter-spacing: 0.01em; }
+    @keyframes shake {
+      0%,100% { transform: translateX(0) rotate(0deg); }
+      20% { transform: translateX(-7px) rotate(-2deg); }
+      40% { transform: translateX(6px) rotate(2deg); }
+      60% { transform: translateX(-4px) rotate(-1deg); }
+      80% { transform: translateX(3px) rotate(1deg); }
+    }
+    .card-shake { animation: shake 0.4s ease; }
+    @media (prefers-reduced-motion: reduce) { .card-shake { animation: none; } }
     @keyframes toastIn {
       from { opacity:0; transform:translateX(-50%) translateY(12px); }
       to   { opacity:1; transform:translateX(-50%) translateY(0); }
@@ -99,6 +112,7 @@ const STORED = loadStore();
 // ── Bausteine ─────────────────────────────────────────────────────────────────
 const ICONS = {
   home: <path d="M4 11l8-7 8 7M6 9.5V20h12V9.5" />,
+  puff: <path d="M3 9h10a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h6a2.500 2.500 0 1 1-2.500 2.500" />,
   gear: <><path d="M4 7h8M18 7h2M4 17h2M12 17h8" /><circle cx="15" cy="7" r="2.5" /><circle cx="9" cy="17" r="2.5" /></>,
   plus: <path d="M12 5v14M5 12h14" />,
   back: <path d="M15 5l-7 7 7 7" />,
@@ -345,12 +359,14 @@ const BloopsCard = () => (
 const cardBtn = { position:"relative", display:"block", width:"100%", aspectRatio:"2/3", borderRadius:"8% / 5.5%", border:"none", padding:0, background:"transparent", cursor:"pointer", overflow:"hidden", userSelect:"none" };
 const strip = (bg, color) => ({ position:"absolute", left:0, right:0, bottom:0, background:bg, color, fontSize:"min(15px, 3.6vw)", fontWeight:700, lineHeight:"19px" });
 
-function Card({ value, label, onClick, highest, glow, aside, moving }) {
+function Card({ value, label, onClick, highest, glow, aside, moving, shaking }) {
   if (value === false) return <button aria-label={`${label}: leerer Platz`} onClick={onClick} style={{ ...cardBtn, border:`2px dashed ${moving ? "var(--green-ink)" : "var(--t4)"}`, color:"var(--t2)", fontSize:22 }}>{moving ? "↓" : "+"}</button>;
+  const forgot = value === 0; // vergessene Karte: ausgegraut mit Wölkchen, wie bei Arschmallows
   return (
-    <button aria-label={`${label}: ${value ? value.n : "unbekannt"}`} onClick={onClick}
-      style={{ ...cardBtn, outline:glow ? "4px solid var(--green-ink)" : highest ? "4px solid var(--gold)" : "none", outlineOffset:2, boxShadow:"0 3px 6px rgba(0,30,35,0.35)" }}>
+    <button className={shaking ? "card-shake" : ""} aria-label={`${label}: ${value ? value.n : forgot ? "vergessen" : "unbekannt"}`} onClick={onClick}
+      style={{ ...cardBtn, outline:glow ? "4px solid var(--green-ink)" : highest ? "4px solid var(--gold)" : "none", outlineOffset:2, boxShadow:"0 3px 6px rgba(0,30,35,0.35)", filter:forgot ? "grayscale(0.7) brightness(0.8)" : "none" }}>
       {value ? <CardFace n={value.n} /> : <CardBack />}
+      {forgot && <span style={{ position:"absolute", left:"50%", top:"50%", transform:"translate(-50%,-50%)", display:"grid", placeItems:"center", width:46, height:46, borderRadius:23, background:"#111", color:"#fff" }}><Icon name="puff" size={28} /></span>}
       {aside && <span style={strip("#f1c40f", "#1a1000")}>zählt nicht</span>}
     </button>
   );
@@ -397,7 +413,7 @@ function CardModal({ title, value, others, ended, onSave, onDiscard, onMove, onC
 }
 
 // ── Tipps ─────────────────────────────────────────────────────────────────────
-function Tips({ known, unknown, sum, highest, pairs }) {
+function Tips({ known, unknown, sum, highest, pairs, forgotC }) {
   const lines = [];
   const stars = known.filter(isStar).length;
   if (!known.length && unknown) lines.push("Tippe eine Karte an, sobald du sie kennst.");
@@ -410,6 +426,7 @@ function Tips({ known, unknown, sum, highest, pairs }) {
   if (highest && highest.n !== 20) lines.push(`Höchste Karte, die zählt: ${highest.n} – möglichst zuerst loswerden.`);
   if (!unknown && sum <= 5) lines.push(`Nur ${sum} ${sum === 1 ? "Punkt" : "Punkte"}: Das könnte ein guter Moment für „BLOOPS“ sein.`);
   if (unknown && known.length) lines.push(`${unknown} unbekannt · geschätzte Endsumme ≈ ${Math.round(sum + unknown*AVG)}`);
+  if (forgotC) lines.push(`${forgotC} vergessen – nochmal nachschauen!`);
   return (
     <div style={panelBox}>
       <div style={{ fontSize:16, fontWeight:700, color:"var(--gold)", marginBottom:4 }}>Tipps</div>
@@ -501,7 +518,11 @@ function Guide({ onClose }) {
 }
 
 // ── Einstellungen ─────────────────────────────────────────────────────────────
-function SettingsPanel({ layout, onChange, onClose }) {
+function SettingsPanel({ layout, onChange, forget, onForget, onClose }) {
+  const pct = Math.round((forget || 0) * 100);
+  const sc = pct === 0 ? "#2ecc71" : pct < 30 ? "#f1c40f" : pct < 60 ? "#ff6b35" : "#ff4d6d";
+  const ink = pct === 0 ? "var(--green-ink)" : pct < 30 ? "var(--gold)" : "var(--red-ink)";
+  const lbl = pct === 0 ? "nie vergessen" : pct < 20 ? "selten vergessen" : pct < 50 ? "manchmal vergessen" : pct < 80 ? "oft vergessen" : "immer vergessen";
   return (
     <>
       <Backdrop onClick={onClose} zIndex={100} />
@@ -516,6 +537,15 @@ function SettingsPanel({ layout, onChange, onClose }) {
             <span style={{ width:18, color:"var(--gold)", fontWeight:700 }}>{layout === key ? "✓" : ""}</span>
           </button>
         ))}
+        <div style={{ fontSize:15, color:"var(--t2)", margin:"14px 0 8px" }}>Vergesslichkeit</div>
+        <div style={{ display:"flex", alignItems:"baseline", gap:10, marginBottom:8 }}><span style={{ fontSize:36, fontWeight:700, color:ink, lineHeight:1 }}>{pct}%</span><span style={{ fontSize:16, color:"var(--t2)" }}>{lbl}</span></div>
+        <input type="range" min={0} max={100} step={1} value={pct} onChange={e => onForget(Number(e.target.value) / 100)} aria-label="Vergesslichkeit" className="forget-slider" style={{ background:`linear-gradient(to right,${sc} ${pct}%,var(--border) ${pct}%)` }} />
+        <div style={{ display:"flex", gap:6 }}>
+          {[0, 25, 50, 75, 100].map(p => (
+            <button key={p} aria-pressed={pct === p} onClick={() => onForget(p / 100)} style={{ flex:1, background:pct === p ? "var(--accent)" : "var(--btn)", color:pct === p ? "var(--on)" : "var(--text)", border:"none", borderRadius:8, minWidth:0, padding:0, height:44, fontSize:15, fontFamily:"inherit", fontWeight:pct === p ? 700 : 500, cursor:"pointer" }}>{p}%</button>
+          ))}
+        </div>
+        <div style={{ marginTop:10, fontSize:15, color:"var(--t2)", lineHeight:1.4 }}>Chance pro Eintrag, dass du eine andere gemerkte Karte vergisst. Sie wird dann wieder „unbekannt“, über „Rückgängig“ holst du sie zurück.</div>
       </div>
     </>
   );
@@ -547,12 +577,14 @@ function App() {
   const [open, setOpen]   = useState(null);   // [Spalte, Reihe]
   const [moving, setMoving] = useState(null); // Karte, die gerade verschoben wird
   const [toast, setToast] = useState(null);
+  const [shake, setShake] = useState(null); // Karte, die gerade wackelt (vergessen)
   const [guide, setGuide] = useState(false);
   const [dlg, setDlg]     = useState(null);
   const [settings, setSettings] = useState(false);
   const { grid, history, bloops, ended } = data;
   const layout = LAYOUTS[data.layout] ? data.layout : "beide";
   const wrap = layout === "reihen";
+  const forget = typeof data.forget === "number" ? data.forget : 0; // Vergesslichkeit: Standard 0 %
 
   useEffect(() => { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch {} }, [data]);
 
@@ -566,6 +598,7 @@ function App() {
   const cards   = grid.flat().filter(v => v !== false);
   const known   = cards.filter(Boolean).map(v => v.n);
   const unknown = cards.length - known.length;
+  const forgotC = cards.filter(v => v === 0).length; // vergessene Karten
   const sum     = score(known);
   const off     = starsOff(known);
   const highest = cards.filter(v => v && v.n > AVG && !(off && isStar(v.n))).sort((a, b) => b.n - a.n)[0] || null;
@@ -576,13 +609,32 @@ function App() {
   const effect = (n, count) => EFFECTS[n] ? ` ${count > 1 ? `${count}-mal: ` : ""}${EFFECTS[n]}` : "";
 
   const saveCard = v => {
-    const old = at(open), next = { ...data, grid:put(grid, open, v) };
+    const old = at(open), at0 = open;
+    let g2 = put(grid, open, v), lost = null;
+    // Vergesslichkeit: beim Eintragen einer neuen Karte kann dir eine andere gemerkte entfallen
+    if (forget > 0 && !ended && !bloops && !old && v) {
+      const cand = [];
+      g2.forEach((col, i) => col.forEach((x, j) => { if (x && !(i === at0[0] && j === at0[1])) cand.push([i, j]); }));
+      if (cand.length && Math.random() < forget) {
+        const [i, j] = cand[Math.floor(Math.random() * cand.length)];
+        lost = { i, j, card: g2[i][j] };
+        g2 = put(g2, [i, j], 0);
+      }
+    }
+    const next = { ...data, grid:g2 };
     setOpen(null);
     if (old && v && old.n === v.n) return;
     // Karte getauscht: an den Effekt der abgeworfenen Karte erinnern
     if (!ended && old && v && old.n === 20) change(next, "20 abgeworfen? Dann ist die Partie sofort vorbei: Tippe auf „Karten aufdecken“.");
     else if (!ended && old && v) change(next, `${old.n} durch ${v.n} ersetzt.${EFFECTS[old.n] ? ` Hast du die ${old.n} abgeworfen:${effect(old.n, 1)}` : ""}`);
-    else setData(next);
+    else {
+      setData(next);
+      if (lost) {
+        setShake([lost.i, lost.j]); setTimeout(() => setShake(null), 500);
+        setToast({ id:Date.now(), msg:`Während du Spalte ${at0[0] + 1} ${at0[1] ? "unten" : "oben"} eingetragen hast… vergaß ich Spalte ${lost.i + 1} ${lost.j ? "unten" : "oben"}.`,
+          action:{ label:"Rückgängig", onClick:() => setData(d => ({ ...d, grid:d.grid.map((col, a) => a === lost.i ? col.map((x, b) => b === lost.j && x === 0 ? lost.card : x) : col) })) } });
+      }
+    }
   };
   // wirft eine Karte ab oder alle bekannten mit dem Wert n
   const discard = (pos, n) => {
@@ -636,7 +688,7 @@ function App() {
 
   return (
     <div style={{ minHeight:"100vh", overflow:"hidden", display:"flex", flexDirection:"column", alignItems:"center", padding:"calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 120px)", position:"relative" }}>
-      <div style={{ width:"100%", maxWidth:420, display:"grid", gridTemplateColumns:"96px 1fr 96px", alignItems:"center", marginBottom:8 }}>
+      <div style={{ width:"100%", maxWidth:420, display:"grid", gridTemplateColumns:"96px 1fr 96px", alignItems:"start", marginBottom:8 }}>
         <RoundBtn icon="home" label="Startmenü" onClick={() => { location.href = "../"; }} />
         <h1 aria-label="Bloops" style={{ width:"92%", maxWidth:112, margin:"0 auto", lineHeight:0 }}><svg viewBox="-50 -29 100 60" aria-hidden="true" style={{ width:"100%" }}><Logo /></svg></h1>
         <div style={{ display:"flex", gap:8 }}>
@@ -659,12 +711,14 @@ function App() {
       <div ref={rowRef} style={{ display:"flex", gap:small ? 6 : 12, width:"100%", maxWidth:wrap ? 420 : 560, padding:6, marginBottom:10, flexWrap:wrap ? "wrap" : "nowrap", justifyContent:wrap ? "center" : "flex-start", overflowX:wrap ? "visible" : "auto", WebkitOverflowScrolling:"touch" }}>
         {grid.map((col, i) => (
           <div key={i} style={{ ...(wrap ? { width:grid.length > 3 ? "calc(25% - 9px)" : "calc(33.33% - 8px)", maxWidth:116 } : { flex:"1 0 60px", maxWidth:116, marginLeft:i === 0 ? "auto" : 0, marginRight:i === grid.length-1 ? "auto" : 0 }), display:"flex", flexDirection:"column", gap:10 }}>
-            {col.map((v, r) => <Card key={r} value={v} label={`Spalte ${i+1} ${r ? "unten" : "oben"}`} moving={!!moving} aside={ended && !!v && off && isStar(v.n)}
+            {col.map((v, r) => <Card key={r} value={v} label={`Spalte ${i+1} ${r ? "unten" : "oben"}`} moving={!!moving} shaking={!!shake && shake[0] === i && shake[1] === r} aside={ended && !!v && off && isStar(v.n)}
               glow={(moving && moving[0] === i && moving[1] === r) || (!ended && !!v && pairs.some(p => p[0] === v.n))} highest={!ended && !!v && v === highest} onClick={() => tapCard([i, r])} />)}
           </div>
         ))}
       </div>
       {!wrap && grid.length > 5 && <div style={{ fontSize:15, color:"var(--t2)", marginBottom:10 }}>{grid.length} Spalten – seitlich wischen</div>}
+
+      {forgotC > 0 && <div role="status" style={{ fontSize:15, color:"var(--red-ink)", textAlign:"center", marginBottom:12 }}>{forgotC} vergessen</div>}
 
       {!ended && <>
         {pairs.map(([n, c]) => <button key={n} onClick={() => { setMoving(null); discard(null, n); }} style={{ ...wideBtn, background:"var(--green-ink)", color:"var(--bg)", fontSize:18, border:"none" }}>Kontern: {c} × {n} abwerfen</button>)}
@@ -675,7 +729,7 @@ function App() {
       </>}
 
       {ended ? <button onClick={() => { setToast(null); setData({ ...data, ended:false }); }} style={plainBtn}>Doch noch weiterspielen</button> : <>
-        {cards.length > 0 && <Tips known={known} unknown={unknown} sum={sum} highest={highest} pairs={pairs} />}
+        {cards.length > 0 && <Tips known={known} unknown={unknown} sum={sum} highest={highest} pairs={pairs} forgotC={forgotC} />}
         {!bloops && <button onClick={endGame} style={plainBtn}>Partie vorbei: Karten aufdecken</button>}
       </>}
       <button onClick={() => setDlg("reset")} style={plainBtn}>Partie neu starten</button>
@@ -684,7 +738,7 @@ function App() {
       <div style={{ fontSize:15, color:"var(--t3)", textAlign:"center" }}>Wird automatisch auf diesem Gerät gespeichert</div>
       <SumBar label={ended && !unknown ? "Deine Punkte" : "Bekannte Karten"} value={sum} note={off ? `${known.filter(isStar).length} Sterne zählen nicht` : null} action={next[0]} onAction={next[1]} />
 
-      {settings && <SettingsPanel layout={layout} onChange={l => setData({ ...data, layout:l })} onClose={() => setSettings(false)} />}
+      {settings && <SettingsPanel layout={layout} onChange={l => setData({ ...data, layout:l })} forget={forget} onForget={v => setData({ ...data, forget:v })} onClose={() => setSettings(false)} />}
       {guide && <Guide onClose={() => setGuide(false)} />}
       {open && <CardModal title={`Spalte ${open[0]+1}, ${open[1] ? "unten" : "oben"}`} value={at(open)} ended={ended} others={grid.flatMap((col, i) => col.filter((v, r) => v && !(i === open[0] && r === open[1])).map(v => v.n))}
         onSave={saveCard} onDiscard={all => all ? discard(null, at(open).n) : discard(open)} onMove={() => { setMoving(open); setOpen(null); }} onClose={() => setOpen(null)} />}
