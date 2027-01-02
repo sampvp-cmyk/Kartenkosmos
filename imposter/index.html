@@ -41,6 +41,8 @@
     .neben { flex: 1; min-height: 48px; border-radius: 8px; border: 2px solid var(--line); background: transparent; color: var(--text); font-size: 17px; font-weight: 500; }
     .fuss { position: fixed; left: 0; right: 0; bottom: 0; padding: 14px 16px calc(env(safe-area-inset-bottom) + 14px); background: linear-gradient(transparent, var(--bg) 14px); }
     .fuss > div { max-width: 528px; margin: 0 auto; }
+    /* Akte ansehen: ganze Seite gegen Markieren und „Kopieren“ schützen, nicht nur den Knopf (das iPhone markiert sonst den Text auf der Akte) */
+    .tischseite, .tischseite * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
     .halten { min-height: 84px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
     /* Akte: Deckel klappt nach oben auf. Der Inhalt ist nur im Dokument, solange gehalten wird */
     .platte { position: fixed; inset: 0; background: radial-gradient(ellipse 95% 60% at 50% 44%, var(--platte2), var(--platte)); }
@@ -239,7 +241,7 @@ function nachUrteil(g) {
 const geraten = (g, richtig) => beenden(g, richtig ? "imposter" : "andere", richtig ? "erraten" : "erwischt");
 
 // ── Speicher ──────────────────────────────────────────────────────────────────
-const STANDARD = { imposter: null, hinweis: "kategorie", themen: [...THEMEN.map((t) => t.id).filter((x) => x !== "weihnachten"), EIGENE], leicht: false, eigene: [], runden: 1, minuten: 3, geheim: true, punkte: true };
+const STANDARD = { spieler: [], imposter: null, hinweis: "kategorie", themen: [...THEMEN.map((t) => t.id).filter((x) => x !== "weihnachten"), EIGENE], leicht: false, eigene: [], runden: 1, minuten: 3, geheim: true, punkte: true };
 function laden() {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) {}
@@ -439,6 +441,17 @@ function Spielerliste({ zeilen, setZeilen }) {
   );
 }
 
+// ── Standardspieler: erscheinen bei „Neues Spiel“ zum Antippen ──
+function Standardspieler({ prefs, setPrefs, onClose }) {
+  const [zeilen, setZ] = useState(() => (prefs.spieler || []).map(zuZeile));
+  const setZeilen = (z) => { setZ(z); setPrefs({ ...prefs, spieler: [...new Set(sauber(z))] }); };
+  return (
+    <Blatt titel="Standardspieler" onClose={onClose}>
+      <Abschnitt fuss="Sie erscheinen bei „Neues Spiel“ zum Antippen. Änderungen werden sofort gespeichert."><Spielerliste zeilen={zeilen} setZeilen={setZeilen} /></Abschnitt>
+    </Blatt>
+  );
+}
+
 // ── Startseite und neues Spiel ────────────────────────────────────────────────
 function Start({ game, onWeiter, onNeu, onGear }) {
   return (
@@ -450,11 +463,18 @@ function Start({ game, onWeiter, onNeu, onGear }) {
   );
 }
 function Neu({ namen, prefs, setPrefs, setNamen, laeuft, onBack, onStart }) {
-  const [zeilen, setZ] = useState(() => (namen.length ? namen : ["", "", ""]).map(zuZeile));
+  const [zeilen, setZ] = useState(() => (namen.length ? namen : prefs.spieler.length ? [] : ["", "", ""]).map(zuZeile));
   const [blatt, setBlatt] = useState(null);
   const setZeilen = (z) => { setZ(z); setNamen(sauber(z)); };
   const da = sauber(zeilen), n = da.length, doppelt = da.find((x, i) => da.findIndex((y) => y.toLowerCase() === x.toLowerCase()) !== i), worte = auswahl(prefs).length;
   const anz = anzahlImposter(prefs, n), max = maxImposter(n), rat = vorschlag(n);
+  const gleich = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase(), istDrin = (f) => zeilen.some((x) => gleich(x.name, f));
+  const umschalten = (f) => {
+    if (istDrin(f)) return setZeilen(zeilen.filter((x) => !gleich(x.name, f)));
+    if (da.length >= MAX_SPIELER) return;
+    const leer = zeilen.find((x) => !x.name.trim());
+    setZeilen(leer ? zeilen.map((x) => (x === leer ? { ...x, name: f } : x)) : [...zeilen, zuZeile(f)]);
+  };
   const setAnz = (x) => setPrefs({ ...prefs, imposter: x === rat ? null : x });
   const fehlt = n < MIN_SPIELER ? `Ihr braucht mindestens ${MIN_SPIELER} Spieler.` : doppelt ? `„${doppelt}“ gibt es zweimal. Gebt euch verschiedene Namen.` : !worte ? "Wählt mindestens ein Thema mit Wörtern aus." : null;
   const gewaehlt = THEMEN.filter((t) => prefs.themen.includes(t.id)).length + (prefs.themen.includes(EIGENE) && prefs.eigene.length ? 1 : 0);
@@ -462,6 +482,7 @@ function Neu({ namen, prefs, setPrefs, setNamen, laeuft, onBack, onStart }) {
   return (
     <div className="seite">
       <Kopf fest zurueck="back" label="Zurück" mitte="Neues Spiel" onBack={onBack} onGear={() => setBlatt("regeln")} />
+      {prefs.spieler.length > 0 && <Abschnitt titel="Wer spielt mit?"><div className="namen">{prefs.spieler.map((f) => <button key={f} aria-pressed={istDrin(f)} onClick={() => umschalten(f)}><span>{f}</span></button>)}</div></Abschnitt>}
       <Abschnitt titel={`Spieler (${n})`} fuss="In dieser Reihenfolge seid ihr beim Reden und Abstimmen dran."><Spielerliste zeilen={zeilen} setZeilen={setZeilen} /></Abschnitt>
       <Abschnitt titel="Spiel">
         <div className="zeile"><div className="breit">Imposter<small>{anz === rat ? "Vorschlag für eure Runde" : `Vorschlag: ${rat}`}</small></div>
@@ -874,10 +895,11 @@ function App() {
   const zu = () => setBlatt(null);
   return (
     <>{bild}
-      {blatt === "menue" && <Blatt titel="Einstellungen" onClose={zu}><div className="linien">{[["anleitung", "Anleitung"], ["regeln", "Regeln"], ["themen", "Themen"]].map(([id, t]) => <button key={id} className="zeile" onClick={() => setBlatt(id)}><span className="breit">{t}</span><Icon name="weiter" /></button>)}</div></Blatt>}
+      {blatt === "menue" && <Blatt titel="Einstellungen" onClose={zu}><div className="linien">{[["anleitung", "Anleitung"], ["spieler", "Standardspieler"], ["regeln", "Regeln"], ["themen", "Themen"]].map(([id, t]) => <button key={id} className="zeile" onClick={() => setBlatt(id)}><span className="breit">{t}</span><Icon name="weiter" /></button>)}</div></Blatt>}
       {blatt === "anleitung" && <Anleitung onClose={zu} />}
       {blatt === "regeln" && <Blatt titel="Regeln" onClose={zu}><Regeln prefs={s.prefs} setPrefs={setPrefs} /></Blatt>}
       {blatt === "themen" && <Themen prefs={s.prefs} setPrefs={setPrefs} onClose={zu} />}
+      {blatt === "spieler" && <Standardspieler prefs={s.prefs} setPrefs={setPrefs} onClose={zu} />}
       {warn && <Blatt titel="Keine Wörter" onClose={() => setWarn(false)}><p className="fragetext">Wählt zuerst unter „Themen“ mindestens ein Thema mit Wörtern aus.</p></Blatt>}
     </>
   );
