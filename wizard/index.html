@@ -17,6 +17,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Almendra:wght@700&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    /* Knöpfe, Karten und Kacheln dürfen beim langen Halten nicht markiert oder kopiert werden; Eingabefelder bleiben normal */
+    body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    input, textarea { -webkit-user-select: text; user-select: text; }
     /* Das Buch des Wahrsagers: Pflaume und Messing, hell wie altes Pergament */
     :root { --bg: #25142b; --card: #38213f; --card2: #48304f; --sheet: #2e1a35; --line: #ecd3a633; --text: #f8eddc; --dim: #cdb5c6;
       --gold: #ecc36a; --good: #93d7a4; --bad: #ff9f90; --dis-bg: #3a2541; --dis-fg: #a48ba6; --step-bg: #301c37; --step-fg: #80658a;
