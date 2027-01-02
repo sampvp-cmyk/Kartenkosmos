@@ -10,6 +10,8 @@ Eine Web-App mit Startmenü für Kartenspiel-Helfer – weitere Spiele kommen al
 - **Imposter** (`imposter/`) – Wortspiel für 3 bis 20 Spieler mit einem Handy: geheime Akten gedrückt halten, Hinweisrunden, Diskussion mit Timer, geheime Abstimmung mit Stichwahl, über 300 Wörter in 12 Themen, leichte Wörter für Kinder mit Bildern, eigene Wörter und Punkte
 - **Arschmallows** (`arschmallows/`) – Merk-Helfer, Kopie aus [Arschmellow-2.0](https://github.com/sampvp-cmyk/Arschmellow-2.0)
 
+Die Startseite ist in drei Bereiche geteilt: **Blöcke** (Wizard), **Spiele** (Kniffel, Werwolf, Imposter) und **Merkhilfen** (Arschmallows, Uno Zero, Bloops). Ein Tipp auf einen Bereich zeigt dessen Spiele.
+
 Hell/Dunkel: im Startmenü oben rechts unter Einstellungen (Auto folgt der iPhone-Einstellung) – gilt für alle Apps.
 
 Live: https://sampvp-cmyk.github.io/Kartenkosmos/ – in Safari „Teilen → Zum Home-Bildschirm“.

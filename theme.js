@@ -25,10 +25,22 @@
     apply();
   }
 
-  apply();
+  // Zoomen mit zwei Fingern: standardmäßig gesperrt wie bisher, einschaltbar im Startmenü (gilt für alle Spiele)
+  var ZKEY = "kartenkosmos-zoom", vp = document.querySelector('meta[name="viewport"]'), vpStart = vp ? vp.getAttribute("content") : "";
+  function zoomGet() { try { return localStorage.getItem(ZKEY) === "1"; } catch (e) { return false; } }
+  function zoomApply() {
+    if (!vp) return;
+    vp.setAttribute("content", zoomGet() ? vpStart.replace(/,?\s*(maximum-scale|user-scalable)=[^,]*/g, "") : vpStart);
+  }
+  function zoomSet(on) {
+    try { localStorage.setItem(ZKEY, on ? "1" : "0"); } catch (e) {}
+    zoomApply();
+  }
+
+  apply(); zoomApply();
   if (media && media.addEventListener) media.addEventListener("change", apply);
-  window.addEventListener("storage", function (e) { if (e.key === KEY) apply(); });
+  window.addEventListener("storage", function (e) { if (e.key === KEY) apply(); if (e.key === ZKEY) zoomApply(); });
   // beim Zurückkehren aus dem Startmenü (Seiten-Cache) neu anwenden
-  window.addEventListener("pageshow", apply);
-  window.kkTheme = { get: get, set: set };
+  window.addEventListener("pageshow", function () { apply(); zoomApply(); });
+  window.kkTheme = { get: get, set: set, zoomGet: zoomGet, zoomSet: zoomSet };
 })();

@@ -33,7 +33,18 @@
     @keyframes spin { to { transform: rotate(360deg); } }
     .himmel { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 4px; }
     .spiel { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 4px 4px 8px; color: var(--text); text-align: center; text-decoration: none; transition: transform 140ms ease-out; }
-    .spiel:nth-child(even) { margin-top: 26px; margin-bottom: -26px; }
+    .spiel.z2 { margin-top: 26px; margin-bottom: -26px; }
+    [hidden] { display: none !important; }
+    /* Bereiche: jeder zeigt die echten Figuren seiner Spiele */
+    .kats { display: flex; flex-direction: column; }
+    .kat { display: block; padding: 16px 4px 20px; border-top: 1px solid var(--line); color: var(--text); text-align: center; text-decoration: none; transition: transform 140ms ease-out; }
+    .kat:first-child { border-top: none; } .kat:active { transform: scale(0.98); }
+    .figuren { display: flex; justify-content: center; gap: 10px; }
+    .mini { flex: 0 1 31%; max-width: 104px; min-width: 0; } .mini svg { display: block; width: 100%; height: auto; overflow: visible; } .mini .weg { display: none; }
+    .kat .name { display: block; margin-top: 4px; } .kat .desc { display: block; }
+    .stand { display: block; margin-top: 4px; font-size: 15px; font-weight: 700; } .stand::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--gold); }
+    .back svg { width: 21px; height: 21px; }
+    #zurueck:not([hidden]) ~ h1 { font-size: clamp(20px, 6.4vw, 32px); }
     .spiel svg { width: min(100%, 146px); height: auto; overflow: visible; }
     .name { font-family: 'Federant', 'Alegreya Sans', serif; font-size: clamp(20px, 6vw, 24px); line-height: 1.05; margin-top: 2px; }
     .desc { font-size: 15px; line-height: 1.2; color: var(--dim); margin-top: 3px; text-wrap: balance; }
@@ -43,7 +54,7 @@
     .linie, .weg { fill: none; stroke: var(--stern); stroke-width: 1.4; stroke-linejoin: round; } .weg { stroke: var(--gold); stroke-width: 3; } .spiel:not(.an) .weg { display: none; }
     .stern { fill: var(--stern); stroke: var(--bg); stroke-width: 1.5; paint-order: stroke; } .stern.hell { fill: var(--gold); transform-box: fill-box; transform-origin: center; transform: scale(1.55); }
     .c-wizard { --c: #6f63b8; --t: #574b9e; --h: #e9c25c; --k: #2a2356; } .c-arschmallows { --c: #f4ebe0; --h: #ffffff; --k: #4a2f22; } .c-kniffel { --c: #d3413b; --h: #ee7a6c; --k: #fff6ea; }
-    .c-werwolf { --c: #7d919b; --h: #5c707a; --k: #14262f; } .c-uno-zero { --c: #f0b429; --h: #d8432c; --k: #fff6df; } .c-bloops { --c: #ef6a43; --h: #ffffff; --k: #3b1510; }
+    .c-werwolf { --c: #7d919b; --h: #5c707a; --k: #14262f; } .c-uno-zero { --c: #f0b429; --t: #1b1b1f; --h: #e8601f; --k: #fff6df; } .c-bloops { --c: #ef6a43; --h: #ffffff; --k: #3b1510; }
     .c-imposter { --c: #3f8a6d; --t: #2b6650; --h: #f3e8c9; --k: #101c22; } .c-imposter .figur .m { fill: #c99a55; } :root[data-theme="light"] .c-imposter { --h: #fffdf2; } :root[data-theme="light"] .c-imposter .figur .h { stroke: #c9b98c; stroke-width: 1.5; }
     :root[data-theme="light"] .c-arschmallows { --c: #fffaf2; } :root[data-theme="light"] .c-arschmallows .figur > path:nth-child(2) { stroke: #c9ab8c; stroke-width: 2; }
     /* Weiterspielen: liest nur die Spielstände, geschrieben wird hier nichts */
@@ -61,11 +72,14 @@
     @starting-style { .overlay.open .panel { transform: translateY(40px); } }
     .panel-head { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; margin-bottom: 12px; }
     .panel-head b { grid-column: 2; text-align: center; font-size: 19px; }
+    .aktion { width: 100%; height: 50px; border: none; border-radius: 8px; background: var(--feld); color: var(--text); font: inherit; font-weight: 500; cursor: pointer; }
+    .frage p { margin: 12px 0 8px; }
+    .hinweis { margin-top: 8px; color: var(--dim); font-size: 15px; }
     .label { color: var(--dim); font-size: 16px; font-weight: 500; margin-bottom: 8px; }
     .theme { display: flex; gap: 6px; }
     .theme button { flex: 1; height: 50px; border: none; border-radius: 8px; background: var(--feld); color: var(--text); font: inherit; font-weight: 500; cursor: pointer; }
     .theme button[aria-pressed="true"] { background: var(--knopf); color: var(--on); font-weight: 700; }
-    @media (prefers-reduced-motion: reduce) { .spiel, .haupt, .panel { transition: none; } .reload.busy svg { animation: none; opacity: .4; } }
+    @media (prefers-reduced-motion: reduce) { .spiel, .kat, .haupt, .panel { transition: none; } .reload.busy svg { animation: none; opacity: .4; } }
   </style>
   <script src="theme.js"></script>
 </head>
@@ -73,7 +87,10 @@
   <svg class="netz" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="195" cy="-140" r="330" stroke-width="1"/><circle cx="195" cy="-140" r="530" stroke-width="1"/><circle cx="195" cy="-140" r="725" stroke-width="1" stroke-dasharray="2 7" stroke-width="2"/><circle cx="195" cy="-140" r="920" stroke-width="1"/><path d="M118 33 L-254 864"/><path d="M155 46 L-34 936"/><path d="M195 50 L195 960"/><path d="M235 46 L424 936"/><path d="M272 33 L644 864"/></g><g fill="currentColor"><circle cx="124" cy="380" r="0.8"/><circle cx="373" cy="475" r="1"/><circle cx="83" cy="162" r="0.8"/><circle cx="14" cy="481" r="1.3"/><circle cx="152" cy="130" r="0.8"/><circle cx="270" cy="619" r="1"/><circle cx="145" cy="246" r="0.8"/><circle cx="138" cy="289" r="0.8"/><circle cx="332" cy="336" r="1"/><circle cx="103" cy="238" r="1"/><circle cx="152" cy="712" r="1.3"/><circle cx="194" cy="158" r="1.3"/><circle cx="176" cy="757" r="1"/><circle cx="263" cy="324" r="0.8"/><circle cx="130" cy="554" r="1"/><circle cx="49" cy="630" r="1"/><circle cx="7" cy="368" r="1.3"/><circle cx="364" cy="389" r="1.3"/><circle cx="103" cy="493" r="1"/><circle cx="310" cy="365" r="1"/><circle cx="235" cy="235" r="0.8"/><circle cx="160" cy="335" r="0.8"/><circle cx="45" cy="117" r="1"/><circle cx="324" cy="357" r="1.3"/><circle cx="277" cy="733" r="1"/><circle cx="362" cy="421" r="0.8"/><circle cx="348" cy="270" r="0.8"/><circle cx="215" cy="277" r="1.3"/><circle cx="327" cy="521" r="1"/><circle cx="98" cy="434" r="1"/><circle cx="386" cy="672" r="1"/><circle cx="328" cy="641" r="0.8"/><circle cx="169" cy="173" r="0.8"/><circle cx="366" cy="304" r="1"/><circle cx="302" cy="700" r="0.8"/><circle cx="66" cy="409" r="0.8"/><circle cx="152" cy="540" r="0.8"/><circle cx="25" cy="435" r="1.3"/><circle cx="46" cy="362" r="1.3"/><circle cx="349" cy="404" r="0.8"/><circle cx="169" cy="365" r="1"/><circle cx="82" cy="737" r="1"/><circle cx="321" cy="766" r="0.8"/><circle cx="154" cy="702" r="0.8"/><circle cx="231" cy="369" r="0.8"/><circle cx="132" cy="460" r="1.3"/></g></svg>
   <main>
     <header>
-      <h1>Kartenkosmos</h1>
+      <button class="round back" id="zurueck" aria-label="Zurück zu den Bereichen" onclick="zurueck()" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
+      </button>
+      <h1 id="titel">Kartenkosmos</h1>
       <button class="round reload" aria-label="Seite aktualisieren" onclick="reloadAll(this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9L20 8.5" /><path d="M20 3.5v5h-5" /></svg>
       </button>
@@ -81,38 +98,38 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 7h8M18 7h2M4 17h2M12 17h8" /><circle cx="15" cy="7" r="2.5" /><circle cx="9" cy="17" r="2.5" /></svg>
       </button>
     </header>
-    <nav class="himmel" aria-label="Spiele">
-      <a class="spiel c-wizard" href="wizard/">
+    <nav class="kats" id="kats" aria-label="Bereiche"></nav>
+    <nav class="himmel" id="spiele" aria-label="Spiele">
+      <a class="spiel c-wizard" href="wizard/" data-kat="bloecke">
         <svg viewBox="-6 -8 152 138" aria-hidden="true"><g class="figur"><path d="M33 88 Q42 58 58 30 Q66 14 92 16 Q104 18 106 30 Q94 26 88 34 Q84 40 90 54 L106 90 Z"/><path class="t" d="M8 96 Q40 76 70 82 Q106 76 132 96 Q110 112 70 112 Q30 112 8 96 Z"/><path class="h" d="M37 76 Q68 86 100 75 L105 88 Q68 98 33 88 Z"/><path class="h" d="M70 40 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/></g><path class="linie" d="M8 96 L33 86 L44 58 L62 24 L92 16 L106 30 L88 36 L94 62 L105 87 L132 96 L102 110 L40 110 L8 96"/><path class="weg" d="M8 96 L33 86 L44 58 L62 24 L92 16 L106 30 L88 36 L94 62 L105 87 L132 96 L102 110 L40 110 L8 96"/>
           <path class="stern" data-i="0" d="M8 89 L10.0 94.0 L15 96 L10.0 98.0 L8 103 L6.0 98.0 L1 96 L6.0 94.0 Z"/><path class="stern" data-i="1" d="M33 81 L34.4 84.6 L38 86 L34.4 87.4 L33 91 L31.6 87.4 L28 86 L31.6 84.6 Z"/><path class="stern" data-i="2" d="M44 53 L45.4 56.6 L49 58 L45.4 59.4 L44 63 L42.6 59.4 L39 58 L42.6 56.6 Z"/><path class="stern" data-i="3" d="M62 17 L64.0 22.0 L69 24 L64.0 26.0 L62 31 L60.0 26.0 L55 24 L60.0 22.0 Z"/><path class="stern" data-i="4" d="M92 11 L93.4 14.6 L97 16 L93.4 17.4 L92 21 L90.6 17.4 L87 16 L90.6 14.6 Z"/><path class="stern" data-i="5" d="M106 25 L107.4 28.6 L111 30 L107.4 31.4 L106 35 L104.6 31.4 L101 30 L104.6 28.6 Z"/><path class="stern" data-i="6" d="M88 29 L90.0 34.0 L95 36 L90.0 38.0 L88 43 L86.0 38.0 L81 36 L86.0 34.0 Z"/><path class="stern" data-i="7" d="M94 57 L95.4 60.6 L99 62 L95.4 63.4 L94 67 L92.6 63.4 L89 62 L92.6 60.6 Z"/><path class="stern" data-i="8" d="M105 82 L106.4 85.6 L110 87 L106.4 88.4 L105 92 L103.6 88.4 L100 87 L103.6 85.6 Z"/><path class="stern" data-i="9" d="M132 89 L134.0 94.0 L139 96 L134.0 98.0 L132 103 L130.0 98.0 L125 96 L130.0 94.0 Z"/><path class="stern" data-i="10" d="M102 105 L103.4 108.6 L107 110 L103.4 111.4 L102 115 L100.6 111.4 L97 110 L100.6 108.6 Z"/><path class="stern" data-i="11" d="M40 105 L41.4 108.6 L45 110 L41.4 111.4 L40 115 L38.6 111.4 L35 110 L38.6 108.6 Z"/></svg>
         <span class="name">Wizard Block</span><span class="desc">Ansagen, Stiche, Rangliste</span>
       </a>
-      <a class="spiel c-arschmallows" href="arschmallows/">
+      <a class="spiel c-arschmallows" href="arschmallows/" data-kat="merk">
         <svg viewBox="-6 -8 152 138" aria-hidden="true"><g class="figur"><path class="s" d="M66 96 L122 118" /><path d="M34 34 Q36 20 52 20 L82 18 Q98 18 100 34 L104 84 Q104 100 88 100 Q78 100 71 92 Q64 102 52 102 Q36 102 34 86 Z"/><path class="h" d="M42 34 Q44 27 54 27 L60 27 L58 34 Q48 34 44 42 Z"/><circle class="k" cx="56" cy="52" r="4"/><circle class="k" cx="80" cy="51" r="4"/><path class="kl" d="M60 64 Q69 72 78 63"/></g><path class="linie" d="M34 36 L52 20 L82 18 L100 34 L104 84 L88 100 L71 92 L52 102 L34 86 L34 36"/><path class="weg" d="M34 36 L52 20 L82 18 L100 34 L104 84 L88 100 L71 92 L52 102 L34 86 L34 36"/>
           <path class="stern" data-i="0" d="M34 29 L36.0 34.0 L41 36 L36.0 38.0 L34 43 L32.0 38.0 L27 36 L32.0 34.0 Z"/><path class="stern" data-i="1" d="M52 15 L53.4 18.6 L57 20 L53.4 21.4 L52 25 L50.6 21.4 L47 20 L50.6 18.6 Z"/><path class="stern" data-i="2" d="M82 13 L83.4 16.6 L87 18 L83.4 19.4 L82 23 L80.6 19.4 L77 18 L80.6 16.6 Z"/><path class="stern" data-i="3" d="M100 27 L102.0 32.0 L107 34 L102.0 36.0 L100 41 L98.0 36.0 L93 34 L98.0 32.0 Z"/><path class="stern" data-i="4" d="M104 79 L105.4 82.6 L109 84 L105.4 85.4 L104 89 L102.6 85.4 L99 84 L102.6 82.6 Z"/><path class="stern" data-i="5" d="M88 95 L89.4 98.6 L93 100 L89.4 101.4 L88 105 L86.6 101.4 L83 100 L86.6 98.6 Z"/><path class="stern" data-i="6" d="M71 85 L73.0 90.0 L78 92 L73.0 94.0 L71 99 L69.0 94.0 L64 92 L69.0 90.0 Z"/><path class="stern" data-i="7" d="M52 97 L53.4 100.6 L57 102 L53.4 103.4 L52 107 L50.6 103.4 L47 102 L50.6 100.6 Z"/><path class="stern" data-i="8" d="M34 81 L35.4 84.6 L39 86 L35.4 87.4 L34 91 L32.6 87.4 L29 86 L32.6 84.6 Z"/></svg>
         <span class="name">Arschmallows</span><span class="desc">Merk-Helfer für deine Karten</span>
       </a>
-      <a class="spiel c-kniffel" href="kniffel/">
+      <a class="spiel c-kniffel" href="kniffel/" data-kat="spiele">
         <svg viewBox="-6 -8 152 138" aria-hidden="true"><g class="figur"><g transform="rotate(-12 70 64)"><rect x="28" y="22" width="84" height="84" rx="15"/><path class="h" d="M43 27 H98 Q106 27 107 35 Q100 31 92 31 H48 Q38 31 33 38 Q34 27 43 27 Z"/><g class="k"><circle cx="48" cy="42" r="7.500"/><circle cx="92" cy="42" r="7.500"/><circle cx="70" cy="64" r="7.500"/><circle cx="48" cy="86" r="7.500"/><circle cx="92" cy="86" r="7.500"/></g></g></g><path class="linie" d="M20 32 L102 14 L120 96 L38 114 L20 32 L44 47 L87 38 L70 64 L53 90 L96 81"/><path class="weg" d="M20 32 L102 14 L120 96 L38 114 L20 32 L44 47 L87 38 L70 64 L53 90 L96 81"/>
           <path class="stern" data-i="0" d="M20 25 L22.0 30.0 L27 32 L22.0 34.0 L20 39 L18.0 34.0 L13 32 L18.0 30.0 Z"/><path class="stern" data-i="1" d="M102 9 L103.4 12.6 L107 14 L103.4 15.4 L102 19 L100.6 15.4 L97 14 L100.6 12.6 Z"/><path class="stern" data-i="2" d="M120 91 L121.4 94.6 L125 96 L121.4 97.4 L120 101 L118.6 97.4 L115 96 L118.6 94.6 Z"/><path class="stern" data-i="3" d="M38 107 L40.0 112.0 L45 114 L40.0 116.0 L38 121 L36.0 116.0 L31 114 L36.0 112.0 Z"/><path class="stern" data-i="5" d="M44 42 L45.4 45.6 L49 47 L45.4 48.4 L44 52 L42.6 48.4 L39 47 L42.6 45.6 Z"/><path class="stern" data-i="6" d="M87 31 L89.0 36.0 L94 38 L89.0 40.0 L87 45 L85.0 40.0 L80 38 L85.0 36.0 Z"/><path class="stern" data-i="7" d="M70 59 L71.4 62.6 L75 64 L71.4 65.4 L70 69 L68.6 65.4 L65 64 L68.6 62.6 Z"/><path class="stern" data-i="8" d="M53 85 L54.4 88.6 L58 90 L54.4 91.4 L53 95 L51.6 91.4 L48 90 L51.6 88.6 Z"/><path class="stern" data-i="9" d="M96 74 L98.0 79.0 L103 81 L98.0 83.0 L96 88 L94.0 83.0 L89 81 L94.0 79.0 Z"/></svg>
         <span class="name">Kniffel Block</span><span class="desc">Punkteblock mit Würfeln in der App</span>
       </a>
-      <a class="spiel c-werwolf" href="werwolf/">
+      <a class="spiel c-werwolf" href="werwolf/" data-kat="spiele">
         <svg viewBox="-6 -8 152 138" aria-hidden="true"><g class="figur"><path d="M28 8 L54 32 Q70 25 86 32 L112 8 L116 54 L100 74 L85 106 Q70 114 55 106 L40 74 L24 54 Z"/><path class="k" d="M37 25 L48 37 L37 46 Z M103 25 L92 37 L103 46 Z M42 54 L63 63 L48 69 Z M98 54 L77 63 L92 69 Z M60 90 H80 L70 101 Z"/><path class="h" d="M66 65 L70 86 L74 65 L70 42 Z"/></g><path class="linie" d="M28 8 L54 32 L86 32 L112 8 L116 54 L100 74 L85 106 L55 106 L40 74 L24 54 L28 8"/><path class="weg" d="M28 8 L54 32 L86 32 L112 8 L116 54 L100 74 L85 106 L55 106 L40 74 L24 54 L28 8"/>
           <path class="stern" data-i="0" d="M28 1 L30.0 6.0 L35 8 L30.0 10.0 L28 15 L26.0 10.0 L21 8 L26.0 6.0 Z"/><path class="stern" data-i="1" d="M54 27 L55.4 30.6 L59 32 L55.4 33.4 L54 37 L52.6 33.4 L49 32 L52.6 30.6 Z"/><path class="stern" data-i="2" d="M86 27 L87.4 30.6 L91 32 L87.4 33.4 L86 37 L84.6 33.4 L81 32 L84.6 30.6 Z"/><path class="stern" data-i="3" d="M112 1 L114.0 6.0 L119 8 L114.0 10.0 L112 15 L110.0 10.0 L105 8 L110.0 6.0 Z"/><path class="stern" data-i="4" d="M116 49 L117.4 52.6 L121 54 L117.4 55.4 L116 59 L114.6 55.4 L111 54 L114.6 52.6 Z"/><path class="stern" data-i="5" d="M100 69 L101.4 72.6 L105 74 L101.4 75.4 L100 79 L98.6 75.4 L95 74 L98.6 72.6 Z"/><path class="stern" data-i="6" d="M85 99 L87.0 104.0 L92 106 L87.0 108.0 L85 113 L83.0 108.0 L78 106 L83.0 104.0 Z"/><path class="stern" data-i="7" d="M55 101 L56.4 104.6 L60 106 L56.4 107.4 L55 111 L53.6 107.4 L50 106 L53.6 104.6 Z"/><path class="stern" data-i="8" d="M40 69 L41.4 72.6 L45 74 L41.4 75.4 L40 79 L38.6 75.4 L35 74 L38.6 72.6 Z"/><path class="stern" data-i="9" d="M24 47 L26.0 52.0 L31 54 L26.0 56.0 L24 61 L22.0 56.0 L17 54 L22.0 52.0 Z"/></svg>
         <span class="name">Werwolf</span><span class="desc">Karten verteilen, Nacht und Tag leiten</span>
       </a>
-      <a class="spiel c-uno-zero" href="uno-zero/">
-        <svg viewBox="-6 -8 152 138" aria-hidden="true"><g class="figur"><g transform="rotate(10 70 62)"><rect x="33" y="8" width="74" height="108" rx="10"/><ellipse class="h" cx="70" cy="62" rx="27" ry="42" transform="rotate(24 70 62)"/><path class="k" fill-rule="evenodd" d="M70 34 Q89 34 89 62 Q89 90 70 90 Q51 90 51 62 Q51 34 70 34 Z M70 47 Q63 47 63 62 Q63 77 70 77 Q77 77 77 62 Q77 47 70 47 Z"/></g></g><path class="linie" d="M43 3 L116 15 L97 121 L24 109 L43 3"/><path class="weg" d="M43 3 L116 15 L97 121 L24 109 L43 3"/>
-          <path class="stern" data-i="0" d="M43 -4 L45.0 1.0 L50 3 L45.0 5.0 L43 10 L41.0 5.0 L36 3 L41.0 1.0 Z"/><path class="stern" data-i="1" d="M116 10 L117.4 13.6 L121 15 L117.4 16.4 L116 20 L114.6 16.4 L111 15 L114.6 13.6 Z"/><path class="stern" data-i="2" d="M97 116 L98.4 119.6 L102 121 L98.4 122.4 L97 126 L95.6 122.4 L92 121 L95.6 119.6 Z"/><path class="stern" data-i="3" d="M24 102 L26.0 107.0 L31 109 L26.0 111.0 L24 116 L22.0 111.0 L17 109 L22.0 107.0 Z"/></svg>
+      <a class="spiel c-uno-zero" href="uno-zero/" data-kat="merk">
+        <svg viewBox="-6 -8 152 138" aria-hidden="true"><g class="figur"><g transform="rotate(10 70 62)"><rect x="33" y="8" width="74" height="108" rx="10"/><rect class="t" x="39" y="14" width="62" height="96" rx="6"/><ellipse class="h" cx="70" cy="62" rx="27" ry="42" transform="rotate(24 70 62)"/><path class="k" fill-rule="evenodd" d="M70 34 Q89 34 89 62 Q89 90 70 90 Q51 90 51 62 Q51 34 70 34 Z M70 47 Q63 47 63 62 Q63 77 70 77 Q77 77 77 62 Q77 47 70 47 Z"/></g></g><path class="linie" d="M43 2 L116 15 L97 122 L24 109 L65 90 L51 73 L56 45 L75 34 L89 51 L84 79 L65 90"/><path class="weg" d="M43 2 L116 15 L97 122 L24 109 L65 90 L51 73 L56 45 L75 34 L89 51 L84 79 L65 90"/><path class="stern" data-i="0" d="M42.9 -4.6 L44.9 0.4 L49.9 2.4 L44.9 4.4 L42.9 9.4 L41.0 4.4 L35.9 2.4 L41.0 0.4 Z"/><path class="stern" data-i="1" d="M115.8 8.2 L117.8 13.3 L122.8 15.2 L117.8 17.2 L115.8 22.2 L113.9 17.2 L108.8 15.2 L113.9 13.3 Z"/><path class="stern" data-i="2" d="M97.1 114.6 L99.0 119.6 L104.1 121.6 L99.0 123.6 L97.1 128.6 L95.1 123.6 L90.1 121.6 L95.1 119.6 Z"/><path class="stern" data-i="3" d="M24.2 101.8 L26.1 106.8 L31.2 108.8 L26.1 110.7 L24.2 115.8 L22.2 110.7 L17.2 108.8 L22.2 106.8 Z"/><path class="stern" data-i="4" d="M65.1 84.6 L66.5 88.2 L70.1 89.6 L66.5 91.0 L65.1 94.6 L63.7 91.0 L60.1 89.6 L63.7 88.2 Z"/><path class="stern" data-i="5" d="M51.4 67.9 L52.8 71.5 L56.4 72.9 L52.8 74.3 L51.4 77.9 L50.0 74.3 L46.4 72.9 L50.0 71.5 Z"/><path class="stern" data-i="6" d="M56.2 40.4 L57.6 44.0 L61.2 45.4 L57.6 46.8 L56.2 50.4 L54.8 46.8 L51.2 45.4 L54.8 44.0 Z"/><path class="stern" data-i="7" d="M74.9 29.4 L76.3 33.0 L79.9 34.4 L76.3 35.8 L74.9 39.4 L73.5 35.8 L69.9 34.4 L73.5 33.0 Z"/><path class="stern" data-i="8" d="M88.6 46.1 L90.0 49.7 L93.6 51.1 L90.0 52.5 L88.6 56.1 L87.2 52.5 L83.6 51.1 L87.2 49.7 Z"/><path class="stern" data-i="9" d="M83.8 73.6 L85.2 77.2 L88.8 78.6 L85.2 80.0 L83.8 83.6 L82.4 80.0 L78.8 78.6 L82.4 77.2 Z"/></svg>
         <span class="name">Uno Zero</span><span class="desc">Auslage im Blick, Punkte, Tipps</span>
       </a>
-      <a class="spiel c-bloops" href="bloops/">
+      <a class="spiel c-bloops" href="bloops/" data-kat="merk">
         <svg viewBox="-6 -8 152 138" aria-hidden="true"><g class="figur"><path d="M30 64 Q44 28 82 30 Q118 34 126 64 Q116 98 80 98 Q44 98 30 64 Z"/><path d="M38 64 L8 38 Q4 64 10 92 Z"/><path d="M64 33 Q70 12 92 12 Q86 22 92 32 Z"/><circle class="h" cx="96" cy="54" r="13"/><circle class="k" cx="100" cy="55" r="6"/><ellipse class="k" cx="113" cy="76" rx="6" ry="8"/><path class="kl" d="M66 56 Q74 68 64 80"/></g><path class="linie" d="M8 38 L36 60 L48 40 L66 32 L92 12 L92 32 L118 44 L126 64 L108 92 L80 98 L48 90 L34 68 L10 92 L8 38"/><path class="weg" d="M8 38 L36 60 L48 40 L66 32 L92 12 L92 32 L118 44 L126 64 L108 92 L80 98 L48 90 L34 68 L10 92 L8 38"/>
           <path class="stern" data-i="0" d="M8 31 L10.0 36.0 L15 38 L10.0 40.0 L8 45 L6.0 40.0 L1 38 L6.0 36.0 Z"/><path class="stern" data-i="1" d="M36 55 L37.4 58.6 L41 60 L37.4 61.4 L36 65 L34.6 61.4 L31 60 L34.6 58.6 Z"/><path class="stern" data-i="2" d="M48 35 L49.4 38.6 L53 40 L49.4 41.4 L48 45 L46.6 41.4 L43 40 L46.6 38.6 Z"/><path class="stern" data-i="3" d="M66 25 L68.0 30.0 L73 32 L68.0 34.0 L66 39 L64.0 34.0 L59 32 L64.0 30.0 Z"/><path class="stern" data-i="4" d="M92 7 L93.4 10.6 L97 12 L93.4 13.4 L92 17 L90.6 13.4 L87 12 L90.6 10.6 Z"/><path class="stern" data-i="5" d="M92 27 L93.4 30.6 L97 32 L93.4 33.4 L92 37 L90.6 33.4 L87 32 L90.6 30.6 Z"/><path class="stern" data-i="6" d="M118 37 L120.0 42.0 L125 44 L120.0 46.0 L118 51 L116.0 46.0 L111 44 L116.0 42.0 Z"/><path class="stern" data-i="7" d="M126 59 L127.4 62.6 L131 64 L127.4 65.4 L126 69 L124.6 65.4 L121 64 L124.6 62.6 Z"/><path class="stern" data-i="8" d="M108 87 L109.4 90.6 L113 92 L109.4 93.4 L108 97 L106.6 93.4 L103 92 L106.6 90.6 Z"/><path class="stern" data-i="9" d="M80 91 L82.0 96.0 L87 98 L82.0 100.0 L80 105 L78.0 100.0 L73 98 L78.0 96.0 Z"/><path class="stern" data-i="10" d="M48 85 L49.4 88.6 L53 90 L49.4 91.4 L48 95 L46.6 91.4 L43 90 L46.6 88.6 Z"/><path class="stern" data-i="11" d="M34 63 L35.4 66.6 L39 68 L35.4 69.4 L34 73 L32.6 69.4 L29 68 L32.6 66.6 Z"/><path class="stern" data-i="12" d="M10 85 L12.0 90.0 L17 92 L12.0 94.0 L10 99 L8.0 94.0 L3 92 L8.0 90.0 Z"/></svg>
         <span class="name">Bloops</span><span class="desc">Verdeckte Karten merken, kontern</span>
       </a>
-      <a class="spiel c-imposter" href="imposter/">
+      <a class="spiel c-imposter" href="imposter/" data-kat="spiele">
         <svg viewBox="-6 -8 152 138" aria-hidden="true"><g class="figur"><path class="h" d="M44 62 L10 112 Q70 130 130 112 L96 62 Z"/><path class="kl" d="M70 4 V24"/><path class="k" d="M62 20 H78 V30 H62 Z"/><path d="M62 28 H78 Q106 34 114 62 H26 Q34 34 62 28 Z"/><path class="t" d="M26 57 H114 V64 H26 Z"/><path class="m" d="M46 104 L51 92 H66 L69 89 H82 L85 92 H89 L94 104 Z"/></g><path class="linie" d="M70 4 L70 24 L44 36 L26 62 L10 112 L130 112 L114 62 L96 36 L70 24"/><path class="weg" d="M70 4 L70 24 L44 36 L26 62 L10 112 L130 112 L114 62 L96 36 L70 24"/>
           <path class="stern" data-i="0" d="M70 -3 L72 2 L77 4 L72 6 L70 11 L68 6 L63 4 L68 2 Z"/><path class="stern" data-i="1" d="M70 19 L71.4 22.6 L75 24 L71.4 25.4 L70 29 L68.6 25.4 L65 24 L68.6 22.6 Z"/><path class="stern" data-i="2" d="M44 31 L45.4 34.6 L49 36 L45.4 37.4 L44 41 L42.6 37.4 L39 36 L42.6 34.6 Z"/><path class="stern" data-i="3" d="M26 55 L28 60 L33 62 L28 64 L26 69 L24 64 L19 62 L24 60 Z"/><path class="stern" data-i="4" d="M10 107 L11.4 110.6 L15 112 L11.4 113.4 L10 117 L8.6 113.4 L5 112 L8.6 110.6 Z"/><path class="stern" data-i="5" d="M130 107 L131.4 110.6 L135 112 L131.4 113.4 L130 117 L128.6 113.4 L125 112 L128.6 110.6 Z"/><path class="stern" data-i="6" d="M114 55 L116 60 L121 62 L116 64 L114 69 L112 64 L107 62 L112 60 Z"/><path class="stern" data-i="7" d="M96 31 L97.4 34.6 L101 36 L97.4 37.4 L96 41 L94.6 37.4 L91 36 L94.6 34.6 Z"/></svg>
         <span class="name">Imposter</span><span class="desc">Alle kennen das Wort, nur einer nicht</span>
@@ -129,13 +146,54 @@
         <button data-mode="light">Hell</button>
         <button data-mode="dark">Dunkel</button>
       </div>
+      <div class="label" style="margin-top: 16px" id="zoomlabel">Zoomen mit zwei Fingern</div>
+      <div class="theme zoom" role="group" aria-labelledby="zoomlabel">
+        <button data-zoom="0">Aus</button>
+        <button data-zoom="1">Ein</button>
+      </div>
+      <p class="hinweis">Hilft bei kleiner Schrift. Gilt für alle Spiele.</p>
+      <div class="label" style="margin-top: 16px" id="partienlabel">Partien</div>
+      <button class="aktion" id="beenden" aria-describedby="beendenhinweis" onclick="beendenFragen()">Alle laufenden Partien beenden</button>
+      <div class="frage" id="beendenfrage" hidden>
+        <p id="beendentext"></p>
+        <div class="theme"><button onclick="beendenAbbruch()">Abbrechen</button><button aria-pressed="true" onclick="beendenJa()">Beenden</button></div>
+      </div>
+      <p class="hinweis" id="beendenhinweis">Für Wizard und Kniffel. Sie werden gespeichert und stehen dann unter „Beendet“, nichts wird gelöscht.</p>
     </div>
   </div>
   <script>
-    var themeButtons = document.querySelectorAll(".theme button");
+    var themeButtons = document.querySelectorAll(".theme button[data-mode]");
     function showTheme() { themeButtons.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.mode === kkTheme.get()); }); }
     themeButtons.forEach(function (b) { b.onclick = function () { kkTheme.set(b.dataset.mode); showTheme(); }; });
     showTheme();
+    // ── Laufende Partien beenden ── einzige Stelle, an der das Startmenü Spielstände schreibt: nur wenn du es bestätigst,
+    // und nur das Feld „beendet“ bei Wizard und Kniffel. Punkte und Runden bleiben unverändert.
+    var PARTIEN = [
+      { key: "wizard-block-2-v1", kat: "bloecke", offen: function (g) { return g.rounds.filter(function (r) { return r && r.done; }).length < wizardRounds(g) && !g.beendet; } },
+      { key: "kniffel-block-2-v1", kat: "spiele", offen: function (g) { var f = function (sh) { return Object.keys(sh).filter(function (k) { return k !== "extra" && sh[k] != null; }).length; }; return g.sheets.reduce(function (a, sh) { return a + f(sh); }, 0) < g.players.length * 13 && !g.beendet; } }
+    ];
+    function imBereich(p) { var k = currentKat(); return !k || p.kat === k; } // Startseite: alle Bereiche, im Bereich nur dessen Partien
+    function offenePartien() { var n = 0; PARTIEN.filter(imBereich).forEach(function (p) { var s = read(p.key); if (s && Array.isArray(s.games)) try { n += s.games.filter(p.offen).length; } catch (e) {} }); return n; }
+    function beendenFragen() {
+      var n = offenePartien(), t = document.getElementById("beendentext");
+      if (!n) { t.textContent = currentKat() ? "In diesem Bereich läuft gerade keine Partie." : "Es läuft gerade keine Partie."; document.querySelector("#beendenfrage .theme button:last-child").hidden = true; }
+      else { t.textContent = (n === 1 ? "1 Partie wird" : n + " Partien werden") + (currentKat() ? " in diesem Bereich" : "") + " beendet und gespeichert."; document.querySelector("#beendenfrage .theme button:last-child").hidden = false; }
+      document.getElementById("beendenfrage").hidden = false; document.getElementById("beenden").hidden = true;
+    }
+    function beendenAbbruch() { document.getElementById("beendenfrage").hidden = true; document.getElementById("beenden").hidden = false; }
+    function beendenJa() {
+      PARTIEN.filter(imBereich).forEach(function (p) {
+        var s = read(p.key); if (!s || !Array.isArray(s.games)) return;
+        var geaendert = false;
+        s.games.forEach(function (g) { try { if (p.offen(g)) { g.beendet = true; geaendert = true; } } catch (e) {} });
+        if (geaendert) try { localStorage.setItem(p.key, JSON.stringify(s)); } catch (e) {}
+      });
+      beendenAbbruch(); showRunning();
+    }
+    var zoomButtons = document.querySelectorAll(".zoom button");
+    function showZoom() { zoomButtons.forEach(function (b) { b.setAttribute("aria-pressed", (b.dataset.zoom === "1") === kkTheme.zoomGet()); }); }
+    zoomButtons.forEach(function (b) { b.onclick = function () { kkTheme.zoomSet(b.dataset.zoom === "1"); showZoom(); }; });
+    showZoom();
     // Lädt Startmenü, alle Spiele und Bilder frisch vom Server, statt die gemerkten Kopien zu nehmen.
     // Spielstände bleiben erhalten (die liegen im localStorage).
     function reloadAll(btn) {
@@ -163,7 +221,7 @@
     var RUNNING = {
       wizard: function () {
         var s = read("wizard-block-2-v1"), done = function (g) { return g.rounds.filter(function (r) { return r && r.done; }).length; };
-        var g = s && newestOpen(s.games, function (g) { return done(g) < wizardRounds(g); });
+        var g = s && newestOpen(s.games, function (g) { return done(g) < wizardRounds(g) && !g.beendet; });
         return g && { state: "Runde " + (done(g) + 1) + " von " + wizardRounds(g) + " · " + g.name, part: done(g) / wizardRounds(g), hash: "#spiel=" + g.id };
       },
       kniffel: function () {
@@ -171,7 +229,7 @@
         // 13 Felder pro Spieler; „extra“ (Zusatz-Kniffel) ist kein Feld
         var filled = function (sh) { return Object.keys(sh).filter(function (k) { return k !== "extra" && sh[k] != null; }).length; };
         var sum = function (g) { return g.sheets.reduce(function (a, sh) { return a + filled(sh); }, 0); };
-        var g = s && newestOpen(s.games, function (g) { return sum(g) < g.players.length * 13; });
+        var g = s && newestOpen(s.games, function (g) { return sum(g) < g.players.length * 13 && !g.beendet; });
         return g && { state: "Runde " + (Math.min.apply(null, g.sheets.map(filled)) + 1) + " von 13 · " + g.name, part: sum(g) / (g.players.length * 13), hash: "#spiel=" + g.id };
       },
       werwolf: function () {
@@ -213,6 +271,7 @@
         try { run = RUNNING[id](); } catch (e) {} // unlesbarer Spielstand: Sternbild bleibt normal nutzbar
         t.classList.toggle("an", !!run);
         desc.textContent = run ? run.state : t.dataset.desc;
+        if (t.hidden) { if (run) open.push({ id: id, name: t.querySelector(".name").textContent, run: run }); return; }
         var way = t.querySelector(".weg"), stars = t.querySelectorAll(".stern"), len = way.getTotalLength();
         var part = run ? Math.min(1, Math.max(0.08, run.part || 0)) : 0;
         way.style.strokeDasharray = len * part + " " + len;
@@ -222,6 +281,7 @@
         stars.forEach(function (s) { s.classList.toggle("hell", !!run && at[+s.dataset.i] <= len * part + 0.5); });
         if (run) open.push({ id: id, name: t.querySelector(".name").textContent, run: run });
       });
+      standAnzeigen(open);
       var last = lastGame();
       open.sort(function (a, b) { return (b.id === last) - (a.id === last); });
       var dock = document.getElementById("weiter"); dock.textContent = "";
@@ -240,7 +300,60 @@
       var a = e.target.closest("a[data-id]");
       if (a) try { localStorage.setItem(LAST, a.dataset.id); } catch (err) {}
     });
-    window.addEventListener("pageshow", showRunning);
+    // ── Bereiche ── Startseite zeigt Bereiche, ein Tipp zeigt dessen Spiele. Neue Spiele: data-kat setzen, neuen Bereich hier eintragen.
+    var KATS = [
+      { id: "bloecke", name: "Blöcke" },
+      { id: "spiele", name: "Spiele" },
+      { id: "merk", name: "Merkhilfen" }
+    ];
+    function currentKat() { var h = location.hash.replace("#", ""); return KATS.some(function (k) { return k.id === h; }) ? h : ""; }
+    function bauBereiche() {
+      var nav = document.getElementById("kats");
+      KATS.forEach(function (k) {
+        var games = [].slice.call(document.querySelectorAll('.spiel[data-kat="' + k.id + '"]'));
+        if (!games.length) return;
+        var a = document.createElement("a"); a.className = "kat"; a.href = "#" + k.id; a.dataset.kat = k.id;
+        var fig = document.createElement("span"); fig.className = "figuren";
+        games.forEach(function (g) {
+          var m = document.createElement("span"); m.className = "mini " + g.className.split(" ").filter(function (c) { return c.indexOf("c-") === 0; }).join(" ");
+          m.appendChild(g.querySelector("svg").cloneNode(true)); fig.appendChild(m);
+        });
+        var n = document.createElement("span"); n.className = "name"; n.textContent = k.name;
+        var d = document.createElement("span"); d.className = "desc"; d.textContent = games.map(function (g) { return g.querySelector(".name").textContent; }).join(", ");
+        var st = document.createElement("span"); st.className = "stand"; st.hidden = true;
+        a.appendChild(fig); a.appendChild(n); a.appendChild(d); a.appendChild(st); nav.appendChild(a);
+        a.addEventListener("click", function (e) { e.preventDefault(); history.pushState({ kat: 1 }, "", "#" + k.id); zeigeAnsicht(); });
+      });
+    }
+    function zeigeAnsicht() {
+      var kat = currentKat(), info = KATS.filter(function (k) { return k.id === kat; })[0], z = 0;
+      document.getElementById("kats").hidden = !!kat;
+      document.getElementById("spiele").hidden = !kat;
+      document.getElementById("zurueck").hidden = !kat;
+      document.getElementById("beenden").textContent = kat ? "Laufende Partien in diesem Bereich beenden" : "Alle laufenden Partien beenden";
+      document.getElementById("beendenhinweis").textContent = kat ? "Nur die Partien dieses Bereichs. Sie werden gespeichert, nichts wird gelöscht." : "Alle Bereiche: Wizard und Kniffel. Sie werden gespeichert und stehen dann unter „Beendet“, nichts wird gelöscht.";
+      document.getElementById("titel").textContent = info ? info.name : "Kartenkosmos";
+      document.getElementById("spiele").setAttribute("aria-label", info ? info.name : "Spiele");
+      document.querySelectorAll(".spiel").forEach(function (t) {
+        var da = !!kat && t.dataset.kat === kat; t.hidden = !da; // auf der Startseite zeigen nur die Bereiche etwas
+        t.classList.toggle("z2", da && z++ % 2 === 1);
+      });
+      showRunning();
+    }
+    function zurueck() {
+      if (history.state && history.state.kat) history.back();
+      else { history.replaceState(null, "", location.pathname + location.search); zeigeAnsicht(); }
+    }
+    function standAnzeigen(open) {
+      document.querySelectorAll(".kat").forEach(function (a) {
+        var namen = open.filter(function (o) { var t = document.querySelector('.spiel[data-id="' + o.id + '"]'); return t && t.dataset.kat === a.dataset.kat; }).map(function (o) { return o.name; });
+        var st = a.querySelector(".stand"); st.hidden = !namen.length;
+        st.textContent = namen.length ? (namen.length === 1 ? "Läuft: " + namen[0] : namen.length + " Partien laufen") : "";
+      });
+    }
+    window.addEventListener("popstate", zeigeAnsicht);
+    bauBereiche();
+    window.addEventListener("pageshow", zeigeAnsicht);
     function openSettings(open) {
       document.getElementById("settings").classList.toggle("open", open);
       (open ? document.querySelector(".panel-head button") : document.querySelector("header .round:last-child")).focus({ preventScroll: true });

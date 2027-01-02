@@ -27,7 +27,9 @@ Kartenkosmos ist eine Web-App für Familie und Freunde am Spieltisch: abends, am
 
 - Jedes Spiel ist genau eine `index.html` mit React und Babel über CDN. Kein Build, keine Pakete.
 - `theme.js` setzt `data-theme` auf `light` oder `dark`. Jede Farbe braucht beide Fassungen. `--bg` muss eine einfache Farbe sein, daraus wird die Statusleiste gefärbt.
-- Das Startmenü liest die Spielstände nur und schreibt sie nie.
+- Das Startmenü liest die Spielstände nur. **Einzige Ausnahme:** „Laufende Partien beenden“ in den Startseiten-Einstellungen setzt, nach Bestätigung, bei Wizard und Kniffel das Feld `beendet` auf `true`. Punkte und Runden bleiben. Beendete Partien stehen in der Spieleliste unter „Beendet“ und erscheinen nicht mehr bei „Weiterspielen“. Jedes Spiel mit mehreren gespeicherten Partien braucht dasselbe Feld und „Partie beenden“ in seinem Info-Reiter.
+- `kartenkosmos-zoom` (`1` = Zoomen erlaubt, Standard aus) steht in `theme.js` und gilt für alle Spiele.
+- Die Startseite zeigt drei Bereiche: Blöcke (Wizard), Spiele (Kniffel, Werwolf, Imposter), Merkhilfen (Arschmallows, Uno Zero, Bloops). Die Ansicht steht in der Adresse (`#merk`), damit Zurück funktioniert.
 
 ## Aussehen
 
@@ -51,6 +53,7 @@ Prüffrage: *Würde das genauso zu einem anderen Spiel passen? Dann ist es zu be
 - Startmenü oder Zurück links oben, Einstellungen rechts oben, Hauptknopf unten.
 - Leseschrift ist Alegreya Sans. Die eigene Schrift (Klasse `.titel`) nur für große Überschriften, nie für Spielernamen.
 - Nachfragen und Einstellungen kommen als Blatt von unten, mit rundem Schließen-Knopf.
+- **Einstellungen sind in allen Spielen gleich aufgebaut.** Bevor du die Einstellungen eines neuen Spiels baust, sieh dir die aller bestehenden Spiele an und übernimm Aufbau, Reihenfolge und Wortlaut gleicher Punkte. Spiele mit Spielern haben „Standardspieler“ (erscheinen bei „Neues Spiel“ zum Antippen) an derselben Stelle wie die anderen. Nur was es in einem Spiel wirklich nicht gibt, entfällt (zum Beispiel „Vergesslichkeit“ gibt es nur bei Arschmallows). Bei Unsicherheit dem Besitzer kurz zeigen.
 - Symbole als SVG zeichnen, keine Emojis in der Oberfläche. Ausnahme: 💨 ist bei Arschmallows ein gespeicherter Wert und muss bleiben.
 - Pro Bildschirm nur eine auffällige Sache. Kisten nur, wo sie wirklich etwas zusammenfassen.
 - Bewegung nur, wenn sie etwas erklärt, unter 300 ms. „Bewegung reduzieren“ schaltet sie ab.
@@ -73,6 +76,7 @@ Muss stimmen:
    - Farben als Klasse `.c-spielname`
    - Link `<a class="spiel c-spielname" href="spielname/">` mit gezeichneter Figur, `.linie`, `.weg`, Sternen (`.stern` mit `data-i`), `.name` und `.desc`
    - Eintrag in `RUNNING`, damit „Weiterspielen“ funktioniert. Der Name muss dem Ordner entsprechen.
+   - Bereich: `data-kat="..."` am Link. Die Startseite zeigt Bereiche (Blöcke, Spiele, Merkhilfen), ein Tipp zeigt deren Spiele. Passt das neue Spiel klar in einen Bereich, ordne es selbst zu. Passt es in keinen, überlege selbst, ob ein neuer Bereich sinnvoll ist, und trag ihn in `KATS` im Skript des Startmenüs ein. Frag den Besitzer nur, wenn du wirklich unsicher bist.
 5. Spiel in `README.md`, in der Beschreibung in `manifest.webmanifest` und in den Tabellen dieser Datei ergänzen.
 6. Prüfen, dass das Startmenü mit einem Spiel mehr noch gut aussieht.
 
