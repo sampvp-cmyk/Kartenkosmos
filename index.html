@@ -17,6 +17,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Federant&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    /* Knöpfe, Karten und Kacheln dürfen beim langen Halten nicht markiert oder kopiert werden; Eingabefelder bleiben normal */
+    body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    input, textarea { -webkit-user-select: text; user-select: text; }
     /* Sternkarte: Blaupause im Dunkeln, gedruckte Karte im Hellen. Gold leuchtet nur, wo ein Spiel läuft. */
     :root { --bg: #0d2b42; --feld: #163a55; --line: #cfe3ee33; --netz: #cfe3ee1f; --text: #eef4f2; --dim: #a9c3d1; --stern: #8fb0c2; --gold: #ffd66e; --knopf: #ffd66e; --on: #1c2a33; --kante: #b98a24; }
     :root[data-theme="light"] { --bg: #e2eaec; --feld: #f3f7f7; --line: #12344d3d; --netz: #12344d1c; --text: #12344d; --dim: #46637a; --stern: #6d8a9d; --gold: #a86a00; --knopf: #12466b; --on: #ffffff; --kante: #0a2b44; }
@@ -73,7 +76,7 @@
     .panel-head { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; margin-bottom: 12px; }
     .panel-head b { grid-column: 2; text-align: center; font-size: 19px; }
     .aktion { width: 100%; height: 50px; border: none; border-radius: 8px; background: var(--feld); color: var(--text); font: inherit; font-weight: 500; cursor: pointer; }
-    .frage p { margin: 12px 0 8px; }
+    .panel .satz { margin: 4px 0 18px; text-align: center; line-height: 1.35; }
     .hinweis { margin-top: 8px; color: var(--dim); font-size: 15px; }
     .label { color: var(--dim); font-size: 16px; font-weight: 500; margin-bottom: 8px; }
     .theme { display: flex; gap: 6px; }
@@ -154,11 +157,14 @@
       <p class="hinweis">Hilft bei kleiner Schrift. Gilt für alle Spiele.</p>
       <div class="label" style="margin-top: 16px" id="partienlabel">Partien</div>
       <button class="aktion" id="beenden" aria-describedby="beendenhinweis" onclick="beendenFragen()">Alle laufenden Partien beenden</button>
-      <div class="frage" id="beendenfrage" hidden>
-        <p id="beendentext"></p>
-        <div class="theme"><button id="beendennein" onclick="beendenAbbruch()">Abbrechen</button><button aria-pressed="true" onclick="beendenJa()">Beenden</button></div>
-      </div>
       <p class="hinweis" id="beendenhinweis">Für alle Spiele. Sie werden gespeichert, nichts wird gelöscht. Wizard und Kniffel stehen dann unter „Beendet“, bei den anderen verschwindet „Weiterspielen“.</p>
+    </div>
+  </div>
+  <div class="overlay" id="beendenblatt" style="z-index: 30" onclick="if (event.target === this) beendenAbbruch()">
+    <div class="panel" role="dialog" aria-labelledby="beendentitel">
+      <div class="panel-head"><b id="beendentitel">Alle Partien beenden?</b><button class="round" aria-label="Schließen" onclick="beendenAbbruch()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg></button></div>
+      <p class="satz" id="beendentext"></p>
+      <div class="theme"><button id="beendennein" onclick="beendenAbbruch()">Abbrechen</button><button id="beendenja" aria-pressed="true" onclick="beendenJa()">Beenden</button></div>
     </div>
   </div>
   <script>
@@ -180,12 +186,20 @@
     function imBereich(p) { var k = currentKat(); return !k || p.kat === k; } // Startseite: alle Bereiche, im Bereich nur dessen Partien
     function offenePartien() { var n = 0; PARTIEN.filter(imBereich).forEach(function (p) { var s = read(p.key); if (s) try { n += p.offen(s).length; } catch (e) {} }); return n; }
     function beendenFragen() {
-      var n = offenePartien(), t = document.getElementById("beendentext");
-      if (!n) { document.getElementById("beendennein").textContent = "Schließen"; t.textContent = currentKat() ? "In diesem Bereich läuft gerade keine Partie." : "Es läuft gerade keine Partie."; document.querySelector("#beendenfrage .theme button:last-child").hidden = true; }
-      else { document.getElementById("beendennein").textContent = "Abbrechen"; t.textContent = (n === 1 ? "1 Partie wird" : n + " Partien werden") + (currentKat() ? " in diesem Bereich" : "") + " beendet und gespeichert."; document.querySelector("#beendenfrage .theme button:last-child").hidden = false; }
-      document.getElementById("beendenfrage").hidden = false; document.getElementById("beenden").hidden = true;
+      var n = offenePartien(), bereich = !!currentKat(), ja = document.getElementById("beendenja");
+      document.getElementById("beendentitel").textContent = bereich ? "Partien in diesem Bereich beenden?" : "Alle Partien beenden?";
+      if (!n) {
+        document.getElementById("beendentitel").textContent = "Keine Partie läuft";
+        document.getElementById("beendentext").textContent = bereich ? "In diesem Bereich läuft gerade keine Partie." : "Es läuft gerade keine Partie.";
+        document.getElementById("beendennein").textContent = "Schließen"; ja.hidden = true;
+      } else {
+        document.getElementById("beendentext").textContent = "Bist du sicher? " + (n === 1 ? "1 Partie wird" : n + " Partien werden") + (bereich ? " in diesem Bereich" : "") + " beendet und gespeichert. Es wird nichts gelöscht.";
+        document.getElementById("beendennein").textContent = "Abbrechen"; ja.hidden = false;
+      }
+      document.getElementById("beendenblatt").classList.add("open");
+      document.getElementById("beendennein").focus({ preventScroll: true });
     }
-    function beendenAbbruch() { document.getElementById("beendenfrage").hidden = true; document.getElementById("beenden").hidden = false; }
+    function beendenAbbruch() { document.getElementById("beendenblatt").classList.remove("open"); document.getElementById("beenden").focus({ preventScroll: true }); }
     function beendenJa() {
       PARTIEN.filter(imBereich).forEach(function (p) {
         var s = read(p.key); if (!s) return;
@@ -363,7 +377,7 @@
       document.getElementById("settings").classList.toggle("open", open);
       (open ? document.querySelector(".panel-head button") : document.querySelector("header .round:last-child")).focus({ preventScroll: true });
     }
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.querySelector("#settings.open")) openSettings(false); });
+    document.addEventListener("keydown", function (e) { if (e.key !== "Escape") return; if (document.querySelector("#beendenblatt.open")) beendenAbbruch(); else if (document.querySelector("#settings.open")) openSettings(false); });
   </script>
 </body>
 </html>
