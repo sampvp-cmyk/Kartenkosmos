@@ -17,6 +17,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,800&family=Staatliches&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    /* Knöpfe, Karten und Kacheln dürfen beim langen Halten nicht markiert oder kopiert werden; Eingabefelder bleiben normal */
+    body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    input, textarea { -webkit-user-select: text; user-select: text; }
     /* Spielblock auf grünem Filz: der Block ist bedrucktes Papier, eingetragen wird mit Farbstiften */
     :root { --bg: #0f2e23; --card: #18402f; --card2: #24523f; --sheet: #143728; --line: #e9f0d82e; --text: #f6f3e4; --dim: #b2c9b8;
       --gold: #f2d489; --good: #9be0a8; --bad: #ffa698; --dis-bg: #1c4434; --dis-fg: #84a392; --toggle-off: #3f6b57;
