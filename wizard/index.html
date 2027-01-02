@@ -136,7 +136,7 @@ function totals(game) {
 }
 
 const doneCount = (game) => game.rounds.filter((r) => r && r.done).length;
-const isFinished = (game) => doneCount(game) >= roundCount(game);
+const isFinished = (game) => doneCount(game) >= roundCount(game) || !!game.beendet; // beendet = von Hand beendet, Stand bleibt gespeichert
 
 // Gleichstand teilt sich den Platz, der nächste Punktestand bekommt den nächsten Platz (wie in der Vorlage).
 function ranking(game) {
@@ -283,9 +283,9 @@ function BottomBar({ children, hint, hintColor }) {
 }
 
 // Zahl zwischen zwei großen Knöpfen
-function Stepper({ value, onChange, min = 0, max }) {
+function Stepper({ value, onChange, min = 0, max, wer }) {
   const btn = (txt, d, label, dis) => (
-    <button className="druck" aria-label={label} disabled={dis} onClick={() => onChange(value + d)}
+    <button className="druck" aria-label={wer ? `${label}: ${wer}` : label} disabled={dis} onClick={() => onChange(value + d)}
       style={{ width: 46, height: 46, borderRadius: 23, border: "none", background: dis ? "var(--step-bg)" : C.card2, color: dis ? "var(--step-fg)" : C.text, fontSize: 24, fontWeight: 600, lineHeight: 1, cursor: dis ? "default" : "pointer" }}>{txt}</button>
   );
   return (
@@ -465,7 +465,7 @@ function GameOptions({ opts, setOpts, playerCount, children }) {
               <div style={{ fontWeight: 700 }}>Eigene Anzahl</div>
               <div style={{ fontSize: 15, color: C.dim }}>{customRounds} Runden</div>
             </div>
-            <Stepper value={customRounds} min={1} max={30} onChange={(v) => set({ customRounds: v, roundsMode: "custom" })} />
+            <Stepper wer="Anzahl Runden" value={customRounds} min={1} max={30} onChange={(v) => set({ customRounds: v, roundsMode: "custom" })} />
           </div>
         </Sheet>
       )}
@@ -509,14 +509,14 @@ function PlayerRows({ players, setPlayers, showDealer }) {
         <div key={i} ref={(el) => (rowRefs.current[i] = el)}
           style={{ background: drag === i ? "var(--pick)" : "transparent", boxShadow: drag === i ? `inset 0 0 0 2px ${C.gold}` : "none", transition: "background .15s" }}>
           <Row>
-            <button aria-label="Entfernen" onClick={() => setPlayers(players.filter((_, j) => j !== i))} style={{ width: 44, height: 44, margin: "0 -8px 0 -10px", border: "none", background: "transparent", color: C.dim, display: "grid", placeItems: "center", cursor: "pointer", flexShrink: 0 }}><Icon name="close" /></button>
-            <input style={textInput} autoComplete="off" placeholder={`Spieler ${i + 1}`} value={p} onChange={(e) => setPlayer(i, e.target.value)} />
+            <button aria-label={`${p.trim() || `Spieler ${i + 1}`} entfernen`} onClick={() => setPlayers(players.filter((_, j) => j !== i))} style={{ width: 44, height: 44, margin: "0 -8px 0 -10px", border: "none", background: "transparent", color: C.dim, display: "grid", placeItems: "center", cursor: "pointer", flexShrink: 0 }}><Icon name="close" /></button>
+            <input style={textInput} autoComplete="off" aria-label={`Name von Spieler ${i + 1}`} placeholder={`Spieler ${i + 1}`} value={p} onChange={(e) => setPlayer(i, e.target.value)} />
             {showDealer && p.trim() && (i === players.map((x) => x.trim()).findLastIndex(Boolean)
               ? <span style={{ fontSize: 15, fontWeight: 700, color: "var(--on)", background: C.accent, borderRadius: 8, padding: "0 11px", lineHeight: "44px" }}>Geber</span>
               : <button aria-label={`${p} als Geber`} onClick={() => makeDealer(i)}
                   style={{ fontSize: 15, height: 44, color: C.dim, background: "transparent", border: `1px solid ${C.line}`, borderRadius: 8, padding: "0 10px", cursor: "pointer" }}>Geber</button>)}
-            <span aria-label="Verschieben" role="button" onPointerDown={startDrag(i)} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}
-              style={{ touchAction: "none", cursor: drag === null ? "grab" : "grabbing", color: drag === i ? C.text : C.dim, width: 36, height: 44, marginRight: -4, display: "grid", placeItems: "center", flexShrink: 0, userSelect: "none", WebkitUserSelect: "none" }}><Icon name="grip" /></span>
+            <span aria-label={`${p.trim() || `Spieler ${i + 1}`} verschieben`} role="button" onPointerDown={startDrag(i)} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}
+              style={{ touchAction: "none", cursor: drag === null ? "grab" : "grabbing", color: drag === i ? C.text : C.dim, width: 44, height: 44, marginRight: -4, display: "grid", placeItems: "center", flexShrink: 0, userSelect: "none", WebkitUserSelect: "none" }}><Icon name="grip" /></span>
           </Row>
         </div>
       ))}
@@ -561,7 +561,7 @@ function NewGame({ defaults, onCancel, onCreate }) {
     <div style={page} className="pop">
       <TopBar left={<IconBtn label="Spiele" onClick={onCancel}><Icon name="back" /></IconBtn>} title="Neues Spiel" />
       <GameOptions opts={opts} setOpts={setOpts} playerCount={n}>
-        <Row><span style={{ color: C.dim, width: 64 }}>Name</span><input style={textInput} autoComplete="off" placeholder="z. B. Spieleabend" value={name} onChange={(e) => { setName(e.target.value); setError(""); }} /></Row>
+        <Row><span style={{ color: C.dim, width: 64 }}>Name</span><input style={textInput} autoComplete="off" aria-label="Name des Spiels" placeholder="z. B. Spieleabend" value={name} onChange={(e) => { setName(e.target.value); setError(""); }} /></Row>
       </GameOptions>
 
       {favorites.length > 0 && (
@@ -665,9 +665,10 @@ function Podium({ rank }) {
 }
 
 // ── Spielübersicht ────────────────────────────────────────────────────────────
-function GameView({ game, onBack, onOpenRound, onDelete, justFinished, onEndSeen }) {
+function GameView({ game, onBack, onSettings, onOpenRound, onDelete, onEnd, justFinished, onEndSeen }) {
   const [tab, setTab] = useState("stand");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmEnd, setConfirmEnd] = useState(false);
   const total = roundCount(game);
   const rank = ranking(game);
   const nextRound = Math.min(doneCount(game), total - 1);
@@ -683,7 +684,7 @@ function GameView({ game, onBack, onOpenRound, onDelete, justFinished, onEndSeen
 
   return (
     <div style={tab === "block" ? { ...page, height: "100dvh", display: "flex", flexDirection: "column", paddingBottom: `calc(env(safe-area-inset-bottom) + ${fin ? 14 : 78}px)` } : page} className="pop">
-      <TopBar left={<IconBtn label="Spiele" onClick={onBack}><Icon name="back" /></IconBtn>} title={game.name} />
+      <TopBar left={<IconBtn label="Spiele" onClick={onBack}><Icon name="back" /></IconBtn>} title={game.name} right={<IconBtn label="Einstellungen" onClick={onSettings}><Icon name="gear" /></IconBtn>} />
 
       <div style={{ marginBottom: 16 }}>
         <Segmented value={tab} onChange={setTab} options={[{ id: "stand", name: "Stand" }, { id: "block", name: "Block" }, { id: "info", name: "Info" }]} />
@@ -733,6 +734,7 @@ function GameView({ game, onBack, onOpenRound, onDelete, justFinished, onEndSeen
             <Row last><span style={{ flex: 1 }}>Bombe und Wolke</span><span style={{ color: C.dim }}>{EDITIONS[game.edition].specials ? "an" : "aus"}</span></Row>
           </Section>
           <GuideSection />
+          {!fin && <BigButton color={C.card2} onClick={() => setConfirmEnd(true)} style={{ width: "100%", marginBottom: 10 }}>Partie beenden</BigButton>}
           <BigButton color="#a8241c" onClick={() => setConfirmDelete(true)} style={{ width: "100%" }}>Spiel löschen</BigButton>
         </>
       )}
@@ -764,6 +766,16 @@ function GameView({ game, onBack, onOpenRound, onDelete, justFinished, onEndSeen
           <div style={{ display: "flex", gap: 10 }}>
             <BigButton color="#a8241c" onClick={onDelete}>Löschen</BigButton>
             <BigButton onClick={onEndSeen}>Behalten</BigButton>
+          </div>
+        </Sheet>
+      )}
+
+      {confirmEnd && (
+        <Sheet title="Partie beenden?" onClose={() => setConfirmEnd(false)}>
+          <div style={{ color: C.dim, textAlign: "center", marginBottom: 16 }}>„{game.name}" wird gespeichert und steht dann unter „Beendet“. Die Punkte bleiben, nichts wird gelöscht.</div>
+          <div style={{ display: "flex", gap: 10 }}>
+            <BigButton color={C.card2} onClick={() => setConfirmEnd(false)}>Abbrechen</BigButton>
+            <BigButton onClick={() => { setConfirmEnd(false); onEnd(); }}>Beenden</BigButton>
           </div>
         </Sheet>
       )}
@@ -987,8 +999,8 @@ function RoundView({ game, r, onSave, onDraft, onClose }) {
               return (
                 <Row key={p} last={i === n - 1}>
                   {nameCell(p)}
-                  {secret && <button aria-label="Ansage zeigen" onClick={() => setRevealed(revealed === p ? null : p)} style={{ height: 46, minWidth: 46, padding: hidden ? "0 14px" : 0, borderRadius: 8, background: hidden ? C.card2 : "transparent", color: C.text, border: "none", fontSize: 17, fontWeight: 500, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8 }}>{hidden ? <><Icon name="eye" />Ansagen</> : <Icon name="shut" />}</button>}
-                  {!hidden && <Stepper value={rd.bids[p]} max={cards} onChange={(v) => setAt("bids", p, v)} />}
+                  {secret && <button aria-label={`Ansage zeigen: ${game.players[p]}`} onClick={() => setRevealed(revealed === p ? null : p)} style={{ height: 46, minWidth: 46, padding: hidden ? "0 14px" : 0, borderRadius: 8, background: hidden ? C.card2 : "transparent", color: C.text, border: "none", fontSize: 17, fontWeight: 500, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8 }}>{hidden ? <><Icon name="eye" />Ansagen</> : <Icon name="shut" />}</button>}
+                  {!hidden && <Stepper wer={game.players[p]} value={rd.bids[p]} max={cards} onChange={(v) => setAt("bids", p, v)} />}
                 </Row>
               );
             })}
@@ -1019,7 +1031,7 @@ function RoundView({ game, r, onSave, onDraft, onClose }) {
               return (
                 <div key={p} className="res"><Row last={i === n - 1}>
                   {nameCell(p, `sagt ${bid}`)}
-                  <Stepper value={rd.tricks[p]} max={Math.max(rd.tricks[p], rd.tricks[p] + need - trickSum)} onChange={(v) => setAt("tricks", p, v)} />
+                  <Stepper wer={game.players[p]} value={rd.tricks[p]} max={Math.max(rd.tricks[p], rd.tricks[p] + need - trickSum)} onChange={(v) => setAt("tricks", p, v)} />
                   <div style={{ minWidth: 40, textAlign: "right", fontSize: 18, fontWeight: 700, color: hit ? C.good : C.bad }}>{roundScore(rd, p) > 0 ? "+" : ""}{roundScore(rd, p)}</div>
                   {specials && (
                     <button aria-label="Wolke" onClick={() => (cloud ? update({ cloud: null }) : setCloudFor(p))}
@@ -1071,7 +1083,7 @@ function App() {
   if ((view.name === "game" || view.name === "round") && !game) return list;
 
   if (view.name === "settings")
-    return <Settings defaults={defaults} setDefaults={(d) => setState((s) => ({ ...s, defaults: d }))} onBack={() => setView({ name: "list" })} />;
+    return <Settings defaults={defaults} setDefaults={(d) => setState((s) => ({ ...s, defaults: d }))} onBack={() => setView(view.back || { name: "list" })} />;
 
   if (view.name === "new")
     return <NewGame defaults={defaults} onCancel={() => setView({ name: "list" })}
@@ -1079,7 +1091,7 @@ function App() {
 
   if (view.name === "game")
     return <GameView game={game} justFinished={view.finished} onEndSeen={() => setView({ name: "game", gameId: game.id })}
-      onBack={() => setView({ name: "list" })} onOpenRound={(r) => setView({ name: "round", gameId: game.id, round: r })}
+      onBack={() => setView({ name: "list" })} onEnd={() => updateGame(game.id, (g) => ({ ...g, beendet: true }))} onSettings={() => setView({ name: "settings", back: { name: "game", gameId: game.id } })} onOpenRound={(r) => setView({ name: "round", gameId: game.id, round: r })}
       onDelete={() => { setState((s) => ({ ...s, games: s.games.filter((g) => g.id !== game.id) })); setView({ name: "list" }); }} />;
 
   if (view.name === "round")
