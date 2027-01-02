@@ -16,6 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Chango&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-padding-bottom: 120px; } /* die feste Leiste unten darf beim Springen zu einem Knopf nichts verdecken */
     /* Lagerfeuer: Ruß und Glut, hell wie Marshmallow. */
     :root { --bg: #1f100b; --panel: #2d1912; --box: #2d1912; --btn: #45291d; --border: #ffd9b833; --text: #fff0e0; --title: #fff0e0; --t2: #dfbfa8; --t3: #c9a58e; --t4: #a07c67;
       --gold: #ffc65c; --orange-ink: #ffa96b; --green-ink: #9bdc9c; --red-ink: #ff9d8c; --green-bg: #26351f; --red-bg: #521a12; --red-border: #8a3426; --gold-bg: #ffc65c26;
@@ -100,6 +101,7 @@ const T = {
     removeField: "Feld entfernen",
     cancel: "Abbrechen",
     confirm: "OK",
+    placeHere: "Karte hier einfügen",
     placeHint: "Tippe auf ein ＋. Neue Reihen oder die extra Spalte gibt es erst, wenn alle Plätze voll sind.",
     placeCancel: "Abbrechen",
     switchTitle: (label) => `Zu ${label} wechseln?`,
@@ -127,7 +129,7 @@ const T = {
     toastRoundSaved: (n, s) => `Runde ${n} gespeichert: ${s} ✓`,
     history: "Verlauf",
     historyEmpty: "Noch keine Runden gespeichert.",
-    historyStats: (n, total, avg) => `${n} Runden · gesamt ${total} · Ø ${avg}`,
+    historyStats: (n, total, avg) => `${n} ${n === 1 ? "Runde" : "Runden"} · gesamt ${total} · Ø ${avg}`,
     roundLabel: (n) => `Runde ${n}`,
     clearHistory: "Verlauf löschen",
     clearHistoryTitle: "Verlauf löschen?",
@@ -171,6 +173,7 @@ const T = {
     removeField: "Remove Slot",
     cancel: "Cancel",
     confirm: "OK",
+    placeHere: "Place card here",
     placeHint: "Tap a ＋. New rows or the extra column only appear once every spot is filled.",
     placeCancel: "Cancel",
     switchTitle: (label) => `Switch to ${label}?`,
@@ -198,7 +201,7 @@ const T = {
     toastRoundSaved: (n, s) => `Round ${n} saved: ${s} ✓`,
     history: "History",
     historyEmpty: "No rounds saved yet.",
-    historyStats: (n, total, avg) => `${n} rounds · total ${total} · avg ${avg}`,
+    historyStats: (n, total, avg) => `${n} ${n === 1 ? "round" : "rounds"} · total ${total} · avg ${avg}`,
     roundLabel: (n) => `Round ${n}`,
     clearHistory: "Clear history",
     clearHistoryTitle: "Clear history?",
@@ -254,7 +257,7 @@ function addSide(arr, cols, side, row) {
   }
   return out;
 }
-const cardNum  = v => isNormal(v) ? parseInt(v, 10) : isFix(v) ? parseInt(fixNum(v), 10) : null;
+const cardNum  = v => { const n = isNormal(v) ? parseInt(v, 10) : isFix(v) ? parseInt(fixNum(v), 10) : null; return Number.isNaN(n) ? null : n; }; // unlesbarer Wert = wie leer, nie ein Absturz
 const fmtSigned = n => (n>0?"+":"") + n;
 
 // ── Storage ───────────────────────────────────────────────────────────────────
@@ -265,12 +268,12 @@ function loadStore() {
     if (!MODES[s.mode]) s.mode = "normal";
     if (!T[s.lang]) s.lang = "de";
     if (!Array.isArray(s.cards)) s.cards = Array(MODES[s.mode].startCards).fill(null);
-    if (typeof s.forgetChance !== "number") s.forgetChance = 0.25;
+    if (typeof s.forgetChance !== "number") s.forgetChance = 0; // Standard: nie vergessen (0 %), im Einstellungsblatt einstellbar
     if (!Array.isArray(s.history)) s.history = [];
     if (s.cols !== BASE_COLS && s.cols !== MAX_COLS) s.cols = BASE_COLS;
     return s;
   } catch {
-    return { mode:"normal", lang:"de", cards:Array(MODES.normal.startCards).fill(null), cols:BASE_COLS, forgetChance:0.25, history:[] };
+    return { mode:"normal", lang:"de", cards:Array(MODES.normal.startCards).fill(null), cols:BASE_COLS, forgetChance:0, history:[] };
   }
 }
 function saveStore(data) {
@@ -508,9 +511,9 @@ function GapSlot() {
   return <div style={{ aspectRatio:"2/3", borderRadius:10, border:"1px dashed var(--border)" }} />;
 }
 
-function PlusSlot({ onClick }) {
+function PlusSlot({ onClick, label }) {
   return (
-    <button aria-label="＋" onClick={onClick} style={{ aspectRatio:"2/3", padding:0, borderRadius:10, border:"2px dashed var(--green-ink)", background:"var(--green-bg)", display:"grid", placeItems:"center", color:"var(--green-ink)", cursor:"pointer" }}><Icon name="plus" /></button>
+    <button aria-label={label || "＋"} onClick={onClick} style={{ aspectRatio:"2/3", padding:0, borderRadius:10, border:"2px dashed var(--green-ink)", background:"var(--green-bg)", display:"grid", placeItems:"center", color:"var(--green-ink)", cursor:"pointer" }}><Icon name="plus" /></button>
   );
 }
 
@@ -700,7 +703,7 @@ const BackSwoosh = () => (
 function Card({ value, index, onClick, shaking, highest }) {
   const empty=isEmpty(value), forgot=isForgot(value), fix=isFix(value);
   const n = cardNum(value), r = n !== null ? roast(n) : null;
-  const face = !empty && !forgot;
+  const face = !empty && !forgot && r !== null;
   return (
     <div role="button" tabIndex={0} aria-label={`#${index+1}: ${n !== null ? n : forgot ? FORGOT : "?"}`} onKeyDown={e => { if (e.key === "Enter") onClick(index); }} onClick={() => onClick(index)} className={shaking?"card-shake":""} style={{ position:"relative", outline:highest?"3px solid var(--gold)":fix?"3px solid var(--green-ink)":"none", outlineOffset:2, ...(face ? { background:"#fff", border:"3px solid #fff" } : CARD_BACK), filter:forgot?"grayscale(0.7) brightness(0.8)":"none", borderRadius:10, aspectRatio:"2/3", cursor:"pointer", boxShadow:"0 3px 6px rgba(30,10,0,0.3)", userSelect:"none", overflow:"hidden" }}>
       {face ? (
@@ -715,7 +718,7 @@ function Card({ value, index, onClick, shaking, highest }) {
           <BackSwoosh />
           <div style={{ position:"absolute", top:"17%", left:0, right:0, textAlign:"center", color:"#111", lineHeight:1 }} className="titel">
             <div style={{ fontSize:"min(19px, 4.7vw)" }}>ARSCH</div>
-            <div style={{ fontSize:"min(13px, 3.1vw)", marginTop:2 }}>MALLOWS</div>
+            <div style={{ fontSize:"max(12px, min(13px, 3.1vw))", marginTop:2 }}>MALLOWS</div>
           </div>
           {forgot && <span style={{ position:"relative", top:8, display:"grid", placeItems:"center", width:46, height:46, borderRadius:23, background:"#111", color:"#fff" }}><Icon name="puff" size={28} /></span>}
         </div>
@@ -859,10 +862,10 @@ function App() {
       const key = r + ":" + c;
       const inRow = r >= 0 && r < rows, inCol = c >= 0 && c < cols;
       if (!inRow && !inCol) { cells.push(<div key={key} />); continue; }
-      if (!inRow) { cells.push(<PlusSlot key={key} onClick={() => placeCard({ type: r < 0 ? "top" : "bottom", col: c })} />); continue; }
-      if (!inCol) { cells.push(<PlusSlot key={key} onClick={() => placeCard({ type:"side", side: c < 0 ? "left" : "right", row: r })} />); continue; }
+      if (!inRow) { cells.push(<PlusSlot key={key} label={t.placeHere} onClick={() => placeCard({ type: r < 0 ? "top" : "bottom", col: c })} />); continue; }
+      if (!inCol) { cells.push(<PlusSlot key={key} label={t.placeHere} onClick={() => placeCard({ type:"side", side: c < 0 ? "left" : "right", row: r })} />); continue; }
       const idx = r*cols + c, val = idx < cards.length ? cards[idx] : GAP;
-      if (isGap(val)) cells.push(placeMode ? <PlusSlot key={key} onClick={() => placeCard({ type:"cell", idx })} /> : <GapSlot key={key} />);
+      if (isGap(val)) cells.push(placeMode ? <PlusSlot key={key} label={t.placeHere} onClick={() => placeCard({ type:"cell", idx })} /> : <GapSlot key={key} />);
       else cells.push(<Card key={key} value={val} index={idx} onClick={placeMode ? () => {} : setOpenCard} shaking={shakingIdx===idx} highest={highestIdx===idx} />);
     }
   }
