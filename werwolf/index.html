@@ -365,15 +365,80 @@ function savePrefs(p) {
 const readerOf = (prefs, g) => (prefs.last && prefs.last.created === g.created ? prefs.last.reader : null);
 const Kids = React.createContext(false);
 
-// Das Handy liest den Satz selbst vor
+// Das Handy liest den Satz vor: mit der schönen Stimme (fertige MP3-Dateien in stimmen/), Namen und fehlende Sätze mit der eingebauten Stimme
 const canSpeak = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+// STIMMEN-ANFANG (wird von stimmen-einbauen.py geschrieben)
+const STIMME = {
+ "Es wird Nacht. Alle machen die Augen zu.": "nacht_start_kinder",
+ "Alle wachen auf.": "tag_kinder",
+ "Heute stirbt niemand.": "niemand_kinder",
+ "Wer ist ein Werwolf? Redet darüber und zeigt dann alle auf einen Spieler.": "abstimmung_kinder",
+ "Die Zeit ist um. Jetzt wird abgestimmt.": "zeit_um",
+ "Heute Nacht ist niemand gestorben.": "tag_niemand",
+ "Bevor ihr abstimmt, wählt das Dorf einen Hauptmann. Seine Stimme zählt doppelt.": "hauptmann_waehlen",
+ "Amor, wach auf! Zeig auf zwei Spieler, die sich verlieben.": "kinder_amor",
+ "Wildes Kind, wach auf! Zeig auf dein Vorbild.": "kinder_wildchild",
+ "Wolfshund, wach auf! Willst du Mensch oder Wolf sein?": "kinder_wolfdog",
+ "Schwestern, wacht auf! Schaut euch an.": "kinder_sister",
+ "Brüder, wacht auf! Schaut euch an.": "kinder_brother",
+ "Beschützer, wach auf! Wen willst du beschützen?": "kinder_guard",
+ "Seherin, wach auf! Wessen Karte willst du sehen?": "kinder_seer",
+ "Fuchs, wach auf! Zeig auf einen Spieler.": "kinder_fox",
+ "Werwölfe, wacht auf! Zeigt leise auf ein Opfer.": "kinder_wolf",
+ "Weißer Werwolf, wach auf! Willst du einen Werwolf fangen?": "kinder_whitewolf",
+ "Großer böser Wolf, wach auf! Zeig auf noch ein Opfer.": "kinder_bigwolf",
+ "Hexe, wach auf! Willst du jemanden retten oder vergiften?": "kinder_witch",
+ "Flötenspieler, wach auf! Zeig auf zwei Spieler.": "kinder_piper"
+};
+// STIMMEN-ENDE
+const STIMME_TEXTE = Object.keys(STIMME).sort((a, b) => b.length - a.length);
+// Teilt einen Satz in Stücke: bekannte Sätze kommen als Datei, alles dazwischen (zum Beispiel ein Spielername) spricht die eingebaute Stimme
+function teileSatz(text) {
+  let rest = text.replace(/[„“]/g, "").replace(/\s+/g, " ").trim(), frei = "";
+  const out = [];
+  while (rest) {
+    const k = STIMME_TEXTE.find((t) => rest.startsWith(t));
+    if (k) {
+      if (frei.trim()) out.push({ text: frei.trim() });
+      frei = ""; out.push({ datei: STIMME[k], text: k }); rest = rest.slice(k.length).trimStart();
+    } else { frei += rest[0]; rest = rest.slice(1); }
+  }
+  if (frei.trim()) out.push({ text: frei.trim() });
+  return out;
+}
+let stopSpeakFn = null;
+function stopSpeak() { if (stopSpeakFn) stopSpeakFn(); stopSpeakFn = null; if (canSpeak) speechSynthesis.cancel(); }
+function sprichEingebaut(text) {
+  return new Promise((ok) => {
+    if (!canSpeak) return ok();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "de-DE"; u.rate = 0.9;
+    const v = speechSynthesis.getVoices().find((x) => /^de/i.test(x.lang));
+    if (v) u.voice = v;
+    u.onend = u.onerror = () => ok();
+    speechSynthesis.speak(u);
+  });
+}
+function spieleDatei(stuck, aktuell) {
+  return new Promise((ok) => {
+    const a = new Audio(`stimmen/${stuck.datei}.mp3`);
+    aktuell.a = a;
+    a.onended = () => ok();
+    a.onerror = () => sprichEingebaut(stuck.text).then(ok); // Datei fehlt oder geht nicht: eingebaute Stimme
+    const p = a.play();
+    if (p && p.catch) p.catch(() => sprichEingebaut(stuck.text).then(ok)); // Wiedergabe gesperrt: eingebaute Stimme
+  });
+}
 function speak(text) {
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text.replace(/[„“]/g, ""));
-  u.lang = "de-DE"; u.rate = 0.9;
-  const v = speechSynthesis.getVoices().find((x) => /^de/i.test(x.lang));
-  if (v) u.voice = v;
-  speechSynthesis.speak(u);
+  stopSpeak();
+  let aus = false; const aktuell = {};
+  stopSpeakFn = () => { aus = true; if (aktuell.a) aktuell.a.pause(); };
+  (async () => {
+    for (const st of teileSatz(text)) {
+      if (aus) return;
+      if (st.datei) await spieleDatei(st, aktuell); else await sprichEingebaut(st.text);
+    }
+  })();
 }
 
 // ── UI-Bausteine ──────────────────────────────────────────────────────────────
@@ -467,9 +532,9 @@ function Sheet({ title, onClose, children }) {
   );
 }
 
-function Toggle({ on, onChange }) {
+function Toggle({ on, onChange, label }) {
   return (
-    <button aria-pressed={on} onClick={() => onChange(!on)}
+    <button aria-pressed={on} aria-label={label} onClick={() => onChange(!on)}
       style={{ width: 52, height: 44, border: "none", padding: 0, background: "transparent", position: "relative", cursor: "pointer", flexShrink: 0 }}>
       <span style={{ position: "absolute", inset: "6px 0", borderRadius: 16, background: on ? C.good : "var(--toggle-off)", transition: "background .15s" }} />
       <span style={{ position: "absolute", top: 9, left: on ? 23 : 3, width: 26, height: 26, borderRadius: 13, background: "#fff", transition: "left .15s" }} />
@@ -651,7 +716,7 @@ function Cue({ children }) {
 function Say({ children }) {
   const kids = useContext(Kids);
   const box = useRef(null);
-  useEffect(() => () => { if (canSpeak) speechSynthesis.cancel(); }, []);
+  useEffect(() => () => stopSpeak(), []);
   return (
     <div className="sagen" style={{ marginBottom: 20 }}>
       <Cue>Laut vorlesen</Cue>
@@ -742,8 +807,8 @@ function PlayerRows({ rows, setRows, reader, setReader }) {
                   <span style={{ display: "block", fontSize: 14, lineHeight: "34px", fontWeight: on ? 700 : 500, color: on ? "var(--on)" : C.dim, background: on ? C.accent : "transparent", border: `1px solid ${on ? C.accent : C.line}`, borderRadius: 8, padding: "0 12px" }}>Leser</span>
                 </button>
               )}
-              <span aria-label="Verschieben" role="button" onPointerDown={startDrag(x.id)} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}
-                style={{ touchAction: "none", cursor: drag === null ? "grab" : "grabbing", color: drag === x.id ? C.text : C.dim, width: 40, height: 44, margin: "0 -8px 0 -4px", display: "grid", placeItems: "center", userSelect: "none", WebkitUserSelect: "none" }}><Icon name="grip" size={24} /></span>
+              <span aria-label={`${x.name.trim() || `Spieler ${i + 1}`} verschieben`} role="button" onPointerDown={startDrag(x.id)} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}
+                style={{ touchAction: "none", cursor: drag === null ? "grab" : "grabbing", color: drag === x.id ? C.text : C.dim, width: 44, height: 44, margin: "0 -8px 0 -4px", display: "grid", placeItems: "center", userSelect: "none", WebkitUserSelect: "none" }}><Icon name="grip" size={24} /></span>
             </Row>
           </div>
         );
@@ -760,7 +825,7 @@ const KidsRow = ({ prefs, setPrefs, last }) => (
   <Row last={last}>
     <Zeichen role="bear" />
     <div style={{ flex: 1 }}><div>Kinder-Modus</div><div style={{ color: C.dim, fontSize: 15, lineHeight: 1.3 }}>Auch Kinder können Leser sein: kurze Sätze, große Schrift, eins nach dem anderen – und das Handy kann vorlesen</div></div>
-    <Toggle on={prefs.kids} onChange={(kids) => setPrefs({ ...prefs, kids })} />
+    <Toggle label="Kinder-Modus" on={prefs.kids} onChange={(kids) => setPrefs({ ...prefs, kids })} />
   </Row>
 );
 
@@ -885,7 +950,7 @@ function Setup({ state, prefs, setPrefs, onCancel, onStart }) {
     <Row key={k} last={last}>
       <Zeichen role={k} ink={TEAM_INK[ROLES[k].team]} />
       <button onClick={() => setInfo(k)} style={infoBtn}>{ROLES[k].plural && ROLES[k].count ? ROLES[k].plural : ROLES[k].name}<span style={{ color: C.dim, display: "grid" }}><Icon name="info" /></span></button>
-      <Toggle on={!!r[k]} onChange={(on) => setRole(k, on ? 1 : 0)} />
+      <Toggle label={ROLES[k].name} on={!!r[k]} onChange={(on) => setRole(k, on ? 1 : 0)} />
     </Row>
   );
 
@@ -912,7 +977,7 @@ function Setup({ state, prefs, setPrefs, onCancel, onStart }) {
       <Section title="Werwölfe & Dorf" footer={auto ? "Werwölfe, Seherin, Hexe, Jäger und Amor werden automatisch passend zur Spielerzahl gewählt. Tippe auf eine Rolle für ihre Beschreibung." : "Tippe auf eine Rolle für ihre Beschreibung."}>
         <Row>
           <Zeichen role="cards" ink={C.dim} /><span style={{ flex: 1 }}>Automatisch verteilen</span>
-          <Toggle on={auto} onChange={(on) => { setAuto(on); if (!on) setPicked(r); }} />
+          <Toggle label="Automatisch verteilen" on={auto} onChange={(on) => { setAuto(on); if (!on) setPicked(r); }} />
         </Row>
         <Row>
           <Zeichen role="wolf" ink={C.bad} />
@@ -935,12 +1000,12 @@ function Setup({ state, prefs, setPrefs, onCancel, onStart }) {
         <Row>
           <Zeichen role="captain" ink={C.dim} />
           <div style={{ flex: 1 }}><div>Hauptmann wählen</div><div style={{ color: C.dim, fontSize: 15, lineHeight: 1.25 }}>Am ersten Tag gewählt, seine Stimme zählt doppelt</div></div>
-          <Toggle on={captain} onChange={setCaptain} />
+          <Toggle label="Hauptmann wählen" on={captain} onChange={setCaptain} />
         </Row>
         <Row last>
           <Zeichen role="grave" ink={C.dim} />
           <div style={{ flex: 1 }}><div>Rollen der Toten aufdecken</div><div style={{ color: C.dim, fontSize: 15, lineHeight: 1.25 }}>Beim Tod wird die Karte allen gezeigt</div></div>
-          <Toggle on={showRoles} onChange={setShowRoles} />
+          <Toggle label="Rollen der Toten aufdecken" on={showRoles} onChange={setShowRoles} />
         </Row>
       </Section>
 
@@ -1264,7 +1329,7 @@ function Night({ g, update }) {
             <Row last>
               <Zeichen role="urwolf" ink={C.bad} />
               <div style={{ flex: 1 }}><div>Urwolf infiziert {g.players[nd.victim].name}</div><div style={{ color: C.dim, fontSize: 15, lineHeight: 1.25 }}>Statt zu sterben wird das Opfer heimlich zum Werwolf (einmal pro Spiel)</div></div>
-              <Toggle on={!!nd.infect} onChange={(on) => setVictim({ infect: on })} />
+              <Toggle label={`Urwolf infiziert ${g.players[nd.victim].name}`} on={!!nd.infect} onChange={(on) => setVictim({ infect: on })} />
             </Row>
           </Section></div>
         )}
