@@ -739,7 +739,7 @@ const HOW = ["Handy reihum weitergeben – jeder schaut heimlich seine Karte an.
   "Die App prüft nach jedem Tod, ob Dorf, Werwölfe oder ein Einzelgänger gewonnen haben."];
 
 function Home({ state, onContinue, onNew, onSettings }) {
-  const g = state.game && !state.game.winner ? state.game : null;
+  const g = state.game && !state.game.winner && !state.game.beendet ? state.game : null;
   const where = g && (g.phase === "reveal" ? "Karten verteilen" : g.phase === "night" ? `Nacht ${g.night}` : g.phase === "announce" && g.announce.next === "day" ? `Morgen nach Nacht ${g.night}` : `Tag ${g.night}`);
   return (
     <div style={{ ...page, paddingBottom: `calc(env(safe-area-inset-bottom) + ${g ? 160 : 110}px)` }} className="pop">
@@ -913,7 +913,7 @@ function Setup({ state, prefs, setPrefs, onCancel, onStart }) {
   });
   const [reader, setReader] = useState(() => { const l = prefs.last, r = l && l.reader && rows.find((x) => x.name === l.reader); return r ? r.id : null; });
   const [ask, setAsk] = useState(false);
-  const running = state.game && !state.game.winner;
+  const running = state.game && !state.game.winner && !state.game.beendet;
   const everyone = cleanNames(rows);
   const readerName = (rows.find((x) => x.id === reader) || { name: "" }).name.trim() || null;
   // der Leser wird übersprungen: er bekommt keine Karte
@@ -1814,7 +1814,7 @@ function Game({ g, reader, timer, update, onHome, onNew }) {
 
 function App() {
   const [state, setState] = useState(loadState);
-  const [view, setView] = useState(() => (state.game && !state.game.winner ? "game" : "home"));
+  const [view, setView] = useState(() => (state.game && !state.game.winner && !state.game.beendet ? "game" : "home"));
 
   useEffect(() => { saveState(state); }, [state]);
   const dark = view === "game" && !!state.game && state.game.phase === "night";
