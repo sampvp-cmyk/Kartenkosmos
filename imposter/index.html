@@ -457,7 +457,7 @@ function Start({ game, onWeiter, onNeu, onGear }) {
   return (
     <div className="seite ganz">
       <Kopf onBack={() => { location.href = "../"; }} onGear={onGear} /><Raum licht={0.78} text="Imposter" size="92" />
-      <div className="inhalt">{game && <p className="stand"><b>Runde {game.runde}</b> mit {game.spieler.length} Spielern{game.phase === "ende" ? " ist zu Ende." : " läuft noch."}</p>}<Kurz /></div>
+      <div className="inhalt">{game && <p className="stand"><b>Runde {game.runde}</b> mit {game.spieler.length} Spielern{game.phase === "ende" || game.beendet ? " ist zu Ende." : " läuft noch."}</p>}<Kurz /></div>
       <Fuss>{game ? <><button className="stock" onClick={onWeiter}>Weiterspielen</button><button className="textknopf" onClick={onNeu}>Neues Spiel</button></> : <button className="stock" onClick={onNeu}>Neues Spiel</button>}</Fuss>
     </div>
   );
@@ -877,7 +877,7 @@ function Spiel({ g, setGame, prefs, setPrefs, onHome, onNochmal, onNeu, onAuslos
 }
 function App() {
   const [s, setS] = useState(laden), g = s.game;
-  const [sicht, setSicht] = useState(() => (g && g.phase !== "ende" ? "spiel" : "start"));
+  const [sicht, setSicht] = useState(() => (g && g.phase !== "ende" && !g.beendet ? "spiel" : "start"));
   const [blatt, setBlatt] = useState(null), [warn, setWarn] = useState(false);
   useEffect(() => speichern(s), [s]);
   useEffect(() => { window.scrollTo(0, 0); }, [sicht, g && g.phase, g && g.wahl && g.wahl.dran, g && g.hinweisRunde]);
